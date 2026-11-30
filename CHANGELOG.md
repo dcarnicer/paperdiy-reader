@@ -21,7 +21,12 @@ SDK no cambia). Mantiene CrossPoint `2.1.0`.
 - Port: `sdk.patch` y `firmware.patch` aplican sin conflictos. Upstream toca
   `GfxRenderer.cpp/.h`, `platformio.ini` y `main.cpp`, que también están en el
   port, pero en otros hunks: `firmware.patch` se regenera solo por números de
-  línea y su base pasa a `20128df0`; `sdk.patch` no cambia.
+  línea y su base pasa a `20128df0`; el sync no cambia `sdk.patch`.
+- PaperDIY: el bus del panel ya no usa G45 como OE. En esta placa XOE sigue el
+  rail EPD del M5PM1 y G45 es MCLK del conector FPC-I2S de expansión (M5GFX
+  `a5fdf82`, según el PinMap y el esquema oficiales); antes el port lo
+  conmutaba en cada encendido y apagado del panel, como en la PaperS3. Cambia
+  `sdk.patch`.
 - Fuentes M5 (`make check-upstreams`): sin componentes nuevos. M5GFX tiene la
   `0.3.1` y M5Unified avanza en `master`, pero no se suben: M5GFX sigue en
   `0.3.0` hasta compilar y probar en hardware, y M5Unified es solo referencia.
@@ -32,11 +37,16 @@ SDK no cambia). Mantiene CrossPoint `2.1.0`.
   compilan; los cuatro builds generan las tablas compartidas. Tests de host:
   1166/1166. Tests de Python: 54, con el fallo conocido de
   `test_firmware_stats`.
-- Pendiente de hardware: smoke en PaperDIY y ws397; texto con fuentes
-  integradas (negrita, cursiva, kerning, ligaduras y grises) en el lector y la
-  UI; un TXT en Latin-1 y un TXT ya en caché, que se regenera una vez sin
-  perder la posición; abrir el menú del lector durante un cambio de página; y
-  Home con la cuadrícula de portadas y un EPUB sin portada.
+- Smoke en hardware: PASS 25 pasos en PaperDIY sobre el árbol del sync
+  (`20261130-112408`) y con el cambio de OE (`20261130-121754`). El smoke
+  comprueba el framebuffer, no lo que muestra el panel.
+- Pendiente de hardware: smoke en ws397; en PaperDIY, con OE sin GPIO,
+  arranque en batería y en USB, refrescos rápido, medio y completo con grises
+  (contraste y ghosting iguales que antes) y vuelta tras dormir; texto con
+  fuentes integradas (negrita, cursiva, kerning, ligaduras y grises) en el
+  lector y la UI; un TXT en Latin-1 y un TXT ya en caché, que se regenera una
+  vez sin perder la posición; abrir el menú del lector durante un cambio de
+  página; y Home con la cuadrícula de portadas y un EPUB sin portada.
 
 ## 2.1.0-2 — 2026-11-27
 

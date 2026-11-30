@@ -18,7 +18,7 @@
   <https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1288/K159-B_PaperDIY_sche.pdf>
 - Datasheet ED047TC1:
   <https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/517/C139_ED047TC1_datasheet.pdf>
-- M5Paper S3 (mismo panel/bus):
+- M5Paper S3 (mismo panel; mismo bus salvo OE):
   <https://docs.m5stack.com/en/core/PaperS3>
 - M5GFX:
   <https://github.com/m5stack/M5GFX>

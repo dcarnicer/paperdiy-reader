@@ -86,8 +86,8 @@ Los campos que importan:
   - `setEpdPower()` / `prepareEpdPower()` / `powerDownEpdPower()`;
   - `pollPowerButtonClicked()`: lee el evento PM1 y lo entrega como `BTN_POWER`;
   - `powerOff()`: `m5pm1::requestShutdown()`.
-- `PaperDiyLgfxConfig.cpp`: `LgfxEpdConfig` con los pines del PaperS3 y el hook
-  `prepare`.
+- `PaperDiyLgfxConfig.cpp`: `LgfxEpdConfig` con los pines del PaperS3 salvo OE
+  (sin GPIO: XOE sigue el rail EPD del PM1) y el hook `prepare`.
 - `InputManager` llama a `ensureBooted()` y sondea el botón power.
 
 ## Energía y sueño

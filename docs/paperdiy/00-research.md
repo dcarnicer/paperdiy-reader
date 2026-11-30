@@ -57,6 +57,10 @@ XOE/OE = 45   CKV = 18      SPV = 17      PWR = 46
 PM1 GPIO2 = rail EPD adicional (I2C SDA41/SCL42)
 ```
 
+Corrección (30/11/2026): en el PaperDIY XOE sigue el rail EPD del PM1 y no hay
+GPIO de OE; G45 es MCLK del conector FPC-I2S (M5GFX `a5fdf82`, según el PinMap
+y el esquema oficiales).
+
 ## El repo de ejemplos: qué hay y qué falta
 
 `melastmohican/m5paperdiy-arduino-examples` es una colección de sketches, no una

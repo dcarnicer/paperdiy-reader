@@ -65,7 +65,7 @@ Web UI、OTA をすでに解決しています。足りなかったのは PaperD
 - `freeink-sdk` 内の `M5PAPER_DIY` プロファイル（画面、ボタン、バッテリー、
   電源、復帰）；
 - ED047TC1 パラレルバスと **M5PM1** の EPD レールを扱う `BoardPaperDiy`；
-- PaperS3 のバス（同じピン）を再利用する `paperdiyLgfxConfig`；
+- PaperS3 のバス（OE 以外は同じピン）を再利用する `paperdiyLgfxConfig`；
 - M5PM1 によるバッテリー/充電状態の取得；
 - PM1 の電源ボタンを `BTN_POWER` として扱い、バッテリー時はシャットダウン、
   USB 時はディープスリープして A/B で復帰；
@@ -87,10 +87,11 @@ Web UI、OTA をすでに解決しています。足りなかったのは PaperD
 | 接続 | 2.4 GHz Wi-Fi + BLE 5 |
 | 非搭載 | タッチ、フロントライト、RTC、IMU、オーディオ |
 
-パネルバスは **M5Paper S3 とピン単位で同一**です：D0–D7 =
-6,14,7,12,9,11,8,10；CL=16、LE=15、SPH=13、SPV=17、CKV=18、OE=45、PWR=46。
-違いは、PaperDIY では M5PM1 の EPD レール（GPIO2、SDA41/SCL42 の I²C）が
-追加で必要になることです。
+パネルバスは **OE 以外は M5Paper S3 と同じ**です：D0–D7 =
+6,14,7,12,9,11,8,10；CL=16、LE=15、SPH=13、SPV=17、CKV=18、PWR=46。
+PaperDIY では M5PM1 の EPD レール（GPIO2、SDA41/SCL42 の I²C）が追加で
+必要で、XOE はそのレールに連動します。OE 用の GPIO はなく、G45（S3 の
+OE）は FPC-I2S コネクタの MCLK です。
 
 ### 3D ケース
 

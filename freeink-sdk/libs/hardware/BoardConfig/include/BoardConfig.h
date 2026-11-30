@@ -1579,15 +1579,16 @@ constexpr BoardProfile M5PAPER_S3 = {
     false};  // usbDetectActiveHigh: GPIO5 is driven LOW while a cable is attached
 
 // --- M5Stack PaperDIY 4.7" (ED047TC1 raw-parallel EPD) — ESP32-S3 ------------
-// PaperS3's cost-reduced sibling: same 960x540 ED047TC1 glass and *identical*
-// 8-bit parallel pin map (M5GFX board_M5PaperDIY), but no IT8951, no touch, no
-// RTC/IMU, and an M5PM1 PMIC for battery/charge/EPD power. Two user buttons on
+// PaperS3's cost-reduced sibling: same 960x540 ED047TC1 glass and 8-bit
+// parallel pin map except OE (M5GFX 0.3.1 board_M5PaperDIY), but no IT8951, no
+// touch, no RTC/IMU, and an M5PM1 PMIC for battery/charge/EPD power. Two user buttons on
 // GPIO4 (A) / GPIO3 (B), active-low; there is no firmware-readable power button
 // because the PM1 owns it (single click on/reset, double click off, long press
 // download). InputStyle::DigitalTwoButton gives short A/B = up/down, long A =
 // back, long B = confirm, A+B = power. Display power needs PM1 GPIO2 in addition
 // to the panel's own GPIO46 rail: the LgfxEpdConfig raises PM1 GPIO2 in
-// prepare() and lets Bus_EPD sequence OE/PWR/SPV.
+// prepare() and lets Bus_EPD sequence PWR/SPV. XOE follows the PM1 rail, so
+// there is no OE GPIO (G45 is MCLK on the FPC-I2S expansion connector).
 constexpr BoardProfile M5PAPER_DIY = {
     Board::M5PaperDiy,
     "paperdiy",
