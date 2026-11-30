@@ -20,7 +20,7 @@
 
 ## Pin map
 
-### Panel (identical to the M5Paper S3)
+### Panel (same as the M5Paper S3, except OE)
 
 | Signal | GPIO | Notes |
 |---|---:|---|
@@ -35,15 +35,17 @@
 | XCL / CL | 16 | pixel clock |
 | XLE / LE | 15 | latch |
 | XSTL / SPH | 13 | horizontal start pulse |
-| XOE / OE | 45 | output enable |
+| XOE / OE | — | follows the PM1 EPD rail; no GPIO |
 | CKV | 18 | gate clock |
 | SPV | 17 | vertical start pulse |
 | PWR | 46 | panel boost enable |
 | PM1 GPIO2 | — | additional EPD rail, via I²C |
 
-The port's `LgfxEpdConfig` uses exactly these pins. LovyanGFX's `Panel_EPD`
-sequences OE → PWR → SPV; the PM1 rail is raised first, in the `prepare()`
-hook.
+The port's `LgfxEpdConfig` uses exactly these pins. LovyanGFX's
+`Bus_EPD::powerControl` sequences PWR → SPV; the PM1 rail is raised first, in
+the `prepare()` hook. On the M5Paper S3 the OE is G45, but on the PaperDIY G45
+is MCLK on the FPC-I2S expansion connector, and the port leaves it alone (M5GFX
+`a5fdf82`, from the official PinMap and schematic).
 
 ### SD
 

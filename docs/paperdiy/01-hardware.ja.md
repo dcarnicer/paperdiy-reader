@@ -20,7 +20,7 @@
 
 ## ピンマップ
 
-### パネル（M5Paper S3 と同一）
+### パネル（OE 以外は M5Paper S3 と同じ）
 
 | 信号 | GPIO | 備考 |
 |---|---:|---|
@@ -35,15 +35,17 @@
 | XCL / CL | 16 | ピクセルクロック |
 | XLE / LE | 15 | ラッチ |
 | XSTL / SPH | 13 | 水平スタートパルス |
-| XOE / OE | 45 | 出力イネーブル |
+| XOE / OE | — | PM1 の EPD レールに連動、GPIO なし |
 | CKV | 18 | ゲートクロック |
 | SPV | 17 | 垂直スタートパルス |
 | PWR | 46 | パネル昇圧イネーブル |
 | PM1 GPIO2 | — | 追加 EPD レール、I²C 経由 |
 
 移植版の `LgfxEpdConfig` はまさにこれらのピンを使用します。LovyanGFX の
-`Panel_EPD` は OE → PWR → SPV の順に制御し、PM1 のレールは `prepare()`
-フックで先に立ち上げます。
+`Bus_EPD::powerControl` は PWR → SPV の順に制御し、PM1 のレールは
+`prepare()` フックで先に立ち上げます。M5Paper S3 では OE は G45 ですが、
+PaperDIY の G45 は FPC-I2S 拡張コネクタの MCLK なので、移植版は触りません
+（M5GFX `a5fdf82`、公式 PinMap と回路図による）。
 
 ### SD
 

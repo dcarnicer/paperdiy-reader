@@ -20,7 +20,7 @@
 
 ## 引脚图
 
-### 屏幕（与 M5Paper S3 相同）
+### 屏幕（除 OE 外与 M5Paper S3 相同）
 
 | 信号 | GPIO | 说明 |
 |---|---:|---|
@@ -35,15 +35,17 @@
 | XCL / CL | 16 | 像素时钟 |
 | XLE / LE | 15 | 锁存 |
 | XSTL / SPH | 13 | 水平起始脉冲 |
-| XOE / OE | 45 | 输出使能 |
+| XOE / OE | — | 跟随 PM1 的 EPD 电源轨，无 GPIO |
 | CKV | 18 | 栅极时钟 |
 | SPV | 17 | 垂直起始脉冲 |
 | PWR | 46 | 屏幕升压使能 |
 | PM1 GPIO2 | — | 额外的 EPD 电源轨，通过 I²C |
 
-移植层的 `LgfxEpdConfig` 使用的正是这些引脚。LovyanGFX 的 `Panel_EPD`
-按 OE → PWR → SPV 的顺序操作；PM1 的电源轨会在 `prepare()` 钩子中提前
-拉高。
+移植层的 `LgfxEpdConfig` 使用的正是这些引脚。LovyanGFX 的
+`Bus_EPD::powerControl` 按 PWR → SPV 的顺序操作；PM1 的电源轨会在
+`prepare()` 钩子中提前拉高。M5Paper S3 的 OE 是 G45，但在 PaperDIY 上 G45
+是 FPC-I2S 扩展接口的 MCLK，移植层不会操作它（M5GFX `a5fdf82`，依据官方
+PinMap 和原理图）。
 
 ### SD
 

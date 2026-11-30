@@ -53,7 +53,7 @@ KOReader Sync、网页界面和 OTA。缺少的正是 PaperDIY 的板级支持�
 
 - `freeink-sdk` 中的 `M5PAPER_DIY` 配置（屏幕、按键、电池、电源、唤醒）；
 - `BoardPaperDiy`，包含 ED047TC1 并行总线和 **M5PM1** 的 EPD 电源轨；
-- 复用 PaperS3 总线的 `paperdiyLgfxConfig`（相同引脚）；
+- 复用 PaperS3 总线的 `paperdiyLgfxConfig`（除 OE 外引脚相同）；
 - 通过 M5PM1 读取电池/充电状态；
 - 将 PM1 电源键映射为 `BTN_POWER`，电池模式下关机，USB 下回退到深度
   休眠并用 A/B 唤醒；
@@ -74,10 +74,11 @@ KOReader Sync、网页界面和 OTA。缺少的正是 PaperDIY 的板级支持�
 | 连接 | 2.4 GHz Wi-Fi + BLE 5 |
 | 不支持 | 触摸、前置灯、RTC、IMU、音频 |
 
-屏幕总线与 **M5Paper S3 引脚完全一致**：D0–D7 =
-6,14,7,12,9,11,8,10；CL=16，LE=15，SPH=13，SPV=17，CKV=18，OE=45，PWR=46。
-区别在于 PaperDIY 还需要 M5PM1 的 EPD 电源轨（GPIO2，通过 SDA41/SCL42 的
-I²C 控制）。
+屏幕总线 **除 OE 外与 M5Paper S3 相同**：D0–D7 =
+6,14,7,12,9,11,8,10；CL=16，LE=15，SPH=13，SPV=17，CKV=18，PWR=46。
+PaperDIY 还需要 M5PM1 的 EPD 电源轨（GPIO2，通过 SDA41/SCL42 的 I²C
+控制），XOE 跟随该电源轨：没有用于 OE 的 GPIO，G45（S3 的 OE）是 FPC-I2S
+接口的 MCLK。
 
 ### 3D 外壳
 

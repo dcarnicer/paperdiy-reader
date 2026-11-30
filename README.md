@@ -64,7 +64,7 @@ Este repo añade esa capa:
 - perfil `M5PAPER_DIY` dentro de `freeink-sdk` (pantalla, botones, batería,
   energía, wake);
 - `BoardPaperDiy` con el bus paralelo ED047TC1 y el rail EPD del **M5PM1**;
-- `paperdiyLgfxConfig` reutilizando el bus del PaperS3 (mismos pines);
+- `paperdiyLgfxConfig` reutilizando el bus del PaperS3 (mismos pines salvo OE);
 - batería/estado de carga por M5PM1;
 - botón power del PM1 como `BTN_POWER`, apagado en batería y fallback de deep
   sleep por USB despertando con A/B;
@@ -86,10 +86,11 @@ Este repo añade esa capa:
 | Conectividad | Wi-Fi 2,4 GHz + BLE 5 |
 | Sin | táctil, frontlight, RTC, IMU, audio |
 
-El bus del panel es **pin a pin el mismo que el del M5Paper S3**: D0–D7 =
-6,14,7,12,9,11,8,10; CL=16, LE=15, SPH=13, SPV=17, CKV=18, OE=45, PWR=46. La
-diferencia es que el PaperDIY necesita además el rail EPD del M5PM1 (GPIO2 por
-I²C en SDA41/SCL42).
+El bus del panel es **el del M5Paper S3 salvo OE**: D0–D7 =
+6,14,7,12,9,11,8,10; CL=16, LE=15, SPH=13, SPV=17, CKV=18, PWR=46. El PaperDIY
+necesita además el rail EPD del M5PM1 (GPIO2 por I²C en SDA41/SCL42), y XOE
+sigue ese rail: no hay GPIO de OE, y G45 (el OE del S3) es MCLK del conector
+FPC-I2S.
 
 ### Carcasa 3D
 
