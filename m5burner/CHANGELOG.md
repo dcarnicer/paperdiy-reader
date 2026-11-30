@@ -1,49 +1,77 @@
 # Changelog de M5Burner
 
 Última publicación en el catálogo: **2.1.0-1** (publicada el 27/11/2026,
-comprobado el 27/11/2026 en LauncherHub). La entrada **2.1.0-2** documenta sus
-cambios y el texto preparado para la subida; actualiza esta línea cuando el
-catálogo la muestre. 2.0.0-12 no se subió; sus cambios van incluidos en la
-descripción de 2.1.0-1.
+comprobado el 30/11/2026 en LauncherHub). **2.1.0-2** no aparece en el
+catálogo; la descripción corta de **2.1.0-3** incluye sus cambios. Si 2.1.0-2
+está pendiente de revisión, súbela igualmente: el aviso elige la versión más
+alta. 2.0.0-12 no se subió; sus cambios van incluidos en la descripción de
+2.1.0-1.
 La subida es manual: confirma el catálogo y actualiza esta línea solo después
 de publicar.
 
 ## Short description for M5Burner (EN)
 
-## CrossPoint for PaperDIY 2.1.0-2
+## CrossPoint for PaperDIY 2.1.0-3
 
-Based on CrossPoint 2.1.0 (`dd86a5ec`) and FreeInk SDK `de19f154`. Update from
-2.1.0-1.
+Based on CrossPoint 2.1.0 (`20128df0`) and FreeInk SDK `de19f154`. Update from
+2.1.0-1; it includes the changes of 2.1.0-2.
 
 ### Improvements and fixes
 
+- Smaller firmware: the built-in fonts share their tables and use compact
+  glyph records, about 266 KB less flash. All fonts and glyphs are kept.
+- TXT and Markdown files that are not valid UTF-8 (old Windows-1252 or
+  Latin-1 text) now open; the bad bytes show as a replacement character.
+  Books opened before are converted again once.
+- Reader toolbar menu: it is painted only once when it opens during a page
+  turn.
+- Home: an EPUB without a cover is no longer retried on every visit, and the
+  cover grid only shows "Loading" while it converts an image.
 - Library: the index rebuild keeps each folder open while it scans its
-  subfolders instead of reopening it (an upstream performance change).
+  subfolders.
 - Dictionary: plain-text definitions use the reader's line spacing instead of
   a fixed double spacing.
 
 ### PaperDIY
 
+- The panel no longer drives G45. On the PaperDIY that pin is MCLK on the
+  FPC-I2S expansion connector, not the panel's output enable.
 - Full hardware smoke test passed (25 steps).
 
 ### Known limitations
 
-- The library and dictionary changes passed the smoke test but have not been
-  tried by hand yet (nested folders, card removal during a rebuild, extreme
-  line spacing).
+- The full OTA install is still to be confirmed on the device with this
+  release.
 - Embedded fonts and the PSRAM render path from 2.1.0-1: ghosting and the cost
   of EPUBs with many embedded fonts are not reviewed on the device yet.
 - Sync On Sleep has not been tried against a real server yet.
-- Still pending: real BLE remote pairing, full Calibre transfer, full OTA
-  install, sleep/wake, idle current, autonomy and the visual ghosting review.
+- Still pending: real BLE remote pairing, full Calibre transfer, idle current,
+  autonomy and the visual ghosting review.
 
 ### License
 
 GPLv3: the combined firmware includes wolfSSL. The source code is MIT. Source
 code, license texts and third-party notices (`LICENSE`):
-https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-2
+https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-3
 
 ## Full changelog (EN)
+
+### 2.1.0-3 — 2026-11-30
+
+Synced with CrossPoint `20128df0` (4 commits since `dd86a5ec`, still version
+2.1.0) and FreeInk SDK `de19f154` (unchanged).
+
+- Upstream: built-in fonts share their tables and use 8-byte glyph records
+  (#4609, about 266 KB less flash); TXT and Markdown with invalid UTF-8 open
+  with replacement characters and their caches rebuild once (#4643); the
+  reader toolbar is painted once when it opens during a page render (#4584);
+  EPUBs without a cover are not retried on every Home visit (#4600).
+- PaperDIY: the panel bus no longer drives G45 as output enable; the panel's
+  XOE follows the M5PM1 EPD rail, and G45 is MCLK on the FPC-I2S connector
+  (M5GFX `a5fdf82`).
+- PaperDIY port reapplied without conflicts.
+- Smoke test PASS (25 steps) on the PaperDIY (`20261130-121754`) and the
+  Waveshare 3.97 (`20261130-125000`).
 
 ### 2.1.0-2 — 2026-11-27
 
@@ -256,6 +284,24 @@ Synced with CrossPoint `8276d518` (3 commits) and FreeInk SDK `6a208c0c`.
   The visual battery-curve jump still needs a battery below ~90%.
 
 ## Changelog completo (ES)
+
+### 2.1.0-3 — 2026-11-30
+
+Sincronización con CrossPoint `20128df0` (4 commits desde `dd86a5ec`, sigue en
+la versión 2.1.0) y FreeInk SDK `de19f154` (sin cambios).
+
+- Upstream: las fuentes integradas comparten sus tablas y guardan cada glifo en
+  8 bytes (#4609, unos 266 KB menos de flash); los TXT y Markdown con UTF-8
+  inválido abren con caracteres de sustitución y sus cachés se regeneran una
+  vez (#4643); la barra del lector se pinta una sola vez si se abre durante el
+  render de una página (#4584); los EPUB sin portada no se reintentan en cada
+  visita a Home (#4600).
+- PaperDIY: el bus del panel deja de usar G45 como OE; el XOE del panel sigue
+  el rail EPD del M5PM1, y G45 es MCLK del conector FPC-I2S (M5GFX
+  `a5fdf82`).
+- Port PaperDIY reaplicado sin conflictos.
+- Smoke PASS (25 pasos) en PaperDIY (`20261130-121754`) y Waveshare 3.97
+  (`20261130-125000`).
 
 ### 2.1.0-2 — 2026-11-27
 

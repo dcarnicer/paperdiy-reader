@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — sync `20128df0`
+## 2.1.0-3 — 2026-11-30
 
 Sincronización con CrossPoint `20128df0` y FreeInk SDK `de19f154` (el pin del
 SDK no cambia). Mantiene CrossPoint `2.1.0`.
@@ -37,16 +37,21 @@ SDK no cambia). Mantiene CrossPoint `2.1.0`.
   compilan; los cuatro builds generan las tablas compartidas. Tests de host:
   1166/1166. Tests de Python: 54, con el fallo conocido de
   `test_firmware_stats`.
+- Upstream: avisado de una carrera al cerrar la barra del lector
+  (`closeOverlayToPage()` libera `toolbarUi` sin el `RenderLock`),
+  crosspoint-reader#4658. Encontrada leyendo el código; sin reproducir.
 - Smoke en hardware: PASS 25 pasos en PaperDIY sobre el árbol del sync
-  (`20261130-112408`) y con el cambio de OE (`20261130-121754`). El smoke
-  comprueba el framebuffer, no lo que muestra el panel.
-- Pendiente de hardware: smoke en ws397; en PaperDIY, con OE sin GPIO,
-  arranque en batería y en USB, refrescos rápido, medio y completo con grises
-  (contraste y ghosting iguales que antes) y vuelta tras dormir; texto con
-  fuentes integradas (negrita, cursiva, kerning, ligaduras y grises) en el
-  lector y la UI; un TXT en Latin-1 y un TXT ya en caché, que se regenera una
-  vez sin perder la posición; abrir el menú del lector durante un cambio de
-  página; y Home con la cuadrícula de portadas y un EPUB sin portada.
+  (`20261130-112408`) y con el cambio de OE (`20261130-121754`), y en
+  Waveshare 3.97 (`20261130-125000`). El smoke comprueba el framebuffer, no lo
+  que muestra el panel.
+- Revisión a mano del usuario (30/11): OK el texto con las fuentes integradas,
+  un TXT en Latin-1, el menú de barra durante un cambio de página y la
+  cuadrícula de portadas con un EPUB sin portada; el panel de la PaperDIY se ve
+  como siempre sin G45.
+- Las dos placas se quedaron con los builds de test (versión `2.1.0-2`) y
+  pasan a producción con la OTA de esta release.
+- Pendiente de hardware: esa OTA en las dos placas (primer arranque de
+  producción de `2.1.0-3` e instalación OTA completa).
 
 ## 2.1.0-2 — 2026-11-27
 

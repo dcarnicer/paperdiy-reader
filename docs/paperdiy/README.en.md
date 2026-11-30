@@ -33,6 +33,6 @@ Auto-sleep and the cover sleep screen were also validated. Long reading ran
 250+ page turns without errors or leaks (2026-11-06). KOReader Sync was
 validated against a local KOSync server (2026-11-06). Still pending: pairing a
 BLE remote, sleep current and a physical visual review of ghosting. Full
-`make smoke` passed on the `2.1.0-2` tree (sync `dd86a5ec`, 2026-11-27) on
-both boards: PaperDIY run `20261127-200312` and Waveshare 3.97 run `20261127-201807`. Start with
+`make smoke` passed on the `2.1.0-3` tree (sync `20128df0`, 2026-11-30) on
+both boards: PaperDIY run `20261130-121754` and Waveshare 3.97 run `20261130-125000`. Start with
 `06-porting.md`.

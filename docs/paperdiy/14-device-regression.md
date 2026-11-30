@@ -61,10 +61,24 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Resultado actual
 
-> **Estado:** `2.1.0-2`: PASS 25 pasos en las dos placas (PaperDIY
-> `20261127-200312`, Waveshare 3.97 `20261127-201807`). El build de
-> producción `ws397` `2.1.0-2` arranca en Home; la PaperDIY se queda con el de
-> test hasta que la OTA de la release le instale el de producción.
+> **Estado:** `2.1.0-3`: PASS 25 pasos en las dos placas (PaperDIY
+> `20261130-121754`, Waveshare 3.97 `20261130-125000`). Las dos se quedan con
+> el build de test hasta que la OTA de la release les instale el de producción.
+
+`2026-11-30`, árbol de `2.1.0-3` (sync `20128df0`, SDK `de19f154`, PaperDIY
+sin G45 como OE). Los builds de test aún decían `2.1.0-2`; la release solo
+cambia la versión:
+
+- PaperDIY, `paperdiy-test` flasheado como app (`0x10000`):
+  - run `20261130-112408`, árbol del sync sin el cambio de OE: **PASS, 25
+    pasos**;
+  - run `20261130-121754`, con el cambio de OE: **PASS, 25 pasos**. Antes de
+    flashear, `esptool verify-flash` confirmó que la placa aún llevaba el
+    build anterior. El usuario vio después que el panel se ve como siempre.
+  - Las dos veces arrancó en Home sin quedarse en modo descarga y terminó en
+    modo USB, a la espera del ciclo de power.
+- Waveshare 3.97, `ws397-test`, `--board ws397 --eject`, run
+  `20261130-125000`: **PASS, 25 pasos**.
 
 `2026-11-27`, árbol de `2.1.0-2` (sync `dd86a5ec`, SDK `de19f154`). Los
 builds de test aún decían `2.1.0-1`; la release solo cambia la versión:

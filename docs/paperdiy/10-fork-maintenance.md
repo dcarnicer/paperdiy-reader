@@ -257,16 +257,24 @@ de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
 
-## Sync `20128df0` (30/11/2026)
+## Release `2.1.0-3` (30/11/2026)
 
-CrossPoint `dd86a5ec` → `20128df0` (4 commits); el pin del SDK sigue en
-`de19f154` y CrossPoint sigue en `2.1.0`. Los parches aplicaron sin
-conflictos. Upstream toca cuatro ficheros del port (`GfxRenderer.cpp/.h`,
-`platformio.ini` y `main.cpp`), pero en hunks distintos: `firmware.patch` se
-regenera solo por números de línea y su base pasa a `20128df0`; `sdk.patch` no
-cambia. El nuevo paso de build `share_builtin_tables.py` (#4609) está en los
-`extra_scripts` de `base`, así que también corre en `paperdiy` y `ws397`.
-Detalle y checks en el CHANGELOG.
+Sincronización con CrossPoint `20128df0` (4 commits desde `dd86a5ec`); el pin
+del SDK sigue en `de19f154` y CrossPoint sigue en `2.1.0`. Los parches
+aplicaron sin conflictos. Upstream toca cuatro ficheros del port
+(`GfxRenderer.cpp/.h`, `platformio.ini` y `main.cpp`), pero en hunks
+distintos: `firmware.patch` se regenera solo por números de línea y su base
+pasa a `20128df0`. El nuevo paso de build `share_builtin_tables.py` (#4609)
+está en los `extra_scripts` de `base`, así que también corre en `paperdiy` y
+`ws397`. Además, la PaperDIY deja de usar G45 como OE (M5GFX `a5fdf82`), lo
+que cambia `sdk.patch`. Detalle y checks en el CHANGELOG.
+
+- Smoke: PASS 25 pasos en PaperDIY (`20261130-121754`, con el cambio de OE) y
+  Waveshare 3.97 (`20261130-125000`).
+- Las dos placas se quedan con los builds de test y pasan a producción con la
+  OTA de esta release.
+- Avisado a upstream: crosspoint-reader#4658 (carrera al cerrar la barra del
+  lector).
 
 ## Release `2.1.0-2` (27/11/2026)
 

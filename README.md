@@ -40,8 +40,8 @@ Desde `2.0.0-12` también funciona, de forma experimental, en la
 > sin errores ni fugas el 06/11/2026. KOReader Sync validado contra un servidor
 > KOSync local el 06/11/2026. Pendiente: emparejar un mando BLE, consumo en
 > sleep y revisión visual física del ghosting. `make smoke` completo superado
-> en el árbol de `2.1.0-2` (sync `dd86a5ec`, 27/11/2026) en las dos placas:
-> PaperDIY run `20261127-200312` y Waveshare 3.97 run `20261127-201807`. Ver
+> en el árbol de `2.1.0-3` (sync `20128df0`, 30/11/2026) en las dos placas:
+> PaperDIY run `20261130-121754` y Waveshare 3.97 run `20261130-125000`. Ver
 > [`docs/paperdiy/06-porting.md`](docs/paperdiy/06-porting.md).
 >
 > **Fork downstream:** `main` es un espejo de `upstream/develop`; `paperdiy`
