@@ -1900,10 +1900,10 @@ index 5a471143..ef0fc59e 100644
    fakeSd::openFails = true;
    assert(!manager.readFileToStream("/test", unopened));
 diff --git a/lib/GfxRenderer/GfxRenderer.cpp b/lib/GfxRenderer/GfxRenderer.cpp
-index 82a99d7e..3049f4a8 100644
+index 0bc70054..81a71dd7 100644
 --- a/lib/GfxRenderer/GfxRenderer.cpp
 +++ b/lib/GfxRenderer/GfxRenderer.cpp
-@@ -1918,6 +1918,22 @@ void GfxRenderer::displayBuffer(HalDisplay::RefreshMode refreshMode) const {
+@@ -1921,6 +1921,22 @@ void GfxRenderer::displayBuffer(HalDisplay::RefreshMode refreshMode) const {
    display.displayBuffer(refreshMode, fadingFix);
  }
  
@@ -1927,7 +1927,7 @@ index 82a99d7e..3049f4a8 100644
    refreshMode = applyPromotedRefresh(refreshMode);
    // The async path has no turn-off-screen hook, which the sunlight fading fix
 diff --git a/lib/GfxRenderer/GfxRenderer.h b/lib/GfxRenderer/GfxRenderer.h
-index 767d106d..45fcadc8 100644
+index 239b84f4..5772552a 100644
 --- a/lib/GfxRenderer/GfxRenderer.h
 +++ b/lib/GfxRenderer/GfxRenderer.h
 @@ -256,6 +256,13 @@ class GfxRenderer {
@@ -2602,7 +2602,7 @@ index 57c4ed98..7339df8c 100644
    // the bus pads (no-op on SPI boards). Call only after all file users have
    // stopped; open HalFiles become invalid. A deep-sleep wake resets the MCU and
 diff --git a/platformio.ini b/platformio.ini
-index 5c0047fa..9e3ed3d4 100644
+index defc1971..7494de06 100644
 --- a/platformio.ini
 +++ b/platformio.ini
 @@ -4,7 +4,7 @@ build_cache_dir = .cache
@@ -2614,7 +2614,7 @@ index 5c0047fa..9e3ed3d4 100644
  
  [base]
  platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.311/platform-espressif32.zip
-@@ -182,7 +182,7 @@ lib_deps =
+@@ -183,7 +183,7 @@ lib_deps =
    ; .ttf/.otf rendering). Vendors only stb_truetype + FreeType (no expat), so it
    ; does not hit the FreeInkBook duplicate-XML_* symbol problem.
    FreeInkFont=symlink://freeink-sdk/libs/font/FreeInkFont
@@ -2623,7 +2623,7 @@ index 5c0047fa..9e3ed3d4 100644
    ; Pinned for the reviewed cache patches in scripts/sdfat_patches/.
    greiman/SdFat @ 2.3.1
    ricmoo/QRCode @ 0.0.1
-@@ -289,7 +289,7 @@ custom_sdkconfig =
+@@ -290,7 +290,7 @@ custom_sdkconfig =
    CONFIG_BT_NIMBLE_TRANSPORT_ACL_FROM_LL_COUNT=8
  lib_deps =
    BleKeyboardHost=symlink://freeink-sdk/libs/network/BleKeyboardHost
@@ -2632,7 +2632,7 @@ index 5c0047fa..9e3ed3d4 100644
  build_flags =
    -DFREEINK_CAP_BLE_HID_HOST=1
    -DCONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED=1
-@@ -397,6 +397,55 @@ build_flags =
+@@ -398,6 +398,55 @@ build_flags =
    -DENABLE_SERIAL_LOG
    -DLOG_LEVEL=1 ; Set log level to info for release candidate builds
  
@@ -2688,7 +2688,7 @@ index 5c0047fa..9e3ed3d4 100644
  ; --- Xteink X4 Pro — ESP32-S3, 16MB flash / 8MB PSRAM, SSD1677 + GT911 --------
  ; The SDK profile supplies the X4 Pro pinout, display, touch controller, and
  ; capacitive Home key. USB Serial/JTAG is the normal USB personality so
-@@ -632,6 +681,45 @@ build_flags =
+@@ -633,6 +682,45 @@ build_flags =
    -DLOG_LEVEL=1 ; Set log level to info for release candidate builds
    -DUSE_BLOCK_DEVICE_INTERFACE=1
  
@@ -3854,10 +3854,10 @@ index 5fa22bf5..a49a9273 100644
    }
  
 diff --git a/src/main.cpp b/src/main.cpp
-index 30cd81bf..6041bf3d 100644
+index 96a8e6db..8da2dd84 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -48,8 +48,10 @@
+@@ -54,8 +54,10 @@
  #include "activities/settings/SdFirmwareUpdateActivity.h"
  #include "components/UITheme.h"
  #include "fontIds.h"
@@ -3868,7 +3868,7 @@ index 30cd81bf..6041bf3d 100644
  #include "util/ButtonNavigator.h"
  #include "util/PluginEvents.h"
  #include "util/ScreenshotUtil.h"
-@@ -71,8 +73,26 @@ MappedInputManager mappedInputManager(gpio, renderer);
+@@ -77,8 +79,26 @@ MappedInputManager mappedInputManager(gpio, renderer);
  ActivityManager activityManager(renderer, mappedInputManager);
  FontDecompressor fontDecompressor;
  SdCardFontSystem sdFontSystem;
@@ -3895,7 +3895,7 @@ index 30cd81bf..6041bf3d 100644
  
  // Fonts
  EpdFont notosans14RegularFont(&notosans_14_regular);
-@@ -577,6 +597,8 @@ void enterDeepSleep(bool fromTimeout = false) {
+@@ -583,6 +603,8 @@ void enterDeepSleep(bool fromTimeout = false) {
    // Sleep may end in a power-off (battery death, latch); persist the clock
    // floor now so a later cold boot resumes from it.
    trustedtime::note();
@@ -3904,7 +3904,7 @@ index 30cd81bf..6041bf3d 100644
  
    // Stop Bluetooth before plugin delivery can start WiFi; a timeout defers delivery.
    deepSleepInProgress = true;
-@@ -735,8 +757,11 @@ void setup() {
+@@ -741,8 +763,11 @@ void setup() {
    const auto recoveryButton = (BoardConfig::isX4Pro() || BoardConfig::isX4Classic()) ? MappedInputManager::Button::Down
                                                                                       : MappedInputManager::Button::Up;
    // The Picco has no second app slot to flash into (partitions_picco.csv).
@@ -3917,7 +3917,7 @@ index 30cd81bf..6041bf3d 100644
  
    halTiltSensor.begin();
    halClock.begin();
-@@ -746,12 +771,42 @@ void setup() {
+@@ -752,12 +777,42 @@ void setup() {
  #else
    LOG_INF("MAIN", "Device: %s", BoardConfig::ACTIVE.name);
  #endif
@@ -3962,7 +3962,7 @@ index 30cd81bf..6041bf3d 100644
      activityManager.goToFullScreenMessage("SD card error", EpdFontFamily::BOLD);
      return;
    }
-@@ -775,6 +830,7 @@ void setup() {
+@@ -781,6 +836,7 @@ void setup() {
      SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
    }
    SETTINGS.loadFromFile();
@@ -3970,7 +3970,7 @@ index 30cd81bf..6041bf3d 100644
    // Push the saved timezone's POSIX rule into the clock (migrating the legacy
    // UTC-offset setting on first boot after the update).
    timezones::applyToClock();
-@@ -802,6 +858,7 @@ void setup() {
+@@ -808,6 +864,7 @@ void setup() {
    // Restore the monotonic clock floor before anything reads time() (event
    // timestamps, loan-expiry checks).
    trustedtime::init();
@@ -3978,7 +3978,7 @@ index 30cd81bf..6041bf3d 100644
    bleturner::begin(pageturner::host, SETTINGS.ble);
  
    switch (wakeupReason) {
-@@ -824,15 +881,17 @@ void setup() {
+@@ -830,15 +887,17 @@ void setup() {
      case HalGPIO::WakeupReason::AfterUSBPower:
        // Most devices return to sleep after a USB-powered cold boot.
        LOG_DBG("MAIN", "Wakeup reason: After USB Power");
@@ -4000,7 +4000,7 @@ index 30cd81bf..6041bf3d 100644
        break;
  #else
        Storage.prepareForDeepSleep();
-@@ -914,6 +973,8 @@ void setup() {
+@@ -920,6 +979,8 @@ void setup() {
    // Output polarity is resolved per render by ActivityManager (night mode
    // inverts only the reading surfaces), so nothing to restore here.
  
@@ -4009,7 +4009,7 @@ index 30cd81bf..6041bf3d 100644
    if (recoveryFirmwareMode) {
      // Skip normal home/reader routing: jump straight into the SD firmware picker.
      activityManager.replaceActivity(
-@@ -937,7 +998,8 @@ void setup() {
+@@ -943,7 +1004,8 @@ void setup() {
      // openEpubPath + lastSleepFromReader from a prior session.
      activityManager.goHome();
    } else if (APP_STATE.openEpubPath.empty() || !APP_STATE.lastSleepFromReader ||
@@ -4019,7 +4019,7 @@ index 30cd81bf..6041bf3d 100644
      // Boot to home screen if no book is open, last sleep was not from reader, back button is held, or reader activity
      // crashed (indicated by readerActivityLoadCount > 0)
      activityManager.goHome(HomeMenuItem::NONE, needsWakeRefresh);
-@@ -964,8 +1026,15 @@ void setup() {
+@@ -970,8 +1032,15 @@ void setup() {
      gpio.update();
    }
  
@@ -4036,7 +4036,7 @@ index 30cd81bf..6041bf3d 100644
  }
  
  void loop() {
-@@ -1013,6 +1082,7 @@ void loop() {
+@@ -1019,6 +1088,7 @@ void loop() {
  
    // After the exclusive-storage return: it saves settings to the SD card.
    handleSlideSwitch();
@@ -4044,7 +4044,7 @@ index 30cd81bf..6041bf3d 100644
    halTiltSensor.update(SETTINGS.tiltPageTurn, SETTINGS.orientation, activityManager.isReaderActivity());
  
    // Under the render lock, so a step never overlaps the themes' gauge reads.
-@@ -1050,18 +1120,101 @@ void loop() {
+@@ -1056,18 +1126,101 @@ void loop() {
          uint8_t* buf = display.getFrameBuffer();
          logSerial.write(buf, bufferSize);
          logSerial.printf("SCREENSHOT_END\n");
@@ -4148,7 +4148,7 @@ index 30cd81bf..6041bf3d 100644
      powerManager.setPowerSaving(false);  // Restore normal CPU frequency on user activity
    }
  
-@@ -1108,7 +1261,15 @@ void loop() {
+@@ -1114,7 +1267,15 @@ void loop() {
        CrossPointSettings::hasPowerDoubleClick() && SETTINGS.doublePwrBtn != CrossPointSettings::IGNORE;
  
    const unsigned long sleepTimeoutMs = SETTINGS.getSleepTimeoutMs();
@@ -4165,7 +4165,7 @@ index 30cd81bf..6041bf3d 100644
      LOG_DBG("SLP", "Auto-sleep triggered after %lu ms of inactivity", sleepTimeoutMs);
      enterDeepSleep(true);
      // This should never be hit as `enterDeepSleep` calls esp_deep_sleep_start
-@@ -1136,10 +1297,10 @@ void loop() {
+@@ -1142,10 +1303,10 @@ void loop() {
    // A completed long hold stays consumed even when sleep is temporarily blocked.
    if (mappedInputManager.wasPowerReleaseConsumed()) return;
  
@@ -4180,7 +4180,7 @@ index 30cd81bf..6041bf3d 100644
    if ((SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::SLEEP ||
         SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::IGNORE) &&
        loopStartTime >= allowSleepAt && mappedInputManager.wasPowerSingleClick()) {
-@@ -1162,14 +1323,36 @@ void loop() {
+@@ -1168,14 +1329,36 @@ void loop() {
      }
    }
  
@@ -4219,7 +4219,7 @@ index 30cd81bf..6041bf3d 100644
    }
  
    const unsigned long activityStartTime = millis();
-@@ -1179,6 +1362,31 @@ void loop() {
+@@ -1185,6 +1368,31 @@ void loop() {
    // time, so it is not counted toward auto-sleep.
    lastActivityTime += activityDuration;
  

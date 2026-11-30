@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `dd86a5ec` / FreeInk SDK `de19f154`
-(27/11/2026).
+Última sincronización: CrossPoint `20128df0` / FreeInk SDK `de19f154`
+(30/11/2026).
 
 ## Ramas y remotos
 
@@ -202,7 +202,7 @@ git add freeink-sdk && git commit -m "chore: vendor pristine SDK for patch basel
 | Patch | Base (destino) | Contenido |
 |---|---|---|
 | `patches/sdk.patch` | FreeInk SDK `de19f154` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería; SDK #218 (ws397) |
-| `patches/firmware.patch` | CrossPoint `dd86a5ec` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, batería; CrossPoint #3386 y envs ws397 |
+| `patches/firmware.patch` | CrossPoint `20128df0` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, batería; CrossPoint #3386 y envs ws397 |
 | `patches/paperdiy-support.patch` | ambos | concatenación de los dos anteriores |
 
 Orden de aplicación: `sdk.patch` y luego `firmware.patch`. Hasta regenerarlos
@@ -256,6 +256,17 @@ Cuando upstream fusione uno de estos PRs: en el sync, quédate con la versión
 de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
+
+## Sync `20128df0` (30/11/2026)
+
+CrossPoint `dd86a5ec` → `20128df0` (4 commits); el pin del SDK sigue en
+`de19f154` y CrossPoint sigue en `2.1.0`. Los parches aplicaron sin
+conflictos. Upstream toca cuatro ficheros del port (`GfxRenderer.cpp/.h`,
+`platformio.ini` y `main.cpp`), pero en hunks distintos: `firmware.patch` se
+regenera solo por números de línea y su base pasa a `20128df0`; `sdk.patch` no
+cambia. El nuevo paso de build `share_builtin_tables.py` (#4609) está en los
+`extra_scripts` de `base`, así que también corre en `paperdiy` y `ws397`.
+Detalle y checks en el CHANGELOG.
 
 ## Release `2.1.0-2` (27/11/2026)
 

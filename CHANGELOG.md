@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased — sync `20128df0`
+
+Sincronización con CrossPoint `20128df0` y FreeInk SDK `de19f154` (el pin del
+SDK no cambia). Mantiene CrossPoint `2.1.0`.
+
+- CrossPoint `dd86a5ec` → `20128df0` (4 commits). Fuentes (#4609): las
+  fuentes integradas comparten 33 tablas iguales (cobertura Unicode, kerning y
+  ligaduras) y guardan cada glifo en 8 bytes en vez de 16; lo hace un paso
+  nuevo de build, `lib/EpdFont/scripts/share_builtin_tables.py`. Las fuentes de
+  la SD y las TTF no cambian. TXT y Markdown (#4643): los bytes que no son
+  UTF-8 válido (textos antiguos en Windows-1252 o Latin-1) pasan a U+FFFD y el
+  fichero abre en vez de fallar con «not well-formed»; la versión de las dos
+  cachés sube a 2, así que el HTML ya convertido se regenera una vez. Lector
+  (#4584): el menú de barra de herramientas abierto durante el render de una
+  página ya no se pinta dos veces. Portadas (#4600): un EPUB sin portada
+  declarada deja una miniatura vacía y no se reintenta en cada visita a Home;
+  la cuadrícula de portadas solo muestra «Loading» mientras convierte una
+  imagen.
+- Port: `sdk.patch` y `firmware.patch` aplican sin conflictos. Upstream toca
+  `GfxRenderer.cpp/.h`, `platformio.ini` y `main.cpp`, que también están en el
+  port, pero en otros hunks: `firmware.patch` se regenera solo por números de
+  línea y su base pasa a `20128df0`; `sdk.patch` no cambia.
+- Fuentes M5 (`make check-upstreams`): sin componentes nuevos. M5GFX tiene la
+  `0.3.1` y M5Unified avanza en `master`, pero no se suben: M5GFX sigue en
+  `0.3.0` hasta compilar y probar en hardware, y M5Unified es solo referencia.
+  El resto de fuentes de M5 no cambia en las rutas vigiladas.
+- Build `paperdiy`: `firmware.bin` 5.393.136 B (266.608 B menos), 82,2 % de
+  flash y 34,4 % de RAM. Build `ws397`: `firmware.bin` 5.372.736 B (266.544 B
+  menos), 81,9 % de flash y 34,5 % de RAM. `paperdiy-test` y `ws397-test`
+  compilan; los cuatro builds generan las tablas compartidas. Tests de host:
+  1166/1166. Tests de Python: 54, con el fallo conocido de
+  `test_firmware_stats`.
+- Pendiente de hardware: smoke en PaperDIY y ws397; texto con fuentes
+  integradas (negrita, cursiva, kerning, ligaduras y grises) en el lector y la
+  UI; un TXT en Latin-1 y un TXT ya en caché, que se regenera una vez sin
+  perder la posición; abrir el menú del lector durante un cambio de página; y
+  Home con la cuadrícula de portadas y un EPUB sin portada.
+
 ## 2.1.0-2 — 2026-11-27
 
 Sincronización con CrossPoint `dd86a5ec` y FreeInk SDK `de19f154` (el pin del
