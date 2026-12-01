@@ -257,15 +257,23 @@ de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
 
-## Sync `f7e5e655` (01/12/2026)
+## Release `2.1.0-4` (01/12/2026)
 
 Sincronización con CrossPoint `f7e5e655` (5 commits desde `20128df0`); el pin
 del SDK sigue en `de19f154` y CrossPoint sigue en `2.1.0`. Los parches
 aplicaron sin conflictos y su base documentada pasa a `f7e5e655`; ninguno de
-los ficheros que cambia upstream está en el port, así que `sdk.patch` y
-`firmware.patch` conservan su contenido. `book.bin` sube a la versión 11, así
-que cada libro se reindexa una vez al abrirlo. Detalle y checks en el
-CHANGELOG. Smoke de hardware pendiente.
+los ficheros que cambia upstream está en el port, así que `sdk.patch` no
+cambia y `firmware.patch` solo cambia por la línea de versión. `book.bin` sube
+a la versión 11, así que cada libro se reindexa una vez al abrirlo. Detalle y
+checks en el CHANGELOG.
+
+- Builds: `paperdiy` 5.394.544 B (82,2 % de flash, 34,4 % de RAM); `ws397`
+  5.374.224 B (81,9 %, 34,5 %); `paperdiy-test` y `ws397-test` compilan.
+- Smoke: PASS 25 pasos en PaperDIY (`20261201-123825`). Waveshare 3.97 no se
+  repitió en esta release; su último smoke es el de `2.1.0-3`
+  (`20261130-125000`). Después se flasheó el build de producción `paperdiy`
+  `2.1.0-4` con `scripts/flash.sh` y arranca en Home; la OTA queda por probar
+  cuando la release esté publicada.
 
 ## Release `2.1.0-3` (30/11/2026)
 

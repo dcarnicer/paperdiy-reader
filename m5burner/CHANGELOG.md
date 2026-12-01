@@ -1,15 +1,56 @@
 # Changelog de M5Burner
 
 Última publicación en el catálogo: **2.1.0-1** (publicada el 27/11/2026,
-comprobado el 30/11/2026 en LauncherHub). **2.1.0-2** no aparece en el
-catálogo; la descripción corta de **2.1.0-3** incluye sus cambios. Si 2.1.0-2
-está pendiente de revisión, súbela igualmente: el aviso elige la versión más
-alta. 2.0.0-12 no se subió; sus cambios van incluidos en la descripción de
-2.1.0-1.
+comprobado el 30/11/2026 en LauncherHub). **2.1.0-3** se envió el 30/11/2026
+desde la web (`burner.m5stack.com/developer`, visibilidad pública) y está
+pendiente de revisión; actualiza esta línea cuando el catálogo la muestre.
+2.1.0-2 no se subió; sus cambios van incluidos en la descripción de 2.1.0-3.
+2.0.0-12 no se subió; sus cambios van incluidos en la descripción de 2.1.0-1.
 La subida es manual: confirma el catálogo y actualiza esta línea solo después
-de publicar.
+de publicar. La descripción de **2.1.0-4** queda preparada para la subida
+manual.
 
 ## Short description for M5Burner (EN)
+
+## CrossPoint for PaperDIY 2.1.0-4
+
+Based on CrossPoint 2.1.0 (`f7e5e655`) and FreeInk SDK `de19f154`. Update from
+2.1.0-3.
+
+### Improvements and fixes
+
+- Table of contents: soft hyphens (the invisible hyphens some tools insert)
+  no longer show as dashes in chapter titles. Books are indexed again once.
+- Sleep screen: less blank-screen time before the sleeping image; the
+  generation popup stays visible while a cover is prepared. The number of
+  refreshes is unchanged.
+- TTF reading: idle pages are prewarmed in the reading direction.
+- SD fonts: a per-family fallback font and more common CJK characters and
+  symbols in the interval presets.
+
+### PaperDIY
+
+- No board-specific change in this release: the panel, PM1 and SD paths are
+  unchanged.
+- Full hardware smoke test passed (25 steps).
+
+### Known limitations
+
+- The Waveshare 3.97 has not been smoke-tested on this release; its last full
+  run is 2.1.0-3.
+- The full OTA install is still to be confirmed on the device with this
+  release.
+- Embedded fonts and the PSRAM render path from 2.1.0-1: ghosting and the cost
+  of EPUBs with many embedded fonts are not reviewed on the device yet.
+- Sync On Sleep has not been tried against a real server yet.
+- Still pending: real BLE remote pairing, full Calibre transfer, idle current,
+  autonomy and the visual ghosting review.
+
+### License
+
+GPLv3: the combined firmware includes wolfSSL. The source code is MIT. Source
+code, license texts and third-party notices (`LICENSE`):
+https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-4
 
 ## CrossPoint for PaperDIY 2.1.0-3
 
@@ -55,6 +96,26 @@ code, license texts and third-party notices (`LICENSE`):
 https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-3
 
 ## Full changelog (EN)
+
+### 2.1.0-4 — 2026-12-01
+
+Synced with CrossPoint `f7e5e655` (5 commits since `20128df0`, still version
+2.1.0) and FreeInk SDK `de19f154` (unchanged).
+
+- Upstream: TOC titles drop soft hyphens and are stored in NFC; `book.bin`
+  goes to v11 and each book is indexed once when opened (#4659). Sleep image:
+  less blank-screen time, the generation popup stays visible and the white
+  clean runs per paint path with the same refresh count (#4620). The TTF
+  reader prewarms idle pages in the reading direction (#4661). SD fonts gain
+  a per-family fallback and the CJK/symbol interval presets grow (#4664,
+  #4663); the `.cpfont` format is unchanged.
+- PaperDIY port reapplied without conflicts; patches change only by the
+  version line.
+- Builds: PaperDIY 5,394,544 B (82.2% flash, 34.4% RAM), Waveshare 3.97
+  5,374,224 B (81.9% flash, 34.5% RAM); both test builds compile.
+- Smoke test PASS (25 steps) on the PaperDIY (`20261201-123825`). The
+  Waveshare 3.97 was not rerun on this release; last run `20261130-125000`
+  (2.1.0-3).
 
 ### 2.1.0-3 — 2026-11-30
 

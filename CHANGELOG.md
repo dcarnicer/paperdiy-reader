@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — sync `f7e5e655`
+## 2.1.0-4 — 2026-12-01
 
 Sincronización con CrossPoint `f7e5e655` y FreeInk SDK `de19f154` (el pin del
 SDK no cambia). Mantiene CrossPoint `2.1.0`.
@@ -16,10 +16,17 @@ SDK no cambia). Mantiene CrossPoint `2.1.0`.
   familia y CJK/símbolos comunes en los intervalos; el formato `.cpfont` no
   cambia.
 - Port: los parches aplican sin conflictos. Ninguno de los ficheros que cambia
-  upstream está en el port, así que `sdk.patch` y `firmware.patch` no cambian.
-- Build `paperdiy`: compila (RAM 34,4 %, flash 82,2 %). Tests de host:
-  1167/1167. Tests de Python: 54, con el fallo conocido de
-  `test_firmware_stats`. Smoke de hardware pendiente.
+  upstream está en el port, así que `sdk.patch` no cambia y `firmware.patch`
+  solo cambia por la línea de versión.
+- Builds `paperdiy` y `ws397`: `firmware.bin` 5.394.544 B (1.408 B más) y
+  5.374.224 B (1.488 B más), 82,2 % / 81,9 % de flash y 34,4 % / 34,5 % de
+  RAM. `paperdiy-test` y `ws397-test` compilan. Tests de host: 1167/1167.
+  Tests de Python: 54, con el fallo conocido de `test_firmware_stats`.
+- Smoke: PASS 25 pasos en PaperDIY (run `20261201-123825`). Waveshare 3.97 no
+  se ha vuelto a ejecutar en esta release; su último smoke es el de `2.1.0-3`
+  (run `20261130-125000`). El build de producción `paperdiy` se flasheó
+  después y arranca en Home; la OTA queda por probar cuando la release esté
+  publicada.
 
 ## 2.1.0-3 — 2026-11-30
 

@@ -40,8 +40,9 @@ From `2.0.0-12` it also runs, experimentally, on the
 > errors or leaks on 2026-11-06. KOReader Sync was validated against a local
 > KOSync server on 2026-11-06. Pending: pairing a BLE remote, sleep current and
 > a physical visual review of ghosting. Full `make smoke` passed on the
-> `2.1.0-3` tree (sync `20128df0`, 2026-11-30) on both boards: PaperDIY run
-> `20261130-121754` and Waveshare 3.97 run `20261130-125000`. See
+> `2.1.0-4` tree (sync `f7e5e655`, 2026-12-01) on the PaperDIY (run
+> `20261201-123825`); the last Waveshare 3.97 smoke is the `2.1.0-3` one
+> (run `20261130-125000`). See
 > [`docs/paperdiy/06-porting.md`](docs/paperdiy/06-porting.md).
 >
 > **Downstream fork:** `main` mirrors `upstream/develop`; `paperdiy` is our
