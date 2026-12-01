@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased — sync `f7e5e655`
+
+Sincronización con CrossPoint `f7e5e655` y FreeInk SDK `de19f154` (el pin del
+SDK no cambia). Mantiene CrossPoint `2.1.0`.
+
+- CrossPoint `20128df0` → `f7e5e655` (5 commits). Índice (#4659): los títulos
+  del TOC se guardan sin guiones blandos (U+00AD) y compuestos a NFC; la
+  versión de `book.bin` sube a 11, así que cada libro se reindexa una vez al
+  abrirlo. Reposo (#4620): menos pantalla en blanco antes de la imagen; el
+  popup de generación queda visible mientras se prepara la portada y el
+  limpiado blanco pasa a cada modo de pintado, con el mismo número de
+  refrescos. Lector TTF (#4661): precalienta las páginas ociosas en el sentido
+  de lectura. Fuentes en SD (#4664) y presets (#4663): fuente de respaldo por
+  familia y CJK/símbolos comunes en los intervalos; el formato `.cpfont` no
+  cambia.
+- Port: los parches aplican sin conflictos. Ninguno de los ficheros que cambia
+  upstream está en el port, así que `sdk.patch` y `firmware.patch` no cambian.
+- Build `paperdiy`: compila (RAM 34,4 %, flash 82,2 %). Tests de host:
+  1167/1167. Tests de Python: 54, con el fallo conocido de
+  `test_firmware_stats`. Smoke de hardware pendiente.
+
 ## 2.1.0-3 — 2026-11-30
 
 Sincronización con CrossPoint `20128df0` y FreeInk SDK `de19f154` (el pin del

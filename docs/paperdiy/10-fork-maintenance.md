@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `20128df0` / FreeInk SDK `de19f154`
-(30/11/2026).
+Última sincronización: CrossPoint `f7e5e655` / FreeInk SDK `de19f154`
+(01/12/2026).
 
 ## Ramas y remotos
 
@@ -202,7 +202,7 @@ git add freeink-sdk && git commit -m "chore: vendor pristine SDK for patch basel
 | Patch | Base (destino) | Contenido |
 |---|---|---|
 | `patches/sdk.patch` | FreeInk SDK `de19f154` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería; SDK #218 (ws397) |
-| `patches/firmware.patch` | CrossPoint `20128df0` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, batería; CrossPoint #3386 y envs ws397 |
+| `patches/firmware.patch` | CrossPoint `f7e5e655` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, batería; CrossPoint #3386 y envs ws397 |
 | `patches/paperdiy-support.patch` | ambos | concatenación de los dos anteriores |
 
 Orden de aplicación: `sdk.patch` y luego `firmware.patch`. Hasta regenerarlos
@@ -256,6 +256,16 @@ Cuando upstream fusione uno de estos PRs: en el sync, quédate con la versión
 de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
+
+## Sync `f7e5e655` (01/12/2026)
+
+Sincronización con CrossPoint `f7e5e655` (5 commits desde `20128df0`); el pin
+del SDK sigue en `de19f154` y CrossPoint sigue en `2.1.0`. Los parches
+aplicaron sin conflictos y su base documentada pasa a `f7e5e655`; ninguno de
+los ficheros que cambia upstream está en el port, así que `sdk.patch` y
+`firmware.patch` conservan su contenido. `book.bin` sube a la versión 11, así
+que cada libro se reindexa una vez al abrirlo. Detalle y checks en el
+CHANGELOG. Smoke de hardware pendiente.
 
 ## Release `2.1.0-3` (30/11/2026)
 
@@ -490,7 +500,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.0.0`, `fa17b9ca`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `f7e5e655`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es
