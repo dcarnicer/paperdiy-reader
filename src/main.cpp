@@ -34,7 +34,10 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
+#include <cerrno>
 #include <cstdarg>
+#include <cstdlib>
 #include <cstring>
 #include <utility>
 #include <vector>
@@ -1043,6 +1046,13 @@ void setup() {
   lastActivityTime = millis();
 }
 
+static bool parseSerialNumber(const char* start, const char* end, long& value) {
+  char* next;
+  errno = 0;
+  value = strtol(start, &next, 10);
+  return next != start && next == end && errno != ERANGE && value >= 0;
+}
+
 void loop() {
   static unsigned long maxLoopDuration = 0;
   const unsigned long loopStartTime = millis();
@@ -1126,9 +1136,80 @@ void loop() {
         uint8_t* buf = display.getFrameBuffer();
         logSerial.write(buf, bufferSize);
         logSerial.printf("SCREENSHOT_END\n");
+      } else if (cmd.startsWith("KEY ")) {
+        // CMD:KEY CONFIRM|BACK|HOME|NEXT|PREV: one click, as from a page turner.
+        String key = cmd.substring(4);
+        key.trim();
+        key.toUpperCase();
+        const RemoteButton button = key == "CONFIRM" ? RemoteButton::Confirm
+                                    : key == "BACK"  ? RemoteButton::Back
+                                    : key == "HOME"  ? RemoteButton::Home
+                                    : key == "NEXT"  ? RemoteButton::Next
+                                    : key == "PREV"  ? RemoteButton::Previous
+                                                     : RemoteButton::None;
+        bool ok;
+        const bool physicalInput = gpio.wasAnyPressed() || gpio.wasAnyReleased() ||
+                                   mappedInputManager.isPressed(MappedInputManager::Button::Confirm) ||
+                                   mappedInputManager.isPressed(MappedInputManager::Button::Back);
+        if ((button == RemoteButton::Next || button == RemoteButton::Previous) &&
+            activityManager.isRemoteReaderContext() && !physicalInput) {
+          // The physical-button swap for the orientation must not invert a page turner click.
+          ok = activityManager.remoteTurn(button == RemoteButton::Next, false);
+          if (ok) noteActivity();
+        } else {
+          ok = mappedInputManager.injectRemoteClick(button);
+        }
+        logSerial.print(ok ? "KEY_OK\n" : "KEY_ERR\n");
+      } else if (cmd == "LIGHT" || cmd.startsWith("LIGHT ")) {
+        // CMD:LIGHT percent: frontlight brightness, 0 = off. Not saved.
+        long percent;
+        if (Frontlight.present() && parseSerialNumber(cmd.c_str() + 5, cmd.c_str() + cmd.length(), percent) &&
+            percent <= 100) {
+          if (percent > 0) Frontlight.setBrightness(static_cast<uint8_t>(percent));
+          Frontlight.setOn(percent > 0);
+          logSerial.print("LIGHT_OK\n");
+        } else {
+          logSerial.print("LIGHT_ERR\n");
+        }
+      } else if (cmd == "TAP" || cmd.startsWith("TAP ")) {
+        // CMD:TAP fx fy [ms]: touch at a fraction (0..1) of the screen as it is shown, from the
+        // top left, held ms milliseconds (default: lifted on the next loop pass).
+        float fx = -1.0f;
+        float fy = -1.0f;
+        long holdMs = 0;
+        int afterX = 0, afterY = 0;
+        const char* args = cmd.c_str() + 3;
+        const char* end = cmd.c_str() + cmd.length();
+        if (sscanf(args, "%f%n %f%n", &fx, &afterX, &fy, &afterY) == 2 &&
+            isspace(static_cast<unsigned char>(args[afterX])) && fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1 &&
+            (args + afterY == end ||
+             (isspace(static_cast<unsigned char>(args[afterY])) && parseSerialNumber(args + afterY, end, holdMs)))) {
+          // Inverse of GfxRenderer::tapToLogical's orientation mapping.
+          float nx = fx;
+          float ny = fy;
+          switch (renderer.getOrientation()) {
+            case GfxRenderer::Portrait:
+              nx = fy;
+              ny = 1.0f - fx;
+              break;
+            case GfxRenderer::PortraitInverted:
+              nx = 1.0f - fy;
+              ny = fx;
+              break;
+            case GfxRenderer::LandscapeClockwise:
+              nx = 1.0f - fx;
+              ny = 1.0f - fy;
+              break;
+            default:
+              break;
+          }
+          logSerial.print(gpio.injectTap(nx, ny, holdMs) ? "TAP_OK\n" : "TAP_ERR\n");
+        } else {
+          logSerial.print("TAP_ERR\n");
+        }
       } else if (cmd == "BATLOG") {
-        // Stream the drain log over USB serial. Unlike CMD:KEY this stays in
-        // production builds: it needs no UI navigation and no USB MSC session.
+        // Stream the drain log over USB serial. It needs no UI navigation and
+        // no USB MSC session, so it stays in production builds.
         HalFile file = Storage.open("/battery-log.csv");
         if (!file || !file.isOpen()) {
           logSerial.printf("BATLOG_START:0\nBATLOG_END\n");
@@ -1216,7 +1297,7 @@ void loop() {
 
   // Check for any user activity (button press or release) or active background work
   const bool userInput = gpio.wasAnyPressed() || gpio.wasAnyReleased() || gpio.wasTouchActivity() ||
-                         halTiltSensor.hadActivity() || remoteActed;
+                         halTiltSensor.hadActivity() || remoteActed || mappedInputManager.hasRemoteClick();
   if (userInput) lastInputTime = millis();
   idleDisplayWhileAwake();
   if (userInput || activityManager.preventAutoSleep()) {
@@ -1266,7 +1347,11 @@ void loop() {
   const bool powerDoubleClickEnabled =
       CrossPointSettings::hasPowerDoubleClick() && SETTINGS.doublePwrBtn != CrossPointSettings::IGNORE;
 
-  const unsigned long sleepTimeoutMs = SETTINGS.getSleepTimeoutMs();
+#ifndef CROSSPOINT_NO_AUTO_SLEEP
+#define CROSSPOINT_NO_AUTO_SLEEP 0
+#endif
+  // CROSSPOINT_NO_AUTO_SLEEP=1 keeps the device awake on a test bench; the power key still sleeps it.
+  const unsigned long sleepTimeoutMs = CROSSPOINT_NO_AUTO_SLEEP ? 0 : SETTINGS.getSleepTimeoutMs();
 #if defined(ENABLE_SERIAL_LOG)
   // A USB CDC host (serial monitor/flasher) is a development session, not a
   // battery-powered reader. Keep the board awake so a flash/reset does not race

@@ -46,7 +46,7 @@ fi
 # These files are shared with upstream but also carry fork edits, and the
 # overlay replaces them wholesale. Stop instead of silently overwriting a new
 # upstream version.
-SHARED_OVERLAY="lib/expat .gitattributes .gitignore LICENSE"
+SHARED_OVERLAY="lib/expat .gitattributes .gitignore LICENSE docs/file-formats.md"
 if ! git diff --quiet main..upstream/develop -- $SHARED_OVERLAY; then
   echo "Upstream changed shared overlay files. Reconcile the fork edits before syncing:" >&2
   git diff --stat main..upstream/develop -- $SHARED_OVERLAY >&2
@@ -139,7 +139,7 @@ git checkout paperdiy -- README.md README.en.md README.ja.md README.zh-CN.md \
   test/test_release_license.py test/test_battery_log.py \
   test/test_pio_core_dir.py test/test_pio_lock.py test/test_flash_script.py \
   test/test_m5burner_packages_dir.py AGENTS.md CLAUDE.md \
-  docs/paperdiy docs/README.md docs/upstream scripts patches .github
+  docs/file-formats.md docs/paperdiy docs/README.md docs/upstream scripts patches .github
 python3 scripts/apply_downstream_overlay.py
 # NOTICE comes from paperdiy with the previous pins; the release LICENSE reads
 # the SDK revision from it, so record the new upstream commit and SDK pin.

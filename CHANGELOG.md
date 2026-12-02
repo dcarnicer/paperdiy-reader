@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — sync `1fc308cb`
+
+Sincronización con CrossPoint `1fc308cb` y FreeInk SDK `de19f154` (el pin del
+SDK no cambia). Mantiene CrossPoint `2.1.0`.
+
+- CrossPoint `f7e5e655` → `1fc308cb` (5 commits). Serie (#4678): el firmware de
+  producción gana `CMD:KEY CONFIRM|BACK|HOME|NEXT|PREV`, `CMD:TAP` y
+  `CMD:LIGHT`, y el interruptor de compilación `CROSSPOINT_NO_AUTO_SLEEP=1`
+  para dejar la placa despierta en el banco; la inyección de test del fork
+  (`CMD:KEY:`) sigue solo en
+  `paperdiy-test`. Fuentes SD (#4662, #4674): catálogo de japonés (Mincho,
+  Gothic, Kyokasho) y chino, con sus licencias. Web (#4666, #4668): el
+  optimizador de EPUB conserva las fuentes incrustadas utilizables y el pie de
+  la web UI ya no deja hueco en páginas cortas.
+- Port: conflicto solo en `src/main.cpp`, resuelto combinando los hooks de
+  upstream con la inyección de test y el guard de CDC de la auto-suspensión; el
+  resto de `sdk.patch` y `firmware.patch` aplica limpio. `CMD:KEY NEXT/PREV`
+  en el lector pasa página en el sentido de lectura, sin el swap de botones
+  físicos.
+- `docs/file-formats.md` entra en el overlay: conserva la documentación de
+  `book.bin` v11 y el sync se detiene si upstream la cambia.
+- Build `paperdiy`: compila. Tests de host: 1167/1167. Tests de Python: 54, con
+  el fallo conocido de `test_firmware_stats`. Smoke de hardware pendiente.
+
 ## 2.1.0-4 — 2026-12-01
 
 Sincronización con CrossPoint `f7e5e655` y FreeInk SDK `de19f154` (el pin del

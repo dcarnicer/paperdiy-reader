@@ -4,7 +4,7 @@
 
 ## CrossPoint 2.0 からの変更
 
-ベースコミット：`f7e5e655db07bf17ace69ee346f31f75523f829b`（develop、2.1.0、
+ベースコミット：`1fc308cb679ea732338ff8fcf6bcbf64f8f7622d`（develop、2.1.0、
 2026-12-01）。`main` は上流のミラーで、`paperdiy` がフォークです。
 `freeink-sdk` はビルドを自己完結させるため同梱しています。移植内容は
 `patches/sdk.patch` + `patches/firmware.patch` にあります。
@@ -195,9 +195,10 @@ PSRAM 約 6.36 MB、ヒープ一時最小 81.7 KB。全ページ更新：`fast` 
 569–620 ms（合計 651–726 ms）、クリーンな `text` は 1538–1542 ms（合計
 1637–1651 ms）。prewarm 38–58 ms、B/W 描画 49–59 ms。`quality` は移植版
 では未使用。一時的に `Half→quality` へマッピングすると 1538 ms で `text`
-と同じだったため、コードは元に戻しました。`CMD:KEY` は活動タイマーを更新
-しないため、10 分後に自動スリープして USB が消えました。電源ボタンで
-ページを保持したまま復帰。長時間テストでは `Auto suspensión = Nunca` に
+と同じだったため、コードは元に戻しました。当時のツリーでは `CMD:KEY` が活動
+タイマーを更新せず、10 分後に自動スリープして USB が消えました。電源ボタンで
+ページを保持したまま復帰。`1fc308cb`（#4678）以降、上流の注入クリックは活動と
+して扱われます。テスト用注入での長時間テストでは `Auto suspensión = Nunca` に
 するか活動を更新してください。長時間読書後の物理的な残像の目視確認は
 未完了です。
 
@@ -361,7 +362,7 @@ CrossPoint へサポートを提案できます：
    良い候補です。
 
 移植は `patches/sdk.patch`（SDK ベース `de19f154`）と
-`patches/firmware.patch`（CrossPoint ベース `f7e5e655`）に分かれています。
+`patches/firmware.patch`（CrossPoint ベース `1fc308cb`）に分かれています。
 生成と同期の手順は [`10-fork-maintenance.md`](10-fork-maintenance.md) を
 参照してください。
 

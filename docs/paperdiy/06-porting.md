@@ -4,7 +4,7 @@
 
 ## Cambios respecto a CrossPoint 2.0
 
-Commit base: `f7e5e655db07bf17ace69ee346f31f75523f829b` (develop, 2.1.0,
+Commit base: `1fc308cb679ea732338ff8fcf6bcbf64f8f7622d` (develop, 2.1.0,
 2026-12-01). `main` es el espejo de upstream; `paperdiy` es el fork. El SDK
 `freeink-sdk` está vendorizado para que el build sea autocontenido. El port se
 mantiene en `patches/sdk.patch` + `patches/firmware.patch`.
@@ -196,9 +196,11 @@ de página (spines 10→24, varios capítulos) sin reinicios ni fugas. Heap libr
 de página completa: `fast` 569–620 ms de display (total 651–726 ms) y `text`
 limpio 1538–1542 ms (total 1637–1651 ms); prewarm 38–58 ms y render B/W
 49–59 ms. `quality` no lo usa el port; con un mapeo temporal `Half→quality`
-midió 1538 ms, igual que `text`, y se restauró el código. La inyección
-`CMD:KEY` no renueva la actividad: a los 10 min se auto-suspendió y el USB
-desapareció; power despertó conservando la página. Para pruebas largas hay que
+midió 1538 ms, igual que `text`, y se restauró el código. En aquel árbol,
+`CMD:KEY` no renovaba la actividad: a los 10 min se
+auto-suspendió y el USB desapareció; power despertó conservando la página.
+Desde `1fc308cb` (#4678), el clic inyectado de upstream sí cuenta como
+actividad; para pruebas largas con la inyección de test sigue habiendo que
 poner `Auto suspensión = Nunca` o renovar la actividad. La revisión visual
 física del ghosting tras esa lectura sigue pendiente.
 
@@ -425,7 +427,7 @@ El soporte se puede proponer a CrossPoint:
    buen candidato a PR.
 
 El port está separado en `patches/sdk.patch` (base SDK `de19f154`) y
-`patches/firmware.patch` (base CrossPoint `f7e5e655`). La generación y el
+`patches/firmware.patch` (base CrossPoint `1fc308cb`). La generación y el
 proceso de sync están en
 [`10-fork-maintenance.md`](10-fork-maintenance.md).
 

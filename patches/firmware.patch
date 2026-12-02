@@ -198,7 +198,7 @@ index 4f2badb2..250c2812 100644
    // while the panel refreshes on its own. The framebuffer must stay untouched
    // until waitRefreshComplete(), and the caller must rebuild the differential
 diff --git a/lib/hal/HalGPIO.cpp b/lib/hal/HalGPIO.cpp
-index 97cd1d2d..1534c713 100644
+index 5743a538..96dd2ea6 100644
 --- a/lib/hal/HalGPIO.cpp
 +++ b/lib/hal/HalGPIO.cpp
 @@ -1,5 +1,6 @@
@@ -222,7 +222,7 @@ index 97cd1d2d..1534c713 100644
  NvsDeviceValue readNvsDeviceValue(const char* key, NvsDeviceValue defaultValue) {
    Preferences prefs;
    if (!prefs.begin(HW_NAMESPACE, true)) {
-@@ -257,6 +265,10 @@ bool HalGPIO::isUsbConnected() const {
+@@ -290,6 +298,10 @@ bool HalGPIO::isUsbConnected() const {
    // A charger IC that reports its input rail (BQ25896, SGM41562, M5 PMIC)
    // answers directly; otherwise infer from charging state, where charge
    // termination at 100% reads as "not connected".
@@ -233,7 +233,7 @@ index 97cd1d2d..1534c713 100644
    static const BatteryMonitor battery;
    bool known = false;
    const bool present = battery.isExternalPowerPresent(&known);
-@@ -264,6 +276,15 @@ bool HalGPIO::isUsbConnected() const {
+@@ -297,6 +309,15 @@ bool HalGPIO::isUsbConnected() const {
    return battery.isCharging();
  }
  
@@ -249,7 +249,7 @@ index 97cd1d2d..1534c713 100644
  bool HalGPIO::coldBootImpliesPowerButton() const {
    // Xteink-style power topology: the power button energizes the rail until
    // firmware latches it, so a no-USB POWERON can only be a still-held button
-@@ -274,7 +295,8 @@ bool HalGPIO::coldBootImpliesPowerButton() const {
+@@ -307,7 +328,8 @@ bool HalGPIO::coldBootImpliesPowerButton() const {
    // EEGO A4 misread them the same way once the charger terminates at 100%
    // (STAT inactive reads as "no USB").
    // The Metalio sleeps powered off and only its button turns it back on.
@@ -260,10 +260,10 @@ index 97cd1d2d..1534c713 100644
  
  HalGPIO::WakeupReason HalGPIO::getWakeupReason() const {
 diff --git a/lib/hal/HalGPIO.h b/lib/hal/HalGPIO.h
-index cfc2d915..4baf5f6f 100644
+index 6e1cbed7..ff5e0e6d 100644
 --- a/lib/hal/HalGPIO.h
 +++ b/lib/hal/HalGPIO.h
-@@ -137,6 +137,9 @@ class HalGPIO {
+@@ -156,6 +156,9 @@ class HalGPIO {
    // Check if USB is connected
    bool isUsbConnected() const;
  
@@ -1953,10 +1953,10 @@ index 5fa22bf5..a49a9273 100644
    }
  
 diff --git a/src/main.cpp b/src/main.cpp
-index 96a8e6db..8da2dd84 100644
+index 5bc53c60..0634f84c 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -54,8 +54,10 @@
+@@ -57,8 +57,10 @@
  #include "activities/settings/SdFirmwareUpdateActivity.h"
  #include "components/UITheme.h"
  #include "fontIds.h"
@@ -1967,7 +1967,7 @@ index 96a8e6db..8da2dd84 100644
  #include "util/ButtonNavigator.h"
  #include "util/PluginEvents.h"
  #include "util/ScreenshotUtil.h"
-@@ -77,8 +79,26 @@ MappedInputManager mappedInputManager(gpio, renderer);
+@@ -80,8 +82,26 @@ MappedInputManager mappedInputManager(gpio, renderer);
  ActivityManager activityManager(renderer, mappedInputManager);
  FontDecompressor fontDecompressor;
  SdCardFontSystem sdFontSystem;
@@ -1994,7 +1994,7 @@ index 96a8e6db..8da2dd84 100644
  
  // Fonts
  EpdFont notosans14RegularFont(&notosans_14_regular);
-@@ -583,6 +603,8 @@ void enterDeepSleep(bool fromTimeout = false) {
+@@ -586,6 +606,8 @@ void enterDeepSleep(bool fromTimeout = false) {
    // Sleep may end in a power-off (battery death, latch); persist the clock
    // floor now so a later cold boot resumes from it.
    trustedtime::note();
@@ -2003,7 +2003,7 @@ index 96a8e6db..8da2dd84 100644
  
    // Stop Bluetooth before plugin delivery can start WiFi; a timeout defers delivery.
    deepSleepInProgress = true;
-@@ -741,8 +763,11 @@ void setup() {
+@@ -744,8 +766,11 @@ void setup() {
    const auto recoveryButton = (BoardConfig::isX4Pro() || BoardConfig::isX4Classic()) ? MappedInputManager::Button::Down
                                                                                       : MappedInputManager::Button::Up;
    // The Picco has no second app slot to flash into (partitions_picco.csv).
@@ -2016,7 +2016,7 @@ index 96a8e6db..8da2dd84 100644
  
    halTiltSensor.begin();
    halClock.begin();
-@@ -752,12 +777,42 @@ void setup() {
+@@ -755,12 +780,42 @@ void setup() {
  #else
    LOG_INF("MAIN", "Device: %s", BoardConfig::ACTIVE.name);
  #endif
@@ -2061,7 +2061,7 @@ index 96a8e6db..8da2dd84 100644
      activityManager.goToFullScreenMessage("SD card error", EpdFontFamily::BOLD);
      return;
    }
-@@ -781,6 +836,7 @@ void setup() {
+@@ -784,6 +839,7 @@ void setup() {
      SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
    }
    SETTINGS.loadFromFile();
@@ -2069,7 +2069,7 @@ index 96a8e6db..8da2dd84 100644
    // Push the saved timezone's POSIX rule into the clock (migrating the legacy
    // UTC-offset setting on first boot after the update).
    timezones::applyToClock();
-@@ -808,6 +864,7 @@ void setup() {
+@@ -811,6 +867,7 @@ void setup() {
    // Restore the monotonic clock floor before anything reads time() (event
    // timestamps, loan-expiry checks).
    trustedtime::init();
@@ -2077,7 +2077,7 @@ index 96a8e6db..8da2dd84 100644
    bleturner::begin(pageturner::host, SETTINGS.ble);
  
    switch (wakeupReason) {
-@@ -830,15 +887,17 @@ void setup() {
+@@ -833,15 +890,17 @@ void setup() {
      case HalGPIO::WakeupReason::AfterUSBPower:
        // Most devices return to sleep after a USB-powered cold boot.
        LOG_DBG("MAIN", "Wakeup reason: After USB Power");
@@ -2099,7 +2099,7 @@ index 96a8e6db..8da2dd84 100644
        break;
  #else
        Storage.prepareForDeepSleep();
-@@ -920,6 +979,8 @@ void setup() {
+@@ -923,6 +982,8 @@ void setup() {
    // Output polarity is resolved per render by ActivityManager (night mode
    // inverts only the reading surfaces), so nothing to restore here.
  
@@ -2108,7 +2108,7 @@ index 96a8e6db..8da2dd84 100644
    if (recoveryFirmwareMode) {
      // Skip normal home/reader routing: jump straight into the SD firmware picker.
      activityManager.replaceActivity(
-@@ -943,7 +1004,8 @@ void setup() {
+@@ -946,7 +1007,8 @@ void setup() {
      // openEpubPath + lastSleepFromReader from a prior session.
      activityManager.goHome();
    } else if (APP_STATE.openEpubPath.empty() || !APP_STATE.lastSleepFromReader ||
@@ -2118,7 +2118,7 @@ index 96a8e6db..8da2dd84 100644
      // Boot to home screen if no book is open, last sleep was not from reader, back button is held, or reader activity
      // crashed (indicated by readerActivityLoadCount > 0)
      activityManager.goHome(HomeMenuItem::NONE, needsWakeRefresh);
-@@ -970,8 +1032,15 @@ void setup() {
+@@ -973,8 +1035,15 @@ void setup() {
      gpio.update();
    }
  
@@ -2134,8 +2134,8 @@ index 96a8e6db..8da2dd84 100644
 +  lastActivityTime = millis();
  }
  
- void loop() {
-@@ -1019,6 +1088,7 @@ void loop() {
+ static bool parseSerialNumber(const char* start, const char* end, long& value) {
+@@ -1029,6 +1098,7 @@ void loop() {
  
    // After the exclusive-storage return: it saves settings to the SD card.
    handleSlideSwitch();
@@ -2143,13 +2143,34 @@ index 96a8e6db..8da2dd84 100644
    halTiltSensor.update(SETTINGS.tiltPageTurn, SETTINGS.orientation, activityManager.isReaderActivity());
  
    // Under the render lock, so a step never overlaps the themes' gauge reads.
-@@ -1056,18 +1126,101 @@ void loop() {
-         uint8_t* buf = display.getFrameBuffer();
-         logSerial.write(buf, bufferSize);
-         logSerial.printf("SCREENSHOT_END\n");
+@@ -1077,7 +1147,19 @@ void loop() {
+                                     : key == "NEXT"  ? RemoteButton::Next
+                                     : key == "PREV"  ? RemoteButton::Previous
+                                                      : RemoteButton::None;
+-        logSerial.print(mappedInputManager.injectRemoteClick(button) ? "KEY_OK\n" : "KEY_ERR\n");
++        bool ok;
++        const bool physicalInput = gpio.wasAnyPressed() || gpio.wasAnyReleased() ||
++                                   mappedInputManager.isPressed(MappedInputManager::Button::Confirm) ||
++                                   mappedInputManager.isPressed(MappedInputManager::Button::Back);
++        if ((button == RemoteButton::Next || button == RemoteButton::Previous) &&
++            activityManager.isRemoteReaderContext() && !physicalInput) {
++          // The physical-button swap for the orientation must not invert a page turner click.
++          ok = activityManager.remoteTurn(button == RemoteButton::Next, false);
++          if (ok) noteActivity();
++        } else {
++          ok = mappedInputManager.injectRemoteClick(button);
++        }
++        logSerial.print(ok ? "KEY_OK\n" : "KEY_ERR\n");
+       } else if (cmd == "LIGHT" || cmd.startsWith("LIGHT ")) {
+         // CMD:LIGHT percent: frontlight brightness, 0 = off. Not saved.
+         long percent;
+@@ -1125,18 +1207,101 @@ void loop() {
+         } else {
+           logSerial.print("TAP_ERR\n");
+         }
 +      } else if (cmd == "BATLOG") {
-+        // Stream the drain log over USB serial. Unlike CMD:KEY this stays in
-+        // production builds: it needs no UI navigation and no USB MSC session.
++        // Stream the drain log over USB serial. It needs no UI navigation and
++        // no USB MSC session, so it stays in production builds.
 +        HalFile file = Storage.open("/battery-log.csv");
 +        if (!file || !file.isOpen()) {
 +          logSerial.printf("BATLOG_START:0\nBATLOG_END\n");
@@ -2163,7 +2184,7 @@ index 96a8e6db..8da2dd84 100644
 +          }
 +          logSerial.printf("BATLOG_END\n");
 +        }
-+      }
+       }
 +#ifdef PAPERDIY_SERIAL_TEST
 +      else if (cmd.startsWith("KEY:")) {
 +        // Development-only input injection for automated UI tests. The test
@@ -2230,7 +2251,7 @@ index 96a8e6db..8da2dd84 100644
 +            logSerial.printf("DRAIN:STARTED:%d\n", interval);
 +          }
 +        }
-       }
++      }
 +#endif
      }
    }
@@ -2238,7 +2259,7 @@ index 96a8e6db..8da2dd84 100644
    // Check for any user activity (button press or release) or active background work
 -  static unsigned long lastActivityTime = millis();
    const bool userInput = gpio.wasAnyPressed() || gpio.wasAnyReleased() || gpio.wasTouchActivity() ||
-                          halTiltSensor.hadActivity() || remoteActed;
+                          halTiltSensor.hadActivity() || remoteActed || mappedInputManager.hasRemoteClick();
    if (userInput) lastInputTime = millis();
    idleDisplayWhileAwake();
    if (userInput || activityManager.preventAutoSleep()) {
@@ -2247,10 +2268,10 @@ index 96a8e6db..8da2dd84 100644
      powerManager.setPowerSaving(false);  // Restore normal CPU frequency on user activity
    }
  
-@@ -1114,7 +1267,15 @@ void loop() {
-       CrossPointSettings::hasPowerDoubleClick() && SETTINGS.doublePwrBtn != CrossPointSettings::IGNORE;
- 
-   const unsigned long sleepTimeoutMs = SETTINGS.getSleepTimeoutMs();
+@@ -1187,7 +1352,15 @@ void loop() {
+ #endif
+   // CROSSPOINT_NO_AUTO_SLEEP=1 keeps the device awake on a test bench; the power key still sleeps it.
+   const unsigned long sleepTimeoutMs = CROSSPOINT_NO_AUTO_SLEEP ? 0 : SETTINGS.getSleepTimeoutMs();
 -  if (sleepTimeoutMs > 0 && millis() - lastActivityTime >= sleepTimeoutMs) {
 +#if defined(ENABLE_SERIAL_LOG)
 +  // A USB CDC host (serial monitor/flasher) is a development session, not a
@@ -2264,7 +2285,7 @@ index 96a8e6db..8da2dd84 100644
      LOG_DBG("SLP", "Auto-sleep triggered after %lu ms of inactivity", sleepTimeoutMs);
      enterDeepSleep(true);
      // This should never be hit as `enterDeepSleep` calls esp_deep_sleep_start
-@@ -1142,10 +1303,10 @@ void loop() {
+@@ -1215,10 +1388,10 @@ void loop() {
    // A completed long hold stays consumed even when sleep is temporarily blocked.
    if (mappedInputManager.wasPowerReleaseConsumed()) return;
  
@@ -2279,7 +2300,7 @@ index 96a8e6db..8da2dd84 100644
    if ((SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::SLEEP ||
         SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::IGNORE) &&
        loopStartTime >= allowSleepAt && mappedInputManager.wasPowerSingleClick()) {
-@@ -1168,14 +1329,36 @@ void loop() {
+@@ -1241,14 +1414,36 @@ void loop() {
      }
    }
  
@@ -2318,7 +2339,7 @@ index 96a8e6db..8da2dd84 100644
    }
  
    const unsigned long activityStartTime = millis();
-@@ -1185,6 +1368,31 @@ void loop() {
+@@ -1258,6 +1453,31 @@ void loop() {
    // time, so it is not counted toward auto-sleep.
    lastActivityTime += activityDuration;
  

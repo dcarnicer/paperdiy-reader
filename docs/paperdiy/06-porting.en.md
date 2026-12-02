@@ -4,7 +4,7 @@
 
 ## Changes from CrossPoint 2.0
 
-Base commit: `f7e5e655db07bf17ace69ee346f31f75523f829b` (develop, 2.1.0,
+Base commit: `1fc308cb679ea732338ff8fcf6bcbf64f8f7622d` (develop, 2.1.0,
 2026-12-01). `main` mirrors upstream; `paperdiy` is the fork. The
 `freeink-sdk` SDK is vendored so the build is self-contained. The port is kept
 in `patches/sdk.patch` + `patches/firmware.patch`.
@@ -197,10 +197,11 @@ PSRAM ~6.36 MB; transient heap low 81.7 KB. Full-page timings: `fast`
 569–620 ms display (651–726 ms total) and clean `text` 1538–1542 ms
 (1637–1651 ms total); prewarm 38–58 ms and B/W render 49–59 ms. `quality` is
 unused by the port; a temporary `Half→quality` mapping measured 1538 ms, the
-same as `text`, and the code was restored. `CMD:KEY` does not renew activity:
-after 10 min the device auto-slept and USB disappeared; power woke it
-preserving the page. For long tests set `Auto suspend = Never` or renew
-activity. Physical ghosting review after the long read is still pending.
+same as `text`, and the code was restored. In that tree, `CMD:KEY` did not
+renew activity: after 10 min the device auto-slept and USB disappeared; power
+woke it preserving the page. Since `1fc308cb` (#4678), the upstream injected
+click counts as activity; for long tests with the test injection, set
+`Auto suspend = Never` or renew activity. Physical ghosting review after the long read is still pending.
 
 ![First boot](images/first-boot.png)
 
@@ -419,7 +420,7 @@ Support can be proposed to CrossPoint:
    good PR candidate.
 
 The port is split into `patches/sdk.patch` (SDK base `de19f154`) and
-`patches/firmware.patch` (CrossPoint base `f7e5e655`). Generation and the sync
+`patches/firmware.patch` (CrossPoint base `1fc308cb`). Generation and the sync
 process are in [`10-fork-maintenance.md`](10-fork-maintenance.md).
 
 ## Status

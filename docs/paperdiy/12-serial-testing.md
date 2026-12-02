@@ -3,8 +3,11 @@
 El firmware incluye un modo de desarrollo para automatizar pruebas de UI y
 capturar la pantalla sin pulsar los botones físicos.
 
-> Este modo **no debe publicarse**. El entorno normal `paperdiy` no compila la
-> inyección de teclas; solo la incluye `paperdiy-test`.
+> El build normal `paperdiy` expone `CMD:SCREENSHOT`, `CMD:BATLOG` y los hooks
+> de entrada de upstream (`CMD:KEY` con espacio, `CMD:TAP` y `CMD:LIGHT`). La
+> inyección de test del fork (`CMD:KEY:` con dos puntos, pulsaciones largas,
+> `OPEN`, `BATHOLD` y `DRAIN`) **no debe publicarse**: solo la incluye
+> `paperdiy-test`.
 
 ## Build de pruebas
 
@@ -24,6 +27,11 @@ Con el puerto USB conectado (115200 baudios):
 |---|---|---|
 | `CMD:SCREENSHOT` | Devuelve el framebuffer 1 bpp por serie | `paperdiy` y `paperdiy-test` |
 | `CMD:BATLOG` | Devuelve `/battery-log.csv` por serie | `paperdiy` y `paperdiy-test` |
+| `CMD:KEY CONFIRM\|BACK\|HOME\|NEXT\|PREV` | Un clic de mando (upstream #4678); en el lector `NEXT`/`PREV` pasan página en el sentido de lectura | `paperdiy` y `paperdiy-test` |
+| `CMD:TAP fx fy [ms]` | Toque sintético; fracciones 0..1 desde la esquina superior izquierda tal como se ve, `ms` opcional | `paperdiy` y `paperdiy-test` |
+| `CMD:LIGHT 0-100` | Brillo del frontlight; no se guarda. Sin frontlight responde `LIGHT_ERR` | `paperdiy` y `paperdiy-test` |
+| `CMD:OPEN:<ruta>` | Abre un libro por ruta absoluta de la SD | solo `paperdiy-test` |
+| `CMD:BATHOLD[:<pct>]` | Fija o limpia la batería simulada | solo `paperdiy-test` |
 | `CMD:DRAIN:START[:ms]` | Pasa páginas solo cada `ms` (30 s por defecto) | solo `paperdiy-test` |
 | `CMD:DRAIN:STOP` | Detiene el modo de descarga | solo `paperdiy-test` |
 | `CMD:KEY:A` | A corto: arriba / página anterior | solo `paperdiy-test` |
@@ -35,9 +43,21 @@ Con el puerto USB conectado (115200 baudios):
 | `CMD:KEY:CONFIRM` | Igual que `B_LONG` | solo `paperdiy-test` |
 | `CMD:KEY:BACK` | Igual que `A_LONG` | solo `paperdiy-test` |
 
-La respuesta es `KEY:<nombre>:1` si la entrada se aceptó, o `KEY:<nombre>:0`
-si se ignoró (por ejemplo, porque hay una pulsación física o el lector está
-ocupado).
+`CMD:KEY:` responde `KEY:<nombre>:1/0`; `CMD:OPEN:` responde `OPEN:OK` o
+`OPEN:NO_FILE`; `CMD:BATHOLD` responde `BATHOLD:<pct>`, `BATHOLD:CLEARED` o
+`BATHOLD:BAD`; y `CMD:DRAIN` responde `DRAIN:STARTED:<ms>`, `DRAIN:NO_READER`
+o `DRAIN:STOPPED:<n>`. Los comandos de upstream responden `KEY_OK`/`KEY_ERR`,
+`TAP_OK`/`TAP_ERR` y `LIGHT_OK`/`LIGHT_ERR`.
+
+En el lector, `CMD:KEY NEXT`/`PREV` responde `KEY_ERR` mientras hay un
+refresco en curso; reintenta. Ese page turn no cuenta para las estadísticas de
+la sesión de lectura.
+
+`CMD:TAP` solo afecta a pantallas que enrutan el toque sin exigir hardware
+táctil (listas, Home, ajustes); el page turn, los enlaces y los gestos del
+lector no lo consumen en PaperDIY, así que para el lector usa `CMD:KEY`.
+Durante transferencias que bombean la entrada (subida web, descarga de catálogo
+o de fuentes) un comando serie puede perderse: espera a que terminen.
 
 En el lector, `A`/`B` hacen page turn; en listas y menús mueven la selección.
 `A_LONG`/`B_LONG` cubren los atajos de atrás/confirmar sin necesidad de simular
@@ -236,11 +256,12 @@ visual tras lectura muy larga y la batería 604050.
     un mapeo temporal `Half→quality` midió 1538 ms, igual que `text`; el
     código se restauró después.
   - Prewarm 38–58 ms; render B/W 49–59 ms.
-- **Auto-suspensión**: `CMD:KEY` no reinicia el temporizador de actividad. A
-  los 10 min el equipo se durmió en plena prueba y el USB desapareció; power
-  despertó conservando la página. Para pruebas largas, poner
-  `Pantalla > Auto suspensión = Nunca` (y restaurarlo al terminar) o hacer que
-  la inyección cuente como actividad.
+- **Auto-suspensión** (medido con el árbol de `308cd522`): `CMD:KEY` no
+  reiniciaba el temporizador de actividad. A los 10 min el equipo se durmió en
+  plena prueba y el USB desapareció; power despertó conservando la página.
+  Desde `1fc308cb`, el `CMD:KEY` de upstream sí cuenta como actividad; el
+  `CMD:KEY:` de test en el lector sigue sin hacerlo. Para pruebas largas,
+  poner `Pantalla > Auto suspensión = Nunca` (y restaurarlo al terminar).
 - **Ghosting**: la captura devuelve el framebuffer. La estabilidad está
   validada, pero el ghosting físico tras la lectura larga requiere revisión
   visual del panel.

@@ -2,8 +2,8 @@
 """Deterministic PaperDIY device regression over the USB serial console.
 
 Prerequisites:
-  - `paperdiy-test` (or `ws397-test` with `--board ws397`) flashed; key
-    injection is compiled out of production.
+  - `paperdiy-test` (or `ws397-test` with `--board ws397`) flashed; the fork's
+    `CMD:KEY:` aliases and long presses are compiled out of production.
   - The device connected over USB, starting on Home (the script also tries to
     return there).
   - `tesseract` with the English model installed (`brew install tesseract`).
@@ -717,7 +717,7 @@ def main() -> int:
             artifacts = source
             dev = Device(args.port, artifacts)
             if not dev.probe_test_build():
-                raise RegressionError(f"{TEST_ENV} no responde a CMD:KEY; flashea ese entorno")
+                raise RegressionError(f"{TEST_ENV} no responde a CMD:KEY:A; flashea ese entorno")
             if args.restore_hold:
                 device = restore_without_eject(dev, artifacts)
                 report["ok"] = True
@@ -731,7 +731,7 @@ def main() -> int:
             return 0
         dev = Device(args.port, artifacts)
         if not dev.probe_test_build():
-            raise RegressionError(f"{TEST_ENV} no responde a CMD:KEY; flashea ese entorno")
+            raise RegressionError(f"{TEST_ENV} no responde a CMD:KEY:A; flashea ese entorno")
         if not args.skip_prepare:
             prepare(dev, artifacts, run_id)
         if args.scenario == "core":

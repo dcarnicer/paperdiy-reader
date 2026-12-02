@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `f7e5e655` / FreeInk SDK `de19f154`
-(01/12/2026).
+Última sincronización: CrossPoint `1fc308cb` / FreeInk SDK `de19f154`
+(02/12/2026).
 
 ## Ramas y remotos
 
@@ -96,9 +96,10 @@ El script:
 
 Si hay conflictos, el script se detiene para resolverlos a mano. No borra
 `paperdiy`; la revisión y el cambio de rama son manuales. Si upstream toca
-`lib/expat`, `.gitattributes`, `.gitignore` o `LICENSE` (ficheros compartidos que
-el overlay reemplaza), el script se detiene antes de mergear: hay que
-reconciliar la edición del fork con la versión nueva en vez de pisarla.
+`lib/expat`, `.gitattributes`, `.gitignore`, `LICENSE` o `docs/file-formats.md`
+(ficheros compartidos que el overlay reemplaza), el script se detiene antes de
+mergear: hay que reconciliar la edición del fork con la versión nueva en vez de
+pisarla.
 
 `scripts/apply_downstream_overlay.py` solo añade las líneas propias del fork en
 `.agents/README.md`, `test/CMakeLists.txt` y
@@ -112,7 +113,7 @@ restaura desde esa rama.
 
 ```bash
 # debe estar vacío: si no, reconcilia el overlay del fork antes de seguir
-git diff --stat main..upstream/develop -- lib/expat .gitattributes .gitignore LICENSE
+git diff --stat main..upstream/develop -- lib/expat .gitattributes .gitignore LICENSE docs/file-formats.md
 
 git checkout main
 git merge --ff-only upstream/develop
@@ -137,7 +138,7 @@ git checkout paperdiy -- README.md README.en.md README.ja.md README.zh-CN.md \
   lib/expat test/firmware_version test/test_release_license.py test/test_battery_log.py \
   test/test_pio_core_dir.py test/test_pio_lock.py test/test_flash_script.py \
   test/test_m5burner_packages_dir.py AGENTS.md CLAUDE.md \
-  docs/paperdiy docs/README.md docs/upstream scripts patches .github
+  docs/file-formats.md docs/paperdiy docs/README.md docs/upstream scripts patches .github
 rm -f ROADMAP.md SCOPE.md GOVERNANCE.md USER_GUIDE.md .gitmodules
 rm -rf .github && git checkout paperdiy -- .github
 
@@ -202,7 +203,7 @@ git add freeink-sdk && git commit -m "chore: vendor pristine SDK for patch basel
 | Patch | Base (destino) | Contenido |
 |---|---|---|
 | `patches/sdk.patch` | FreeInk SDK `de19f154` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería; SDK #218 (ws397) |
-| `patches/firmware.patch` | CrossPoint `f7e5e655` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, batería; CrossPoint #3386 y envs ws397 |
+| `patches/firmware.patch` | CrossPoint `1fc308cb` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, batería; CrossPoint #3386 y envs ws397 |
 | `patches/paperdiy-support.patch` | ambos | concatenación de los dos anteriores |
 
 Orden de aplicación: `sdk.patch` y luego `firmware.patch`. Hasta regenerarlos
@@ -256,6 +257,22 @@ Cuando upstream fusione uno de estos PRs: en el sync, quédate con la versión
 de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
+
+## Sync `1fc308cb` (02/12/2026)
+
+Sincronización con CrossPoint `1fc308cb` (5 commits desde `f7e5e655`); el pin
+del SDK sigue en `de19f154` y CrossPoint sigue en `2.1.0`. `src/main.cpp` dio
+conflicto: se combinan los hooks de serie de upstream (`CMD:KEY`, `CMD:TAP`,
+`CMD:LIGHT` y el interruptor `CROSSPOINT_NO_AUTO_SLEEP=1`) con la inyección de
+test del fork
+(`CMD:KEY:`), el guard de CDC de la auto-suspensión y `noteActivity()`; el
+resto de los parches aplica limpio. `docs/file-formats.md` pasa a ser fichero
+del overlay para conservar la documentación de `book.bin` v11, y el sync se
+detiene si upstream la cambia. `CMD:KEY NEXT/PREV` en el lector pasa página en
+el sentido de lectura, sin el swap de botones físicos. Deuda conocida: hay dos
+superficies de entrada serie (el `CMD:KEY` de upstream y el `CMD:KEY:` del
+fork); conviene unificarlas en un sync futuro. Detalle y checks en el
+CHANGELOG.
 
 ## Release `2.1.0-4` (01/12/2026)
 
@@ -508,7 +525,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.1.0`, `f7e5e655`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `1fc308cb`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es

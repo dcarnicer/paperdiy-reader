@@ -4,7 +4,7 @@
 
 ## 相对 CrossPoint 2.0 的改动
 
-基础提交：`f7e5e655db07bf17ace69ee346f31f75523f829b`（develop，2.1.0，
+基础提交：`1fc308cb679ea732338ff8fcf6bcbf64f8f7622d`（develop，2.1.0，
 2026-12-01）。`main` 是上游镜像；`paperdiy` 是分支。`freeink-sdk` 已内置，
 使构建自包含。移植修改保存在 `patches/sdk.patch` + `patches/firmware.patch`。
 
@@ -185,8 +185,9 @@ A/B 导航、电池和 SD。
 最低 81.7 KB。整页刷新：`fast` display 569–620 ms（总计 651–726 ms），
 干净 `text` 1538–1542 ms（总计 1637–1651 ms）；prewarm 38–58 ms，B/W
 渲染 49–59 ms。移植未使用 `quality`；临时将 `Half→quality` 映射后测得
-1538 ms，与 `text` 相同，之后已恢复代码。`CMD:KEY` 不会刷新活动计时：
-10 分钟后设备自动休眠且 USB 消失；电源键唤醒并保留页面。长时间测试请设置
+1538 ms，与 `text` 相同，之后已恢复代码。当时的树中 `CMD:KEY` 不会刷新活动
+计时：10 分钟后设备自动休眠且 USB 消失；电源键唤醒并保留页面。自 `1fc308cb`
+（#4678）起，上游的注入点击会计为活动。使用测试注入做长时间测试时，请设置
 `Auto suspensión = Nunca` 或刷新活动。长时间阅读后的物理残影目视检查仍待
 完成。
 
@@ -336,7 +337,7 @@ PaperDIY 在 GPIO48 上提供 `CARD_DET`，低电平有效。`SdPins.detect` 将
 3. PaperDIY 配置很小，符合现有架构，是很好的 PR 候选。
 
 移植分为 `patches/sdk.patch`（SDK 基础 `de19f154`）和
-`patches/firmware.patch`（CrossPoint 基础 `f7e5e655`）。生成和同步流程见
+`patches/firmware.patch`（CrossPoint 基础 `1fc308cb`）。生成和同步流程见
 [`10-fork-maintenance.md`](10-fork-maintenance.md)。
 
 ## 状态

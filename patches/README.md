@@ -50,8 +50,8 @@ para la receta y las bases de cada sync. No se publica y no la mantiene
 desde el pin actual del submódulo. Si la rama remota `fork/sdk-baseline` existe
 y apunta a un pin antiguo, no debe usarse como base.
 
-`lib/expat` (2.10.0), `.agents/rules/release-versioning.md` y
-`test/firmware_version` no viven en estos patches: son ficheros del fork que el
-overlay de `scripts/sync-upstream.sh` conserva. Las líneas del fork en
+`lib/expat` (2.10.0), `.agents/rules/release-versioning.md`,
+`test/firmware_version` y `docs/file-formats.md` no viven en estos patches: son
+ficheros del fork que el overlay de `scripts/sync-upstream.sh` conserva. Las líneas del fork en
 `.agents/README.md` y en los `CMakeLists` las añade
 `scripts/apply_downstream_overlay.py`.

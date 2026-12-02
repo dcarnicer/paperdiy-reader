@@ -6,8 +6,10 @@ convierte las comprobaciones de UI y lector en algo repetible tras cada build.
 
 ## Requisitos
 
-- Build `paperdiy-test` flasheado: la inyección de teclas no existe en el build
-  de producción.
+- Build `paperdiy-test` flasheado: el smoke usa los alias `A`/`B` y las
+  pulsaciones largas (`CMD:KEY:`), que solo existen en `paperdiy-test`. De la
+  inyección de entrada, producción solo expone los clics de
+  `CMD:KEY CONFIRM|BACK|HOME|NEXT|PREV`.
 - `tesseract` con el modelo inglés (`brew install tesseract`).
 - macOS, porque el montaje de la SD usa `diskutil`.
 - El dispositivo conectado por USB y, preferiblemente, en Home.
@@ -31,7 +33,7 @@ python3 scripts/device_regression.py --restore-only build/device-regression/<run
 python3 scripts/device_regression.py --board ws397 --port /dev/cu.usbmodemXXXX --eject  # Waveshare 3.97 (requiere ws397-test)
 ```
 
-El script comprueba al arrancar que el firmware responde a `CMD:KEY`; si no,
+El script comprueba al arrancar que el firmware responde a `CMD:KEY:A`; si no,
 falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Qué hace
@@ -66,6 +68,8 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 > es el de `2.1.0-3` (`20261130-125000`). El build de producción `paperdiy`
 > se flasheó después y arranca en Home; la OTA queda por probar cuando la
 > release esté publicada.
+>
+> Árbol `1fc308cb` (sync del 02/12/2026): smoke pendiente.
 
 `2026-12-01`, árbol de `2.1.0-4` (sync `f7e5e655`, SDK `de19f154`). El build
 de test aún decía `2.1.0-3`; la release solo cambia la versión:

@@ -2,8 +2,10 @@
 """PaperDIY USB test helper.
 
 Works with the `paperdiy-test` build, which exposes the development-only
-`CMD:KEY:<key>` serial command. The regular `paperdiy` build still supports
-`CMD:SCREENSHOT`; key injection is compiled out on purpose.
+`CMD:KEY:<key>` serial command. The regular `paperdiy` build supports
+`CMD:SCREENSHOT`, `CMD:BATLOG` and the upstream `CMD:KEY <name>`, `CMD:TAP`
+and `CMD:LIGHT` hooks; the fork's `CMD:KEY:` aliases and long presses are
+compiled out on purpose.
 
 Examples:
     python3 scripts/paperdiy_serial.py screenshot /tmp/home.png
@@ -14,7 +16,8 @@ Examples:
     python3 scripts/paperdiy_serial.py open /DrainTest/battery-drain.epub
     python3 scripts/paperdiy_serial.py drain --interval-ms 30000
 
-`batlog` works on production builds; `key`, `open` and `drain` need `paperdiy-test`.
+`screenshot` and `batlog` work on production builds; `key`, `open` and `drain`
+need `paperdiy-test`.
 """
 
 from __future__ import annotations
