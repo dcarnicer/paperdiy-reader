@@ -599,3 +599,6 @@ eso.
 - [ ] `NOTICE` al día: `python3 scripts/update_notice_pins.py --check`.
 - [ ] Changelog y artefactos; la release incluye `LICENSE`.
 - [ ] Descripción de M5Burner con la licencia (GPLv3) y el enlace al código.
+- [ ] Portada de M5Burner elegida a mano como `m5burner/cover.png` y
+      verificada en la vista previa; el formulario hereda una portada antigua
+      que puede ser incorrecta.

@@ -7,8 +7,9 @@ pendiente de revisión; actualiza esta línea cuando el catálogo la muestre.
 2.1.0-2 no se subió; sus cambios van incluidos en la descripción de 2.1.0-3.
 2.0.0-12 no se subió; sus cambios van incluidos en la descripción de 2.1.0-1.
 La subida es manual: confirma el catálogo y actualiza esta línea solo después
-de publicar. La descripción de **2.1.0-5** queda preparada para la subida
-manual.
+de publicar. **2.1.0-5** se envió el 04/12/2026 con la portada
+`m5burner/cover.png`; el panel la marca publicada con los metadatos en
+revisión.
 
 ## Short description for M5Burner (EN)
 
