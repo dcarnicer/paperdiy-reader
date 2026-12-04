@@ -7,10 +7,49 @@ pendiente de revisión; actualiza esta línea cuando el catálogo la muestre.
 2.1.0-2 no se subió; sus cambios van incluidos en la descripción de 2.1.0-3.
 2.0.0-12 no se subió; sus cambios van incluidos en la descripción de 2.1.0-1.
 La subida es manual: confirma el catálogo y actualiza esta línea solo después
-de publicar. La descripción de **2.1.0-4** queda preparada para la subida
+de publicar. La descripción de **2.1.0-5** queda preparada para la subida
 manual.
 
 ## Short description for M5Burner (EN)
+
+## CrossPoint for PaperDIY 2.1.0-5
+
+Based on CrossPoint 2.1.0 (`1fc308cb`) and FreeInk SDK `de19f154`. Update from
+2.1.0-4.
+
+### Improvements and fixes
+
+- Production serial hooks to inject clicks and taps and set the frontlight
+  (`CMD:KEY`, `CMD:TAP`, `CMD:LIGHT`), plus a build switch to keep the board
+  awake on a test bench.
+- SD font catalog: Japanese (Mincho, Gothic, Kyokasho) and Chinese fonts, with
+  their licenses.
+- The EPUB optimizer keeps embedded fonts that are still usable.
+- Web UI: the footer no longer leaves a gap on short pages.
+
+### PaperDIY
+
+- No board-specific change in this release: the panel, PM1 and SD paths are
+  unchanged.
+- Full hardware smoke test passed (25 steps).
+
+### Known limitations
+
+- The Waveshare 3.97 has not been smoke-tested on this release; its last full
+  run is 2.1.0-3.
+- The full OTA install is still to be confirmed on the device with this
+  release.
+- Embedded fonts and the PSRAM render path from 2.1.0-1: ghosting and the cost
+  of EPUBs with many embedded fonts are not reviewed on the device yet.
+- Sync On Sleep has not been tried against a real server yet.
+- Still pending: real BLE remote pairing, full Calibre transfer, idle current,
+  autonomy and the visual ghosting review.
+
+### License
+
+GPLv3: the combined firmware includes wolfSSL. The source code is MIT. Source
+code, license texts and third-party notices (`LICENSE`):
+https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-5
 
 ## CrossPoint for PaperDIY 2.1.0-4
 
@@ -96,6 +135,24 @@ code, license texts and third-party notices (`LICENSE`):
 https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-3
 
 ## Full changelog (EN)
+
+### 2.1.0-5 — 2026-12-04
+
+Synced with CrossPoint `1fc308cb` (5 commits since `f7e5e655`, still version
+2.1.0) and FreeInk SDK `de19f154` (unchanged).
+
+- Upstream: production serial hooks `CMD:KEY`, `CMD:TAP` and `CMD:LIGHT`, and
+  `CROSSPOINT_NO_AUTO_SLEEP=1` for bench tests (#4678); Japanese (Mincho,
+  Gothic, Kyokasho) and Chinese fonts in the SD catalog with licenses (#4662,
+  #4674); the EPUB optimizer keeps usable embedded fonts (#4666); web UI
+  footer spacing fix (#4668).
+- PaperDIY port reapplied; `CMD:KEY NEXT/PREV` in the reader follows the
+  reading direction.
+- Builds: PaperDIY 5,398,000 B (82.3% flash, 34.4% RAM), Waveshare 3.97
+  5,377,568 B (82.0% flash, 34.5% RAM); both test builds compile.
+- Smoke test PASS (25 steps) on the PaperDIY (`20261204-124639`). The
+  Waveshare 3.97 was not rerun on this release; last run `20261130-125000`
+  (2.1.0-3).
 
 ### 2.1.0-4 — 2026-12-01
 

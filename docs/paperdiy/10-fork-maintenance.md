@@ -258,7 +258,7 @@ de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
 
-## Sync `1fc308cb` (02/12/2026)
+## Release `2.1.0-5` (04/12/2026)
 
 Sincronización con CrossPoint `1fc308cb` (5 commits desde `f7e5e655`); el pin
 del SDK sigue en `de19f154` y CrossPoint sigue en `2.1.0`. `src/main.cpp` dio
@@ -273,6 +273,14 @@ el sentido de lectura, sin el swap de botones físicos. Deuda conocida: hay dos
 superficies de entrada serie (el `CMD:KEY` de upstream y el `CMD:KEY:` del
 fork); conviene unificarlas en un sync futuro. Detalle y checks en el
 CHANGELOG.
+
+- Builds: `paperdiy` 5.398.000 B (82,3 % de flash, 34,4 % de RAM); `ws397`
+  5.377.568 B (82,0 %, 34,5 %); `paperdiy-test` y `ws397-test` compilan.
+- Smoke: PASS 25 pasos en PaperDIY (`20261204-124639`). Waveshare 3.97 no se
+  repitió en esta release; su último smoke es el de `2.1.0-3`
+  (`20261130-125000`). Después se flasheó el build de producción `paperdiy`
+  `2.1.0-5` y arranca en Home; la OTA queda por probar cuando la release esté
+  publicada.
 
 ## Release `2.1.0-4` (01/12/2026)
 

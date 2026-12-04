@@ -63,13 +63,20 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Resultado actual
 
-> **Estado:** `2.1.0-4`: PASS 25 pasos en PaperDIY (`20261201-123825`).
-> Waveshare 3.97 no se ha vuelto a ejecutar en esta release; su último smoke
-> es el de `2.1.0-3` (`20261130-125000`). El build de producción `paperdiy`
+> **Estado:** `2.1.0-5`: PASS 25 pasos en PaperDIY (`20261204-124639`).
+> Waveshare 3.97 no se ha vuelto a ejecutar; su último smoke es el de
+> `2.1.0-3` (`20261130-125000`). El build de producción `paperdiy` `2.1.0-5`
 > se flasheó después y arranca en Home; la OTA queda por probar cuando la
 > release esté publicada.
->
-> Árbol `1fc308cb` (sync del 02/12/2026): smoke pendiente.
+
+`2026-12-04`, árbol de `2.1.0-5` (sync `1fc308cb`, SDK `de19f154`):
+
+- PaperDIY, `paperdiy-test` flasheado como app (`0x10000`), run
+  `20261204-124639`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  restaurado, a la espera del ciclo de power.
+- PaperDIY, build de producción `paperdiy` `2.1.0-5` flasheado como app
+  (`0x10000`) con `scripts/flash.sh`: escritura y verificación correctas,
+  arranca en Home y responde a la captura por serie.
 
 `2026-12-01`, árbol de `2.1.0-4` (sync `f7e5e655`, SDK `de19f154`). El build
 de test aún decía `2.1.0-3`; la release solo cambia la versión:

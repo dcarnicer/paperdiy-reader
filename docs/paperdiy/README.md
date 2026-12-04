@@ -34,7 +34,7 @@ se validaron auto-suspensión y sleep screen con portada. La lectura larga
 automatizada aguantó 250+ cambios de página sin errores ni fugas (06/11).
 KOReader Sync se validó contra un servidor KOSync local (06/11). Quedan
 pendientes emparejar un mando BLE, consumo en sleep y la revisión visual física
-del ghosting. El `make smoke` completo pasó en el árbol de `2.1.0-4` (sync
-`f7e5e655`, 01/12) en PaperDIY (run `20261201-123825`); el último de Waveshare
+del ghosting. El `make smoke` completo pasó en el árbol de `2.1.0-5` (sync
+`1fc308cb`, 02/12) en PaperDIY (run `20261204-124639`); el último de Waveshare
 3.97 es el de `2.1.0-3` (run `20261130-125000`). Empieza por
 `06-porting.md`.
