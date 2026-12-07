@@ -196,7 +196,7 @@ index 0646a9f5..c80e9f83 100644
    // 16-gray path: the facade streams LSB/MSB 1-bpp planes (whole or in strips);
    // displayGray combines them with the B/W base into the panel's 8-bit gray canvas.
 diff --git a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp
-index ea10f144..ed8d906a 100644
+index ca645020..0afd8b97 100644
 --- a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp
 +++ b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp
 @@ -144,6 +144,26 @@ static const Ssd1677Config& ssd1677StickyTextConfig() {
@@ -226,7 +226,7 @@ index ea10f144..ed8d906a 100644
  #if FREEINK_DEVICE_METALIO_EINK4
  // GDEM0397T81 settings from metalio-hw-test. B/W refreshes use its OTP waveforms
  // via the vendor 0x22 sequence values; the vendor's separately supplied partial
-@@ -1231,7 +1251,8 @@ void Ssd1677Driver::displayGray(EpdBus& bus, const uint8_t* fb, bool turnOff, co
+@@ -1279,7 +1299,8 @@ void Ssd1677Driver::displayGray(EpdBus& bus, const uint8_t* fb, bool turnOff, co
      // sequence (its enable bits are a no-op on already-up rails).
      if (_cfg.grayPowerUpFirst) powerOn(bus);
      // Sticky AA follows the caller's power policy on either board.
@@ -236,7 +236,7 @@ index ea10f144..ed8d906a 100644
    }
  
    setCustomLut(bus, false, nullptr);
-@@ -1368,11 +1389,14 @@ static const Ssd1677Config& ssd1677ActiveConfig() {
+@@ -1420,11 +1441,14 @@ static const Ssd1677Config& ssd1677ActiveConfig() {
      case BoardConfig::Board::MetalioEInk4: return ssd1677MetalioConfig();
  #endif
      case BoardConfig::Board::Sticky: return ssd1677StickyTextConfig();
@@ -255,7 +255,7 @@ index ea10f144..ed8d906a 100644
      // Onyx Picco / BOOX Tiles: per-panel config picked from the panel's user ID
      // (see ssd1677PiccoConfig).
 diff --git a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h
-index acc44bd8..c6232748 100644
+index 7b088013..03579e92 100644
 --- a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h
 +++ b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h
 @@ -82,6 +82,11 @@ struct Ssd1677Config {
@@ -271,254 +271,24 @@ index acc44bd8..c6232748 100644
  
  // Standard config (Xteink X4 / GDEQ0426T82). Panel mounting (mirror/180°) is NOT
 diff --git a/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h b/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h
-index af1d9a8d..956887cb 100644
+index 77ec8379..0503f2d5 100644
 --- a/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h
 +++ b/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h
-@@ -15,120 +15,126 @@
- //     (gaugeAddr != 0), so X3 (gauge) and X4 (ADC) work from one C3 binary. A
- //     CW2015 is probed once; when it does not answer, the ADC pin is used.
- class BatteryMonitor {
--public:
--    static constexpr int8_t PIN_NONE = -1;
--
--    struct Status {
--        bool supported = false;
--        bool percentageKnown = false;
--        bool millivoltsKnown = false;
--        bool chargingKnown = false;
--        bool externalPowerKnown = false;
--        uint16_t percentage = 0;
--        uint16_t millivolts = 0;
--        bool charging = false;
--        bool externalPower = false;
--        bool chargeCompleteKnown = false;
--        bool chargeComplete = false;
--        int16_t chargerStatus = -1;  // Raw charger register, or -1 when not sampled/unknown.
--        // Raw M5PM1 telemetry for diagnostics; -1 when not read (non-PM1 boards
--        // or failed I/O). VIN is the DC input rail, 5VINOUT the bidirectional
--        // USB-C rail, powerSource the PM1's PWR_SRC bitmap (reg 0x04 [2:0]:
--        // bit0=5VIN, bit1=5VINOUT, bit2=BAT).
--        int32_t pm1VinMv = -1;
--        int32_t pm1VinOutMv = -1;
--        int16_t pm1PowerSource = -1;
--    };
--
--    // Uses BoardConfig::ACTIVE's battery pins/backend.
--    BatteryMonitor();
--
--    // Optional divider multiplier defaults to 2.0; optional charge-status pin
--    // defaults to unused.
--    explicit BatteryMonitor(int8_t adcPin, float dividerMultiplier = 2.0f, int8_t chargeStatusPin = PIN_NONE);
--
--    // Read voltage and return percentage (0-100)
--    uint16_t readPercentage() const;
--
--    // Like readPercentage(), but reports whether the read succeeded. An I2C gauge
--    // can fail transiently; on failure this returns false and leaves `out`
--    // unchanged, so a caller can keep its last good value. Picco also rejects
--    // missing/implausible ADC voltage rather than interpreting it as empty.
--    bool readPercentageChecked(uint16_t& out) const;
--
--    // Read every battery field the active board can report. `supported` is false
--    // when the board profile has no battery telemetry path. Per-field `Known`
--    // flags distinguish a valid false/zero value from unsupported or failed I/O.
--    Status readStatus() const;
--
--    // Read the battery voltage in millivolts (accounts for divider)
--    uint16_t readMillivolts() const;
--
--    // Read the battery voltage in volts (accounts for divider)
--    double readVolts() const;
--
--    // True when the battery is actively charging. Sources by backend:
--    //   * ADC boards: the MCP73832-style charge-status pin (LOW = charging),
--    //     else an I2C charger IC's CHRG_STAT when one is configured (Picco's
--    //     SGM41562); false when neither exists.
--    //   * Gauge boards: a charger IC's status (BQ25896 CHRG_STAT) when present,
--    //     else the gauge's own Current() sign (BQ27220, positive = charging), so
--    //     a board with a gauge but no charger IC (e.g. X3) still reports it.
--    bool isCharging() const;
--
--    // True when external power (a USB cable or charger) is physically present.
--    //
--    // This is NOT isCharging(): a full battery stops charging while still
--    // plugged in, so isCharging() goes false with the cable still attached.
--    // Only a source that reports the input rail itself can answer this: the
--    // BQ25896's REG0B (VBUS_STAT[7:5] plus PG_STAT), the SGM41562's REG08
--    // input-present bit, or the M5 PMIC. Boards without one of those cannot observe it.
--    //
--    // `known` (optional, out) is set false when the board has no way to tell,
--    // or the read failed. Callers MUST branch on it: a bare false means "no
--    // opinion" just as often as it means "unplugged", and treating the two the
--    // same is how you get a device that thinks the cable is gone because it
--    // never had a way to see it.
--    bool isExternalPowerPresent(bool* known = nullptr) const;
--
--    // Percentage from a millivolt value, off a standard 1S Li-ion discharge
--    // curve. The result is always a multiple of 10: voltage cannot resolve a
--    // Li-ion pack any finer than that, and pretending otherwise just produces a
--    // number that wanders while the battery sits still. 0 mV (a failed read)
--    // maps to 0%, not 100%.
--    static uint16_t percentageFromMillivolts(uint16_t millivolts);
--
--    // Same lookup, with a deadband around the notch boundaries so a reading that
--    // hovers on a boundary keeps reporting `previousPercent` instead of
--    // oscillating. Pass the last value this returned; pass > 100 for no history.
--    static uint16_t percentageFromMillivolts(uint16_t millivolts, uint16_t previousPercent);
--
--    // Loads batteryGauge.designCapacityMah into a BQ27220 whose Design Capacity reads
--    // TI's 3000 mAh default (it returns there whenever the gauge loses power) or whose
--    // FullChargeCapacity() reads more than a quarter above it. One short step per call,
--    // about 8 s in all: call from the task that owns the gauge until it returns false.
--    static bool loadDesignCapacity();
--
--    // Cuts the battery off from the system through the charger IC's BATFET
--    // (ship mode) — a full power-off the MCU cannot undo; what turns the device
--    // back on is up to the charger. SGM41562 only (REG06 bit 5). Returns false
--    // when the board has no such charger or the I2C write failed.
--    static bool enterShipMode();
--
--    // One-time charger setup at boot. SGM41562 (Onyx Picco): replays the stock
--    // firmware's init (FUN_4200a2d0) — including the 4.35 V charge voltage for the
--    // Picco's high-voltage cell — and only when REG0B reads 0, as stock does.
--    // Returns false (and changes nothing) on other boards, or if the charger
--    // can't be reached.
--    static bool configureCharger();
--
--private:
--    bool hasAdcBackend() const;
--    bool hasGaugeBackend() const;
--    bool hasM5Pm1Backend() const;
--    bool readM5Pm1Status(Status& status) const;
--
--    int8_t _adcPin;
--    float _dividerMultiplier;
--    int8_t _chargeStatusPin;
-+ public:
-+  static constexpr int8_t PIN_NONE = -1;
+@@ -18,6 +18,12 @@ class BatteryMonitor {
+ public:
+     static constexpr int8_t PIN_NONE = -1;
+ 
++    // PaperDIY discharge curves. Kit is the cell shipped with the kit; Extended
++    // is the measured 1500 mAh 604050 curve. The profile only changes the
++    // voltage-to-percentage mapping, not charging.
++    enum class PaperDiyBatteryProfile : uint8_t { Kit, Extended };
++    static void setPaperDiyBatteryProfile(PaperDiyBatteryProfile profile);
 +
-+  // PaperDIY discharge curves. Kit is the cell shipped with the kit; Extended
-+  // is the measured 1500 mAh 604050 curve. The profile only changes the
-+  // voltage-to-percentage mapping, not charging.
-+  enum class PaperDiyBatteryProfile : uint8_t { Kit, Extended };
-+  static void setPaperDiyBatteryProfile(PaperDiyBatteryProfile profile);
-+
-+  struct Status {
-+    bool supported = false;
-+    bool percentageKnown = false;
-+    bool millivoltsKnown = false;
-+    bool chargingKnown = false;
-+    bool externalPowerKnown = false;
-+    uint16_t percentage = 0;
-+    uint16_t millivolts = 0;
-+    bool charging = false;
-+    bool externalPower = false;
-+    bool chargeCompleteKnown = false;
-+    bool chargeComplete = false;
-+    int16_t chargerStatus = -1;  // Raw charger register, or -1 when not sampled/unknown.
-+    // Raw M5PM1 telemetry for diagnostics; -1 when not read (non-PM1 boards
-+    // or failed I/O). VIN is the DC input rail, 5VINOUT the bidirectional
-+    // USB-C rail, powerSource the PM1's PWR_SRC bitmap (reg 0x04 [2:0]:
-+    // bit0=5VIN, bit1=5VINOUT, bit2=BAT).
-+    int32_t pm1VinMv = -1;
-+    int32_t pm1VinOutMv = -1;
-+    int16_t pm1PowerSource = -1;
-+  };
-+
-+  // Uses BoardConfig::ACTIVE's battery pins/backend.
-+  BatteryMonitor();
-+
-+  // Optional divider multiplier defaults to 2.0; optional charge-status pin
-+  // defaults to unused.
-+  explicit BatteryMonitor(int8_t adcPin, float dividerMultiplier = 2.0f, int8_t chargeStatusPin = PIN_NONE);
-+
-+  // Read voltage and return percentage (0-100)
-+  uint16_t readPercentage() const;
-+
-+  // Like readPercentage(), but reports whether the read succeeded. An I2C gauge
-+  // can fail transiently; on failure this returns false and leaves `out`
-+  // unchanged, so a caller can keep its last good value. Picco also rejects
-+  // missing/implausible ADC voltage rather than interpreting it as empty.
-+  bool readPercentageChecked(uint16_t& out) const;
-+
-+  // Read every battery field the active board can report. `supported` is false
-+  // when the board profile has no battery telemetry path. Per-field `Known`
-+  // flags distinguish a valid false/zero value from unsupported or failed I/O.
-+  Status readStatus() const;
-+
-+  // Read the battery voltage in millivolts (accounts for divider)
-+  uint16_t readMillivolts() const;
-+
-+  // Read the battery voltage in volts (accounts for divider)
-+  double readVolts() const;
-+
-+  // True when the battery is actively charging. Sources by backend:
-+  //   * ADC boards: the MCP73832-style charge-status pin (LOW = charging),
-+  //     else an I2C charger IC's CHRG_STAT when one is configured (Picco's
-+  //     SGM41562); false when neither exists.
-+  //   * Gauge boards: a charger IC's status (BQ25896 CHRG_STAT) when present,
-+  //     else the gauge's own Current() sign (BQ27220, positive = charging), so
-+  //     a board with a gauge but no charger IC (e.g. X3) still reports it.
-+  bool isCharging() const;
-+
-+  // True when external power (a USB cable or charger) is physically present.
-+  //
-+  // This is NOT isCharging(): a full battery stops charging while still
-+  // plugged in, so isCharging() goes false with the cable still attached.
-+  // Only a source that reports the input rail itself can answer this: the
-+  // BQ25896's REG0B (VBUS_STAT[7:5] plus PG_STAT), the SGM41562's REG08
-+  // input-present bit, or the M5 PMIC. Boards without one of those cannot observe it.
-+  //
-+  // `known` (optional, out) is set false when the board has no way to tell,
-+  // or the read failed. Callers MUST branch on it: a bare false means "no
-+  // opinion" just as often as it means "unplugged", and treating the two the
-+  // same is how you get a device that thinks the cable is gone because it
-+  // never had a way to see it.
-+  bool isExternalPowerPresent(bool* known = nullptr) const;
-+
-+  // Percentage from a millivolt value, off a standard 1S Li-ion discharge
-+  // curve. The result is always a multiple of 10: voltage cannot resolve a
-+  // Li-ion pack any finer than that, and pretending otherwise just produces a
-+  // number that wanders while the battery sits still. 0 mV (a failed read)
-+  // maps to 0%, not 100%.
-+  static uint16_t percentageFromMillivolts(uint16_t millivolts);
-+
-+  // Same lookup, with a deadband around the notch boundaries so a reading that
-+  // hovers on a boundary keeps reporting `previousPercent` instead of
-+  // oscillating. Pass the last value this returned; pass > 100 for no history.
-+  static uint16_t percentageFromMillivolts(uint16_t millivolts, uint16_t previousPercent);
-+
-+  // Loads batteryGauge.designCapacityMah into a BQ27220 whose Design Capacity reads
-+  // TI's 3000 mAh default (it returns there whenever the gauge loses power) or whose
-+  // FullChargeCapacity() reads more than a quarter above it. One short step per call,
-+  // about 8 s in all: call from the task that owns the gauge until it returns false.
-+  static bool loadDesignCapacity();
-+
-+  // Cuts the battery off from the system through the charger IC's BATFET
-+  // (ship mode) — a full power-off the MCU cannot undo; what turns the device
-+  // back on is up to the charger. SGM41562 only (REG06 bit 5). Returns false
-+  // when the board has no such charger or the I2C write failed.
-+  static bool enterShipMode();
-+
-+  // One-time charger setup at boot. SGM41562 (Onyx Picco): replays the stock
-+  // firmware's init (FUN_4200a2d0) — including the 4.35 V charge voltage for the
-+  // Picco's high-voltage cell — and only when REG0B reads 0, as stock does.
-+  // Returns false (and changes nothing) on other boards, or if the charger
-+  // can't be reached.
-+  static bool configureCharger();
-+
-+ private:
-+  bool hasAdcBackend() const;
-+  bool hasGaugeBackend() const;
-+  bool hasM5Pm1Backend() const;
-+  bool readM5Pm1Status(Status& status) const;
-+
-+  int8_t _adcPin;
-+  float _dividerMultiplier;
-+  int8_t _chargeStatusPin;
- };
+     struct Status {
+         bool supported = false;
+         bool percentageKnown = false;
 diff --git a/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp b/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp
-index 9781c2d5..9dfcfac0 100644
+index c1b18edf..1f6eeec3 100644
 --- a/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp
 +++ b/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp
 @@ -15,6 +15,7 @@
@@ -529,7 +299,7 @@ index 9781c2d5..9dfcfac0 100644
  #include <cmath>
  #include <cstring>
  
-@@ -219,8 +220,7 @@ bool bq27220LoadStep(const uint8_t addr, const uint16_t mah, const unsigned long
+@@ -254,8 +255,7 @@ bool bq27220LoadStep(const uint8_t addr, const uint16_t mah, const unsigned long
      return next(s.step + 1, s.step == 5 ? 500 : 1500);
    }
    if (s.step == 6 || s.step == 8) {
@@ -539,7 +309,7 @@ index 9781c2d5..9dfcfac0 100644
      if (!reached && now - s.since < 5000) return next(s.step, 500);
      // Learned FCC first, Design Capacity half a second later: the X3's gauge can miss
      // a block select sent right after a block write. If anything fails, Design
-@@ -371,11 +371,11 @@ constexpr uint8_t CW2015_MODE_SLEEP = 0xC0;
+@@ -406,11 +406,11 @@ constexpr uint8_t CW2015_MODE_SLEEP = 0xC0;
  constexpr uint8_t CW2015_MODE_POR = 0x0F;
  
  // The profile stock uploads ("3.7V 2000mAh target profile", DROM 0x3c697280).
@@ -556,16 +326,7 @@ index 9781c2d5..9dfcfac0 100644
  
  // Stock reads the profile in 8-byte bursts.
  bool cw2015ReadBatinfo(const uint8_t addr, uint8_t* out) {
-@@ -529,7 +529,7 @@ bool readGaugeMillivolts(uint16_t& out) {
- 
- uint8_t chargerStatusReg() {
-   return BoardConfig::ACTIVE.batteryGauge.chargerType == BoardConfig::ChargerType::Sgm41562 ? SGM41562_REG_STATUS
--                                                                                          : BQ25896_REG_STATUS;
-+                                                                                            : BQ25896_REG_STATUS;
- }
- 
- // CHRG_STAT [4:3] from the charger IC: 01 pre-charge or 10 fast-charge means
-@@ -677,9 +677,7 @@ namespace {
+@@ -712,9 +712,7 @@ namespace {
  // pull-up; an active-high STAT (X4 Pro GPIO21) is push-pull driven with no
  // pull — stock reads it bare, and a pull-up would fake "charging" if the
  // driver ever tri-states.
@@ -576,7 +337,7 @@ index 9781c2d5..9dfcfac0 100644
  }  // namespace
  
  BatteryMonitor::BatteryMonitor(int8_t adcPin, float dividerMultiplier, int8_t chargeStatusPin)
-@@ -689,9 +687,7 @@ BatteryMonitor::BatteryMonitor(int8_t adcPin, float dividerMultiplier, int8_t ch
+@@ -724,9 +722,7 @@ BatteryMonitor::BatteryMonitor(int8_t adcPin, float dividerMultiplier, int8_t ch
    }
  }
  
@@ -587,7 +348,7 @@ index 9781c2d5..9dfcfac0 100644
  
  bool BatteryMonitor::hasGaugeBackend() const {
  #if FREEINK_BATTERY_I2C_GAUGE
-@@ -702,7 +698,7 @@ bool BatteryMonitor::hasGaugeBackend() const {
+@@ -737,7 +733,7 @@ bool BatteryMonitor::hasGaugeBackend() const {
  }
  
  bool BatteryMonitor::hasM5Pm1Backend() const {
@@ -596,8 +357,8 @@ index 9781c2d5..9dfcfac0 100644
  }
  
  uint16_t BatteryMonitor::readPercentage() const {
-@@ -775,14 +771,13 @@ bool BatteryMonitor::configureCharger() {
-   if (!readReg8(g.chargerAddr, 0x0B, gate) || gate != 0) return false;
+@@ -813,14 +809,13 @@ bool BatteryMonitor::configureCharger() {
+   if (!readReg8(c.addr, 0x0B, gate) || gate != 0) return false;
    // {register, mask, value}, in stock order (FUN_4200a2d0, build 2912).
    static const uint8_t steps[][3] = {
 -      {0x05, 0x60, 0x00},  // FUN_4200a1dc(0)
@@ -618,7 +379,7 @@ index 9781c2d5..9dfcfac0 100644
    };
    for (const auto& s : steps) {
      uint8_t old = 0;
-@@ -938,9 +933,7 @@ uint16_t BatteryMonitor::readMillivolts() const {
+@@ -976,9 +971,7 @@ uint16_t BatteryMonitor::readMillivolts() const {
    return static_cast<uint16_t>(mv * _dividerMultiplier);
  }
  
@@ -629,7 +390,7 @@ index 9781c2d5..9dfcfac0 100644
  
  bool BatteryMonitor::isCharging() const {
  #if FREEINK_BATTERY_I2C_GAUGE
-@@ -1014,6 +1007,9 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
+@@ -1052,6 +1045,9 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
    status.supported = true;
    if (!hasM5Pm1Backend()) return false;
  
@@ -639,7 +400,7 @@ index 9781c2d5..9dfcfac0 100644
    freeink::m5pm1::beginBus();
  
    // VREF/VBAT/VIN/5VOUT are four complete 16-bit little-endian millivolt
-@@ -1047,9 +1043,26 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
+@@ -1085,9 +1081,26 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
      status.externalPower = (sources & (M5PM1_PWR_SRC_5VIN | M5PM1_PWR_SRC_5VINOUT)) != 0;
    }
  
@@ -669,7 +430,7 @@ index 9781c2d5..9dfcfac0 100644
    return status.percentageKnown || status.millivoltsKnown || status.externalPowerKnown;
  }
  
-@@ -1077,6 +1090,55 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
+@@ -1115,6 +1128,55 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
      4200,  // 100%
  };
  
@@ -725,7 +486,7 @@ index 9781c2d5..9dfcfac0 100644
  // A notch change has to clear the boundary by this much before it is accepted.
  // The 20-40% band is only 50 mV wide, so without a deadband a few millivolts of
  // sampler noise would swap the icon back and forth between page turns. Kept
-@@ -1084,14 +1146,18 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
+@@ -1122,14 +1184,18 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
  constexpr uint16_t NOTCH_HYSTERESIS_MV = 8;
  
  uint16_t BatteryMonitor::percentageFromMillivolts(uint16_t millivolts) {
@@ -748,7 +509,7 @@ index 9781c2d5..9dfcfac0 100644
    }
    return 0;
 diff --git a/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h b/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
-index a587f676..7c32149c 100644
+index 2844aad9..dc3028ec 100644
 --- a/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
 +++ b/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
 @@ -18,6 +18,7 @@
@@ -828,7 +589,7 @@ index a587f676..7c32149c 100644
  };
  
  // 4-bit SDMMC/SDIO wiring (e.g. Silkscreen). SdFat can't drive SDIO, so a board with
-@@ -1568,6 +1578,62 @@ constexpr BoardProfile M5PAPER_S3 = {
+@@ -1570,6 +1580,62 @@ constexpr BoardProfile M5PAPER_S3 = {
      0,      // wifiMaxTxPower: radio default
      false};  // usbDetectActiveHigh: GPIO5 is driven LOW while a cable is attached
  
@@ -891,7 +652,7 @@ index a587f676..7c32149c 100644
  // --- EEGO Reader A4 — ESP32-S3 N16R8, UC8279C (768x552) + GSLX680 touch -------
  // CrossPoint fork device; pins/resolution/calibration from stock-firmware RE,
  // none hardware-confirmed. See docs/eego-a4-support.md.
-@@ -2203,7 +2269,7 @@ constexpr uint32_t cmax(uint32_t a, uint32_t b) { return a > b ? a : b; }
+@@ -2205,7 +2271,7 @@ constexpr uint32_t cmax(uint32_t a, uint32_t b) { return a > b ? a : b; }
  constexpr uint32_t panelBytes(const BoardProfile& p) {
    return static_cast<uint32_t>(p.displayWidth / 8) * p.displayHeight;
  }
@@ -900,7 +661,7 @@ index a587f676..7c32149c 100644
      cmax(cmax(FREEINK_DEVICE_X4 ? panelBytes(XTEINK_X4) : 0u, FREEINK_DEVICE_X3 ? panelBytes(XTEINK_X3) : 0u),
           cmax(FREEINK_DEVICE_M5 ? panelBytes(M5STACK_PAPER_COLOR) : 0u,
                FREEINK_DEVICE_MURPHY ? panelBytes(MURPHY_M3) : 0u)),
-@@ -2222,6 +2288,8 @@ constexpr uint32_t MAX_FRAMEBUFFER_BYTES = cmax(
+@@ -2224,6 +2290,8 @@ constexpr uint32_t MAX_FRAMEBUFFER_BYTES = cmax(
                               cmax(FREEINK_DEVICE_METALIO_EINK4 ? panelBytes(METALIO_EINK4) : 0u,
                                    cmax(FREEINK_DEVICE_PICCO ? panelBytes(PICCO) : 0u,
                                         FREEINK_DEVICE_E1001 ? panelBytes(SEEED_E1001) : 0u))))))));
@@ -909,7 +670,7 @@ index a587f676..7c32149c 100644
  
  // Compile-time default device — the profile ACTIVE starts as. With a single
  // device in the build this is the only device; with several same-MCU devices it
-@@ -2254,6 +2322,8 @@ constexpr BoardProfile DEFAULT_DEVICE = LILYGO_T5S3;
+@@ -2256,6 +2324,8 @@ constexpr BoardProfile DEFAULT_DEVICE = LILYGO_T5S3;
  constexpr BoardProfile DEFAULT_DEVICE = M5PAPER_V11;
  #elif FREEINK_DEVICE_PAPERS3
  constexpr BoardProfile DEFAULT_DEVICE = M5PAPER_S3;
@@ -918,7 +679,7 @@ index a587f676..7c32149c 100644
  #elif FREEINK_DEVICE_STICKY
  constexpr BoardProfile DEFAULT_DEVICE = STICKY;
  #elif FREEINK_DEVICE_X4PRO
-@@ -2402,6 +2472,11 @@ inline bool selectDevice(Board which) {
+@@ -2404,6 +2474,11 @@ inline bool selectDevice(Board which) {
        ACTIVE = M5PAPER_S3;
        break;
  #endif
@@ -930,7 +691,7 @@ index a587f676..7c32149c 100644
  #if FREEINK_DEVICE_EEGO_A4
      case Board::EegoA4:
        ACTIVE = EEGO_A4;
-@@ -2449,6 +2524,7 @@ inline bool isSilkscreen() { return ACTIVE.board == Board::Silkscreen; }
+@@ -2451,6 +2526,7 @@ inline bool isSilkscreen() { return ACTIVE.board == Board::Silkscreen; }
  [[deprecated("renamed to isSilkscreen()")]] inline bool isDeLink() { return isSilkscreen(); }
  inline bool isM5PaperV11() { return ACTIVE.board == Board::M5PaperV11; }
  inline bool isM5PaperS3() { return ACTIVE.board == Board::M5PaperS3; }
@@ -938,7 +699,7 @@ index a587f676..7c32149c 100644
  inline bool isSticky() { return ACTIVE.board == Board::Sticky; }
  inline bool isX4Pro() { return ACTIVE.board == Board::XteinkX4Pro; }
  inline bool isX4Classic() { return ACTIVE.board == Board::XteinkX4Classic; }
-@@ -2461,6 +2537,12 @@ inline bool isPicco() { return ACTIVE.board == Board::Picco; }
+@@ -2463,6 +2539,12 @@ inline bool isPicco() { return ACTIVE.board == Board::Picco; }
  inline bool isSeeedE1001() { return ACTIVE.board == Board::SeeedE1001; }
  inline bool hasTouch() { return ACTIVE.touch.controller != TouchController::None; }
  inline bool hasHomeKey() { return ACTIVE.touch.hasHomeKey; }

@@ -426,8 +426,8 @@ El soporte se puede proponer a CrossPoint:
 3. El perfil PaperDIY es pequeño y encaja con la arquitectura existente; es un
    buen candidato a PR.
 
-El port está separado en `patches/sdk.patch` (base SDK `de19f154`) y
-`patches/firmware.patch` (base CrossPoint `1fc308cb`). La generación y el
+El port está separado en `patches/sdk.patch` (base SDK `fe8d01fd`) y
+`patches/firmware.patch` (base CrossPoint `c584cb67`). La generación y el
 proceso de sync están en
 [`10-fork-maintenance.md`](10-fork-maintenance.md).
 

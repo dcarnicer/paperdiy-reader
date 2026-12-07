@@ -336,8 +336,8 @@ PaperDIY 在 GPIO48 上提供 `CARD_DET`，低电平有效。`SdPins.detect` 将
 2. `platformio.ini`、`FirmwareBoardTag.cpp` 和文档改动进入主仓库。
 3. PaperDIY 配置很小，符合现有架构，是很好的 PR 候选。
 
-移植分为 `patches/sdk.patch`（SDK 基础 `de19f154`）和
-`patches/firmware.patch`（CrossPoint 基础 `1fc308cb`）。生成和同步流程见
+移植分为 `patches/sdk.patch`（SDK 基础 `fe8d01fd`）和
+`patches/firmware.patch`（CrossPoint 基础 `c584cb67`）。生成和同步流程见
 [`10-fork-maintenance.md`](10-fork-maintenance.md)。
 
 ## 状态

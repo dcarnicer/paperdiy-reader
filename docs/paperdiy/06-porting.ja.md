@@ -361,8 +361,8 @@ CrossPoint へサポートを提案できます：
 3. PaperDIY プロファイルは小さく、既存アーキテクチャに合うため、PR の
    良い候補です。
 
-移植は `patches/sdk.patch`（SDK ベース `de19f154`）と
-`patches/firmware.patch`（CrossPoint ベース `1fc308cb`）に分かれています。
+移植は `patches/sdk.patch`（SDK ベース `fe8d01fd`）と
+`patches/firmware.patch`（CrossPoint ベース `c584cb67`）に分かれています。
 生成と同期の手順は [`10-fork-maintenance.md`](10-fork-maintenance.md) を
 参照してください。
 
