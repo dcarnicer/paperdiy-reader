@@ -13,6 +13,29 @@ revisión.
 
 ## Short description for M5Burner (EN)
 
+## CrossPoint for PaperDIY 2.1.0-6
+
+Based on CrossPoint 2.1.0 (`c584cb67`) and FreeInk SDK `fe8d01fd`. Update from
+2.1.0-5.
+
+### Improvements and fixes
+
+- Page turns pressed while the screen refreshes are remembered (up to four per
+  direction) and applied together, so quick presses are not lost.
+- Go to % opens a numeric keypad on a long Select press; on two-button boards
+  all twelve keys are reachable.
+- The plugin picker shows the installed version of each plugin.
+- Kerning is no longer applied twice with kern and GPOS tables; UI fonts use
+  auto hinting and variable weights; the font manifest is parsed in streaming.
+- Sleep-time plugin event delivery is bounded by a time budget.
+- Removed the inert “Quick return from links” setting; the frontlight settings
+  are grouped in their own web card.
+
+### Notes
+
+- Serial input hooks (`CMD:KEY`, `CMD:TAP`, `CMD:LIGHT`) are now development
+  only; production keeps `CMD:SCREENSHOT` and `CMD:BATLOG`.
+
 ## CrossPoint for PaperDIY 2.1.0-5
 
 Based on CrossPoint 2.1.0 (`1fc308cb`) and FreeInk SDK `de19f154`. Update from

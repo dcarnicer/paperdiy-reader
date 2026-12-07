@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — sync `c584cb67`
+## 2.1.0-6 — 2026-12-07
 
 Sincronización con CrossPoint `c584cb67` (15 commits desde `1fc308cb`, 3 desde
 `68d2bc00`) y FreeInk SDK `fe8d01fd` (18 commits desde `de19f154`). Mantiene
@@ -32,7 +32,7 @@ CrossPoint `2.1.0`.
   orden lineal en las placas sin botones Left/Right (PaperDIY y ws397), así que
   OK y todos los dígitos quedan accesibles. El ED047TC1 no cambia (el fix de
   refresco de grises es solo para UC8179/UC8279X4).
-- Build `paperdiy`: 5.400.704 B (82,4 % de flash, 34,5 % de RAM). Tests de
+- Build `paperdiy`: 5.400.688 B (82,4 % de flash, 34,5 % de RAM). Tests de
   host: 1208/1208. Tests de Python: 54, con el fallo conocido de
   `test_firmware_stats`. Smoke: PASS 25 pasos en PaperDIY (run
   `20261207-120116`) y en Waveshare 3.97 (run `20261207-115847`); el build de

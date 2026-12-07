@@ -264,6 +264,37 @@ de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
 la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
 deja uno solo.
 
+## Release `2.1.0-6` (07/12/2026)
+
+Dos sincronizaciones en el mismo ciclo: CrossPoint `68d2bc00` y después
+`c584cb67` (15 commits desde `1fc308cb`), con el SDK `de19f154` → `fe8d01fd`.
+Mantiene CrossPoint `2.1.0`.
+
+- Upstream: cola de hasta cuatro page turns durante el refresco (#4428),
+  teclado numérico en Ir a % (#4717), versión instalada en el selector de
+  plugins (#4597), kerning sin doble aplicación (#4691), hinting y pesos de las
+  fuentes de UI (#4681), manifiesto de fuentes en streaming (#4695) y
+  presupuesto del drenaje de plugins al dormir (#3908). Se retira el ajuste
+  «Quick return from links» (#4102) y el frontlight se agrupa en su tarjeta
+  web (#4316).
+- Hooks serie: desde #4683 `CMD:KEY`, `CMD:TAP` y `CMD:LIGHT` solo existen en
+  builds de desarrollo; `paperdiy-test` y `ws397-test` los conservan.
+- Port: el teclado de Ir a % recorre las 12 teclas en orden lineal en placas
+  sin Left/Right (PaperDIY y ws397); `BatteryMonitor` adopta la resolución de
+  cargador de upstream y conserva el perfil PaperDIY; los clics de `CMD:KEY:`
+  vuelven a contar como actividad.
+- `patches/` regenerados contra `c584cb67`/`fe8d01fd`; `sdk-baseline`
+  recreada en el pin nuevo y `sdk.patch` deja de reformatear
+  `BatteryMonitor.h`. El arnés de smoke reintenta el OCR a 3× y usa un fixture
+  de nombre corto para la pantalla de 800×480.
+- Builds: `paperdiy` 5.400.688 B (82,4 % de flash, 34,5 % de RAM);
+  `paperdiy-test`, `ws397` y `ws397-test` compilan. Tests de host 1208/1208;
+  Python 54 con el fallo conocido de `test_firmware_stats`.
+- Smoke: PASS 25 pasos en PaperDIY (`20261207-120116`) y Waveshare 3.97
+  (`20261207-115847`). El build de producción queda por flashear y la OTA por
+  probar cuando la release esté publicada.
+- Subida a M5Burner pendiente; el catálogo no se actualiza con el tag.
+
 ## Release `2.1.0-5` (04/12/2026)
 
 Sincronización con CrossPoint `1fc308cb` (5 commits desde `f7e5e655`); el pin
