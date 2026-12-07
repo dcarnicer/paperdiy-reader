@@ -64,23 +64,25 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 ## Resultado actual
 
 > **Estado:** sync `c584cb67` / SDK `fe8d01fd`: PASS 25 pasos en PaperDIY
-> (`20261207-112957`). Waveshare 3.97 no se ha vuelto a ejecutar; su último
-> smoke es el de `2.1.0-3` (`20261130-125000`). El build de producción
-> `paperdiy` del sync queda por flashear y la OTA por probar cuando la release
-> esté publicada.
+> (`20261207-120116`) y en Waveshare 3.97 (`20261207-115847`). El build de
+> producción `paperdiy` del sync queda por flashear y la OTA por probar cuando
+> la release esté publicada.
 
 `2026-12-07`, árbol del sync `c584cb67` (SDK `fe8d01fd`) con el foco lineal del
-teclado de Ir a %:
+teclado de Ir a % y el arnés con reintento OCR a 3× y fixture corto:
 
 - PaperDIY, `paperdiy-test` flasheado como app (`0x10000`), run
-  `20261207-112957`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  `20261207-120116`: **PASS, 25 pasos**. Terminó en modo USB con el estado
   restaurado, a la espera del ciclo de power. El teclado de Ir a % no está
   cubierto por la secuencia; su comprobación es manual.
+- Waveshare 3.97, `ws397-test` flasheado como app (`0x10000`), run
+  `20261207-115847`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  restaurado, a la espera del ciclo de power.
 
 `2026-12-07`, árbol del sync `c584cb67` (SDK `fe8d01fd`):
 
 - PaperDIY, `paperdiy-test` flasheado como app (`0x10000`), run
-  `20261207-105543`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  `20261207-112957`: **PASS, 25 pasos**. Terminó en modo USB con el estado
   restaurado, a la espera del ciclo de power.
 
 `2026-12-07`, árbol del sync `68d2bc00` (merge `5340a0c8`, SDK `fe8d01fd`):

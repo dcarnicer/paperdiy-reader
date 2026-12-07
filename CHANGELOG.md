@@ -35,7 +35,8 @@ CrossPoint `2.1.0`.
 - Build `paperdiy`: 5.400.704 B (82,4 % de flash, 34,5 % de RAM). Tests de
   host: 1208/1208. Tests de Python: 54, con el fallo conocido de
   `test_firmware_stats`. Smoke: PASS 25 pasos en PaperDIY (run
-  `20261207-112957`); el build de producción y la OTA quedan por probar.
+  `20261207-120116`) y en Waveshare 3.97 (run `20261207-115847`); el build de
+  producción y la OTA quedan por probar.
 
 ## 2.1.0-5 — 2026-12-04
 

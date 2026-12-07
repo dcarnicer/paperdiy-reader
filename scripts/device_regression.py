@@ -182,15 +182,19 @@ class Device:
         return path
 
     @staticmethod
-    def despeckled(path: Path) -> Path:
+    def despeckled(path: Path, scale: int = 1) -> Path:
         """Copy of `path` with the dithered selection pattern removed.
 
         A 3x3 median erases the light-gray dither behind a highlighted row,
-        which tesseract misreads at the Waveshare's smaller text size. The
-        geometry is unchanged, so line coordinates stay valid for the raw shot.
+        which tesseract misreads at the Waveshare's smaller text size. `scale`
+        upscales the result for OCR; callers using line geometry must divide
+        it by the same factor.
         """
-        out = path.with_name(f"{path.stem}-median.png")
-        Image.open(path).convert("L").filter(ImageFilter.MedianFilter(3)).save(out)
+        out = path.with_name(f"{path.stem}-median{scale}x.png")
+        image = Image.open(path).convert("L").filter(ImageFilter.MedianFilter(3))
+        if scale > 1:
+            image = image.resize((image.width * scale, image.height * scale), Image.LANCZOS)
+        image.save(out)
         return out
 
     def ocr(self, path: Path) -> str:
@@ -237,9 +241,12 @@ class Device:
             if any(needle in normalized for needle in needles):
                 return last_text
             # Second read without the selection dither; see despeckled().
-            retry_text = self.ocr(self.despeckled(path))
-            if any(needle in normalize(retry_text) for needle in needles):
-                return retry_text
+            # The 3x pass recovers small-panel rows whose hinted glyphs the
+            # 1x median no longer resolves.
+            for scale in (1, 3):
+                retry_text = self.ocr(self.despeckled(path, scale))
+                if any(needle in normalize(retry_text) for needle in needles):
+                    return retry_text
             time.sleep(1.0)
         raise RegressionError(f"{name}: no encontré {expected!r}. OCR: {normalize(last_text)[:400]!r}")
 
@@ -440,10 +447,27 @@ def select_text(dev: Device, target_aliases: tuple[str, ...], name: str, max_ste
         target_lines = [line for line in lines if any(matches_alias(line["text"], alias) for alias in aliases)]
         if not target_lines:
             # Second read without the selection dither; see Device.despeckled().
-            retry_lines = dev.ocr_lines(dev.despeckled(path))
-            if any(matches_alias(line["text"], alias) for line in retry_lines for alias in aliases):
-                lines = retry_lines
-                target_lines = [line for line in lines if any(matches_alias(line["text"], alias) for alias in aliases)]
+            # Try 1x, then 3x for small panels; scale the line geometry back so
+            # it still lines up with the raw screenshot.
+            for scale in (1, 3):
+                retry_lines = dev.ocr_lines(dev.despeckled(path, scale))
+                if scale > 1:
+                    retry_lines = [
+                        {
+                            **line,
+                            "left": line["left"] // scale,
+                            "top": line["top"] // scale,
+                            "right": line["right"] // scale,
+                            "bottom": line["bottom"] // scale,
+                        }
+                        for line in retry_lines
+                    ]
+                if any(matches_alias(line["text"], alias) for line in retry_lines for alias in aliases):
+                    lines = retry_lines
+                    target_lines = [
+                        line for line in lines if any(matches_alias(line["text"], alias) for alias in aliases)
+                    ]
+                    break
         last_text = normalize(" ".join(line["text"] for line in lines))
         scored = sorted(
             ((highlighted_ratio(path, line), line) for line in lines),
@@ -519,7 +543,7 @@ def prepare(dev: Device, artifacts: Path, run_id: str) -> None:
     if smoke_dir.exists():
         shutil.rmtree(smoke_dir)
     smoke_dir.mkdir()
-    smoke_name = f"paperdiy-smoke-{run_id}.epub"
+    smoke_name = "paperdiy-smoke.epub"
     shutil.copy2(FIXTURES / "paperdiy-smoke.epub", smoke_dir / smoke_name)
 
     dict_dir = mount / "dictionaries" / "smoke"
@@ -632,7 +656,8 @@ def scenario_core(dev: Device) -> dict:
     step("11-smoke-folder", ("paperdiy-smoke", "paperdiy smoke", "SMOKE"),
          lambda: (select_text(dev, ("smoke", "smoketest", "smoke test"), "11-folder"), dev.key("B_LONG")))
     step("12-reader-open", ("Chapter One", "SMOKE PAGE ONE"),
-         lambda: (select_text(dev, ("paperdiy-smoke", "paperdiy smoke"), "12-file"), dev.key("B_LONG")))
+         lambda: (select_text(dev, ("paperdiy-smoke", "paperdiy smoke"), "12-file"),
+                  dev.key("B_LONG")))
     step("11-page-two", ("SMOKE PAGE TWO",), lambda: dev.key("B"))
     step("12-page-one", ("SMOKE PAGE ONE",), lambda: dev.key("A"))
     open_menu("13-menu")
