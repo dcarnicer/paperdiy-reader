@@ -4,8 +4,8 @@
 
 ## 相对 CrossPoint 2.0 的改动
 
-基础提交：`1fc308cb679ea732338ff8fcf6bcbf64f8f7622d`（develop，2.1.0，
-2026-12-01）。`main` 是上游镜像；`paperdiy` 是分支。`freeink-sdk` 已内置，
+基础提交：`68d2bc00c167d9f02d485093dff67446fdb1e9c4`（develop，2.1.0，
+2026-12-04）。`main` 是上游镜像；`paperdiy` 是分支。`freeink-sdk` 已内置，
 使构建自包含。移植修改保存在 `patches/sdk.patch` + `patches/firmware.patch`。
 
 ### `freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h`

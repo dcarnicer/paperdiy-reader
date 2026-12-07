@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `1fc308cb` / FreeInk SDK `de19f154`
-(02/12/2026).
+Última sincronización: CrossPoint `68d2bc00` / FreeInk SDK `fe8d01fd`
+(06/12/2026).
 
 ## Ramas y remotos
 
@@ -248,6 +248,12 @@ Cambios propios del fork encima de esos PRs:
   las teclas laterales para las páginas del feed queda intacta.
   `CatalogActivity` abre la búsqueda cuando pulsar y soltar llegan juntos
   (dos botones).
+- Hooks serie: desde CrossPoint #4683 (`CROSSPOINT_SERIAL_TEST_HOOKS`) los
+  comandos `CMD:KEY`, `CMD:TAP` y `CMD:LIGHT` solo existen en builds de
+  desarrollo. `paperdiy-test` y `ws397-test` los activan para el banco;
+  `paperdiy` y `ws397` de producción solo llevan `CMD:SCREENSHOT` y
+  `CMD:BATLOG`. Los alias `CMD:KEY:` del fork siguen bajo
+  `PAPERDIY_SERIAL_TEST`.
 
 Al fusionar una rama que añade commits de este tipo, regenera `patches/` en el
 mismo momento: `sync-upstream.sh` reconstruye `paperdiy-next` desde esos
@@ -533,7 +539,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.1.0`, `1fc308cb`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `68d2bc00`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es

@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased — sync `68d2bc00`
+
+Sincronización con CrossPoint `68d2bc00` (12 commits desde `1fc308cb`) y
+FreeInk SDK `fe8d01fd` (18 commits desde `de19f154`). Mantiene CrossPoint
+`2.1.0`.
+
+- CrossPoint: desaparece el ajuste «Quick return from links» (#4102) y el
+  frontlight pasa a agruparse en su tarjeta web (#4316, sin cambio en
+  PaperDIY); auto hinting y pesos variables en las fuentes de la UI (#4681);
+  kerning sin doble aplicación con tablas `kern` y GPOS (#4691, `5b0c7c65`);
+  el manifiesto de fuentes se lee en streaming (#4695) y el drenaje de plugins
+  al dormir tiene presupuesto acotado (#3908). Fuentes Noto Sans/Arabic/Hebrew
+  y Ubuntu SemiBold/ExtraBold nuevas.
+- Serie (#4683): `CROSSPOINT_SERIAL_TEST_HOOKS` limita `CMD:KEY`, `CMD:TAP` y
+  `CMD:LIGHT` a los builds de desarrollo. `paperdiy-test` y `ws397-test` los
+  conservan para el banco; `paperdiy` y `ws397` de producción solo exponen
+  `CMD:SCREENSHOT` y `CMD:BATLOG`. La inyección de test del fork (`CMD:KEY:`)
+  sigue bajo `PAPERDIY_SERIAL_TEST` y sus clics vuelven a contar como
+  actividad, así que una sesión por serie no se duerme a mitad.
+- Port: `BatteryMonitor` adopta la resolución de cargador de upstream
+  (`activeCharger()`, con AW32001 para Picco) y conserva el perfil PaperDIY y
+  la lectura de CHG_STAT del PM1; la cabecera vuelve al formato de upstream,
+  así que el `sdk.patch` regenerado deja de reformatearla. `main.cpp` combina
+  el `remoteActed` de upstream con el `remoteTurn()` del lector y el guard de
+  CDC de la auto-suspensión. El ED047TC1 no cambia (el fix de refresco de
+  grises es solo para UC8179/UC8279X4).
+- Build `paperdiy`: 5.397.488 B (82,3 % de flash, 34,4 % de RAM). Tests de
+  host: 1190/1190. Tests de Python: 54, con el fallo conocido de
+  `test_firmware_stats`. Smoke de hardware pendiente.
+
 ## 2.1.0-5 — 2026-12-04
 
 Sincronización con CrossPoint `1fc308cb` y FreeInk SDK `de19f154` (el pin del

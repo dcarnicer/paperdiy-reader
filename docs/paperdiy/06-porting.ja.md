@@ -4,8 +4,8 @@
 
 ## CrossPoint 2.0 からの変更
 
-ベースコミット：`1fc308cb679ea732338ff8fcf6bcbf64f8f7622d`（develop、2.1.0、
-2026-12-01）。`main` は上流のミラーで、`paperdiy` がフォークです。
+ベースコミット：`68d2bc00c167d9f02d485093dff67446fdb1e9c4`（develop、2.1.0、
+2026-12-04）。`main` は上流のミラーで、`paperdiy` がフォークです。
 `freeink-sdk` はビルドを自己完結させるため同梱しています。移植内容は
 `patches/sdk.patch` + `patches/firmware.patch` にあります。
 

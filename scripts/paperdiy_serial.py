@@ -2,10 +2,10 @@
 """PaperDIY USB test helper.
 
 Works with the `paperdiy-test` build, which exposes the development-only
-`CMD:KEY:<key>` serial command. The regular `paperdiy` build supports
-`CMD:SCREENSHOT`, `CMD:BATLOG` and the upstream `CMD:KEY <name>`, `CMD:TAP`
-and `CMD:LIGHT` hooks; the fork's `CMD:KEY:` aliases and long presses are
-compiled out on purpose.
+`CMD:KEY:<key>` serial command and upstream's `CMD:KEY <name>`, `CMD:TAP`
+and `CMD:LIGHT` hooks. The regular `paperdiy` build only supports
+`CMD:SCREENSHOT` and `CMD:BATLOG`; every input-injection hook is compiled
+out on purpose.
 
 Examples:
     python3 scripts/paperdiy_serial.py screenshot /tmp/home.png

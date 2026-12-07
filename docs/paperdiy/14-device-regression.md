@@ -7,9 +7,9 @@ convierte las comprobaciones de UI y lector en algo repetible tras cada build.
 ## Requisitos
 
 - Build `paperdiy-test` flasheado: el smoke usa los alias `A`/`B` y las
-  pulsaciones largas (`CMD:KEY:`), que solo existen en `paperdiy-test`. De la
-  inyección de entrada, producción solo expone los clics de
-  `CMD:KEY CONFIRM|BACK|HOME|NEXT|PREV`.
+  pulsaciones largas (`CMD:KEY:`), que solo existen en `paperdiy-test`, igual
+  que los hooks de entrada de upstream (`CMD:KEY`, `CMD:TAP`, `CMD:LIGHT`).
+  El build de producción solo expone `CMD:SCREENSHOT` y `CMD:BATLOG`.
 - `tesseract` con el modelo inglés (`brew install tesseract`).
 - macOS, porque el montaje de la SD usa `diskutil`.
 - El dispositivo conectado por USB y, preferiblemente, en Home.

@@ -3,11 +3,11 @@
 El firmware incluye un modo de desarrollo para automatizar pruebas de UI y
 capturar la pantalla sin pulsar los botones físicos.
 
-> El build normal `paperdiy` expone `CMD:SCREENSHOT`, `CMD:BATLOG` y los hooks
-> de entrada de upstream (`CMD:KEY` con espacio, `CMD:TAP` y `CMD:LIGHT`). La
-> inyección de test del fork (`CMD:KEY:` con dos puntos, pulsaciones largas,
-> `OPEN`, `BATHOLD` y `DRAIN`) **no debe publicarse**: solo la incluye
-> `paperdiy-test`.
+> El build normal `paperdiy` solo expone `CMD:SCREENSHOT` y `CMD:BATLOG`. Los
+> hooks de entrada de upstream (`CMD:KEY` con espacio, `CMD:TAP` y `CMD:LIGHT`)
+> y la inyección de test del fork (`CMD:KEY:` con dos puntos, pulsaciones
+> largas, `OPEN`, `BATHOLD` y `DRAIN`) son de desarrollo y solo los incluye
+> `paperdiy-test`: no deben publicarse.
 
 ## Build de pruebas
 
@@ -16,8 +16,9 @@ make build ENV=paperdiy-test
 make flash ENV=paperdiy-test PORT=/dev/cu.usbmodemXXXX
 ```
 
-`paperdiy-test` extiende `paperdiy` y añade `-DPAPERDIY_SERIAL_TEST=1`. El
-firmware resultante queda en `.pio/build/paperdiy-test/`.
+`paperdiy-test` extiende `paperdiy` y añade `-DCROSSPOINT_SERIAL_TEST_HOOKS` y
+`-DPAPERDIY_SERIAL_TEST=1`. El firmware resultante queda en
+`.pio/build/paperdiy-test/`.
 
 ## Comandos serie
 
@@ -27,9 +28,9 @@ Con el puerto USB conectado (115200 baudios):
 |---|---|---|
 | `CMD:SCREENSHOT` | Devuelve el framebuffer 1 bpp por serie | `paperdiy` y `paperdiy-test` |
 | `CMD:BATLOG` | Devuelve `/battery-log.csv` por serie | `paperdiy` y `paperdiy-test` |
-| `CMD:KEY CONFIRM\|BACK\|HOME\|NEXT\|PREV` | Un clic de mando (upstream #4678); en el lector `NEXT`/`PREV` pasan página en el sentido de lectura | `paperdiy` y `paperdiy-test` |
-| `CMD:TAP fx fy [ms]` | Toque sintético; fracciones 0..1 desde la esquina superior izquierda tal como se ve, `ms` opcional | `paperdiy` y `paperdiy-test` |
-| `CMD:LIGHT 0-100` | Brillo del frontlight; no se guarda. Sin frontlight responde `LIGHT_ERR` | `paperdiy` y `paperdiy-test` |
+| `CMD:KEY CONFIRM\|BACK\|HOME\|NEXT\|PREV` | Un clic de mando (upstream #4678); en el lector `NEXT`/`PREV` pasan página en el sentido de lectura | solo `paperdiy-test` |
+| `CMD:TAP fx fy [ms]` | Toque sintético; fracciones 0..1 desde la esquina superior izquierda tal como se ve, `ms` opcional | solo `paperdiy-test` |
+| `CMD:LIGHT 0-100` | Brillo del frontlight; no se guarda. Sin frontlight responde `LIGHT_ERR` | solo `paperdiy-test` |
 | `CMD:OPEN:<ruta>` | Abre un libro por ruta absoluta de la SD | solo `paperdiy-test` |
 | `CMD:BATHOLD[:<pct>]` | Fija o limpia la batería simulada | solo `paperdiy-test` |
 | `CMD:DRAIN:START[:ms]` | Pasa páginas solo cada `ms` (30 s por defecto) | solo `paperdiy-test` |
@@ -259,9 +260,10 @@ visual tras lectura muy larga y la batería 604050.
 - **Auto-suspensión** (medido con el árbol de `308cd522`): `CMD:KEY` no
   reiniciaba el temporizador de actividad. A los 10 min el equipo se durmió en
   plena prueba y el USB desapareció; power despertó conservando la página.
-  Desde `1fc308cb`, el `CMD:KEY` de upstream sí cuenta como actividad; el
-  `CMD:KEY:` de test en el lector sigue sin hacerlo. Para pruebas largas,
-  poner `Pantalla > Auto suspensión = Nunca` (y restaurarlo al terminar).
+  Desde `1fc308cb`, el `CMD:KEY` de upstream sí cuenta como actividad (desde
+  `68d2bc00` solo existe en los builds de test); el `CMD:KEY:` del fork
+  también cuenta. Para pruebas largas, poner
+  `Pantalla > Auto suspensión = Nunca` (y restaurarlo al terminar).
 - **Ghosting**: la captura devuelve el framebuffer. La estabilidad está
   validada, pero el ghosting físico tras la lectura larga requiere revisión
   visual del panel.
