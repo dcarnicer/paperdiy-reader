@@ -9,7 +9,8 @@ pendiente de revisión; actualiza esta línea cuando el catálogo la muestre.
 La subida es manual: confirma el catálogo y actualiza esta línea solo después
 de publicar. **2.1.0-5** se envió el 04/12/2026 con la portada
 `m5burner/cover.png`; el panel la marca publicada con los metadatos en
-revisión.
+revisión. **2.1.0-6** se envió el 07/12/2026 con la misma portada; el panel la
+marca *Pending* hasta que M5Stack la revise.
 
 ## Short description for M5Burner (EN)
 
