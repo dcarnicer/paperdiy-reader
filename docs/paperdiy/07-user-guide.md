@@ -64,6 +64,9 @@ antes de abrir el menú; es un compromiso de UX pendiente de decidir.
   ir a %, ajustes de texto, orientación, etc.
 - A largo vuelve al menú anterior.
 - La posición se guarda automáticamente.
+- Si pasas página mientras la pantalla se está refrescando, los cambios se
+  recuerdan (hasta cuatro por sentido) y se aplican al terminar: las pulsaciones
+  no se pierden.
 - Los highlights/clippings se guardan en la SD (ver menú del lector).
 
 ## Cómics

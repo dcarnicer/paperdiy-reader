@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased — sync `68d2bc00`
+## Unreleased — sync `c584cb67`
 
-Sincronización con CrossPoint `68d2bc00` (12 commits desde `1fc308cb`) y
-FreeInk SDK `fe8d01fd` (18 commits desde `de19f154`). Mantiene CrossPoint
-`2.1.0`.
+Sincronización con CrossPoint `c584cb67` (15 commits desde `1fc308cb`, 3 desde
+`68d2bc00`) y FreeInk SDK `fe8d01fd` (18 commits desde `de19f154`). Mantiene
+CrossPoint `2.1.0`.
 
-- CrossPoint: desaparece el ajuste «Quick return from links» (#4102) y el
+- CrossPoint: las pulsaciones de página durante un refresco se recuerdan, hasta
+  cuatro por sentido, y se aplican juntas al liberar la pantalla (#4428); el
+  slider de Ir a % gana un teclado numérico al mantener Selecc. (#4717, cadena
+  nueva traducida a ES/CA/VA/RO) y el selector de plugins muestra la versión
+  instalada (#4597). Desaparece el ajuste «Quick return from links» (#4102) y el
   frontlight pasa a agruparse en su tarjeta web (#4316, sin cambio en
   PaperDIY); auto hinting y pesos variables en las fuentes de la UI (#4681);
   kerning sin doble aplicación con tablas `kern` y GPOS (#4691, `5b0c7c65`);
@@ -24,11 +28,14 @@ FreeInk SDK `fe8d01fd` (18 commits desde `de19f154`). Mantiene CrossPoint
   la lectura de CHG_STAT del PM1; la cabecera vuelve al formato de upstream,
   así que el `sdk.patch` regenerado deja de reformatearla. `main.cpp` combina
   el `remoteActed` de upstream con el `remoteTurn()` del lector y el guard de
-  CDC de la auto-suspensión. El ED047TC1 no cambia (el fix de refresco de
-  grises es solo para UC8179/UC8279X4).
-- Build `paperdiy`: 5.397.488 B (82,3 % de flash, 34,4 % de RAM). Tests de
-  host: 1190/1190. Tests de Python: 54, con el fallo conocido de
-  `test_firmware_stats`. Smoke de hardware pendiente.
+  CDC de la auto-suspensión. El teclado de Ir a % recorre las 12 teclas en
+  orden lineal en las placas sin botones Left/Right (PaperDIY y ws397), así que
+  OK y todos los dígitos quedan accesibles. El ED047TC1 no cambia (el fix de
+  refresco de grises es solo para UC8179/UC8279X4).
+- Build `paperdiy`: 5.400.704 B (82,4 % de flash, 34,5 % de RAM). Tests de
+  host: 1208/1208. Tests de Python: 54, con el fallo conocido de
+  `test_firmware_stats`. Smoke: PASS 25 pasos en PaperDIY (run
+  `20261207-112957`); el build de producción y la OTA quedan por probar.
 
 ## 2.1.0-5 — 2026-12-04
 

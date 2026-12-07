@@ -63,6 +63,9 @@ opening the menu; it is a UX trade-off still to be decided.
   %, text settings, orientation, etc.
 - Long A goes back to the previous menu.
 - The reading position is saved automatically.
+- Page-turn presses made while the screen is still refreshing are remembered
+  (up to four per direction) and applied when the refresh finishes, so quick
+  presses are not lost.
 - Highlights/clippings are saved to the SD card (see the reader menu).
 
 ## Comics

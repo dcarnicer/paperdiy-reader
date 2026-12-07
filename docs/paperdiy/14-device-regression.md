@@ -63,20 +63,31 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Resultado actual
 
-> **Estado:** `2.1.0-5`: PASS 25 pasos en PaperDIY (`20261204-124639`).
-> Waveshare 3.97 no se ha vuelto a ejecutar; su último smoke es el de
-> `2.1.0-3` (`20261130-125000`). El build de producción `paperdiy` `2.1.0-5`
-> se flasheó después y arranca en Home; la OTA queda por probar cuando la
-> release esté publicada.
+> **Estado:** sync `c584cb67` / SDK `fe8d01fd`: PASS 25 pasos en PaperDIY
+> (`20261207-112957`). Waveshare 3.97 no se ha vuelto a ejecutar; su último
+> smoke es el de `2.1.0-3` (`20261130-125000`). El build de producción
+> `paperdiy` del sync queda por flashear y la OTA por probar cuando la release
+> esté publicada.
 
-`2026-12-04`, árbol de `2.1.0-5` (sync `1fc308cb`, SDK `de19f154`):
+`2026-12-07`, árbol del sync `c584cb67` (SDK `fe8d01fd`) con el foco lineal del
+teclado de Ir a %:
 
 - PaperDIY, `paperdiy-test` flasheado como app (`0x10000`), run
-  `20261204-124639`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  `20261207-112957`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  restaurado, a la espera del ciclo de power. El teclado de Ir a % no está
+  cubierto por la secuencia; su comprobación es manual.
+
+`2026-12-07`, árbol del sync `c584cb67` (SDK `fe8d01fd`):
+
+- PaperDIY, `paperdiy-test` flasheado como app (`0x10000`), run
+  `20261207-105543`: **PASS, 25 pasos**. Terminó en modo USB con el estado
   restaurado, a la espera del ciclo de power.
-- PaperDIY, build de producción `paperdiy` `2.1.0-5` flasheado como app
-  (`0x10000`) con `scripts/flash.sh`: escritura y verificación correctas,
-  arranca en Home y responde a la captura por serie.
+
+`2026-12-07`, árbol del sync `68d2bc00` (merge `5340a0c8`, SDK `fe8d01fd`):
+
+- PaperDIY, `paperdiy-test` flasheado como app (`0x10000`), run
+  `20261207-095646`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  restaurado, a la espera del ciclo de power.
 
 `2026-12-01`, árbol de `2.1.0-4` (sync `f7e5e655`, SDK `de19f154`). El build
 de test aún decía `2.1.0-3`; la release solo cambia la versión:

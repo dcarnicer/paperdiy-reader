@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `68d2bc00` / FreeInk SDK `fe8d01fd`
-(06/12/2026).
+Última sincronización: CrossPoint `c584cb67` / FreeInk SDK `fe8d01fd`
+(07/12/2026).
 
 ## Ramas y remotos
 
@@ -539,7 +539,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.1.0`, `68d2bc00`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `c584cb67`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es
