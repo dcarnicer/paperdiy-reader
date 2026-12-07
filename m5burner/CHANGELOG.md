@@ -1,16 +1,12 @@
 # Changelog de M5Burner
 
-Última publicación en el catálogo: **2.1.0-1** (publicada el 27/11/2026,
-comprobado el 30/11/2026 en LauncherHub). **2.1.0-3** se envió el 30/11/2026
-desde la web (`burner.m5stack.com/developer`, visibilidad pública) y está
-pendiente de revisión; actualiza esta línea cuando el catálogo la muestre.
-2.1.0-2 no se subió; sus cambios van incluidos en la descripción de 2.1.0-3.
-2.0.0-12 no se subió; sus cambios van incluidos en la descripción de 2.1.0-1.
-La subida es manual: confirma el catálogo y actualiza esta línea solo después
-de publicar. **2.1.0-5** se envió el 04/12/2026 con la portada
-`m5burner/cover.png`; el panel la marca publicada con los metadatos en
-revisión. **2.1.0-6** se envió el 07/12/2026 con la misma portada; el panel la
-marca *Pending* hasta que M5Stack la revise.
+Última publicación en el catálogo: **2.1.0-6** (publicada el 07/12/2026,
+comprobada el mismo día en el catálogo web). **2.1.0-5** se envió el 04/12/2026
+con la portada `m5burner/cover.png`; **2.1.0-3** se envió el 30/11/2026 desde la
+web (`burner.m5stack.com/developer`, visibilidad pública). 2.1.0-2 no se subió;
+sus cambios van incluidos en la descripción de 2.1.0-3. 2.0.0-12 no se subió;
+sus cambios van incluidos en la descripción de 2.1.0-1. La subida es manual:
+confirma el catálogo y actualiza esta línea solo después de publicar.
 
 ## Short description for M5Burner (EN)
 
