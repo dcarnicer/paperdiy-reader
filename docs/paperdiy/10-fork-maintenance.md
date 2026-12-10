@@ -253,6 +253,21 @@ Cuando upstream fusione uno de estos PRs: en el sync, quédate con la versión
 de upstream de sus hunks, conserva solo los cambios propios y borra la fila de
 la tabla.
 
+### Retirada de la ws397
+
+Decisión del 10/12/2026: el código de la ws397 ya es de upstream, así que el
+fork solo sigue publicando sus imágenes hasta que upstream saque una release
+estable con la placa (asset `crosspoint-<versión>-ws397.bin`). Entonces el fork
+publica una última release que avisa a los usuarios de la ws397 de que pasen
+al firmware de upstream, y quita los envs `ws397`/`ws397-test`, el cambio en
+`git_branch.py`, CI, los assets de release y la documentación.
+
+En cada comprobación o sync de upstream, la skill `upstream-sync` revisa si ya
+existe esa release y si upstream tiene los arreglos del fork para placas con
+solo teclas laterales (navegación OPDS y teclado de Ir a %), que los usuarios
+de la ws397 perderían al cambiar. Retirarla lo decide el humano y va en un
+cambio aparte, nunca dentro de un sync.
+
 ### Cambios propios sobre la ws397 de upstream
 
 - `[env:ws397]`: upstream lo usa como build de desarrollo

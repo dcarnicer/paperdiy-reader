@@ -53,6 +53,38 @@ Answer in the user's language, and lead with the classification:
 2. A table with source, baseline, current, commits, added files and action.
 3. The relevant fixes or releases, and whether they affect PaperDIY.
 4. Merge risks in our patches, if a sync is being considered.
+5. The ws397 retirement status (see below), every time.
+
+## ws397 retirement check
+
+Decision of 2026-12-10: since CrossPoint #3386 and FreeInk SDK #218 were
+merged, the Waveshare 3.97 code is upstream's. The fork keeps building and
+publishing `ws397` images only until upstream ships a stable release with the
+board. Then the fork publishes one last release that tells ws397 users to move
+to upstream's firmware, and removes the `ws397`/`ws397-test` envs, the
+`git_branch.py` override, CI, the release assets and the docs.
+
+On every upstream check or sync, check and report:
+
+1. Whether upstream has a stable (non-pre-release) release with a ws397 image.
+   Local tags mix upstream's (`2.0.0`, older `v1.6.0`) with the fork's
+   (`v2.1.0-N`), so `git tag --contains` cannot tell them apart; ask GitHub:
+
+   ```bash
+   gh release list --repo crosspoint-reader/crosspoint-reader --exclude-pre-releases --limit 5
+   gh release view <tag> --repo crosspoint-reader/crosspoint-reader --json assets \
+     --jq '.assets[].name' | grep -- '-ws397\.bin$'
+   ```
+
+   The asset is `crosspoint-<version>-ws397.bin`; `ws397-gh_release` in
+   upstream's `release.yml` builds it.
+2. Whether upstream already has the fork's fixes for boards with side keys
+   only, which ws397 users would lose by moving: OPDS selection with the side
+   keys (`sideKeysOnly` block in `OpdsBookBrowserActivity::handleCustomInput()`)
+   and the linear Go to % keypad (`EpubReaderPercentSelectionActivity`).
+3. A recommendation. Retiring ws397 is the human's decision and a separate,
+   reviewed change ([firmware-handoff](../firmware-handoff/SKILL.md)); never
+   drop it as part of a sync.
 
 If a source could not be checked (network, missing ref), say so explicitly; do
 not present it as up to date.
