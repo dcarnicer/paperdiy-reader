@@ -11,6 +11,6 @@
     ],
     "default_baud": 921600
   },
-  "version": "2.1.0-6",
+  "version": "2.1.0-7",
   "framework": "Arduino"
 }

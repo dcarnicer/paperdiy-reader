@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — sync `7286c815`
+## 2.1.0-7 — 2026-12-10
 
 Sincronización con CrossPoint `7286c815` (18 commits desde `c584cb67`) y
 FreeInk SDK `19a5bcce` (16 commits desde `fe8d01fd`); M5GFX `0.3.0` → `0.3.1`.
@@ -52,10 +52,13 @@ Mantiene CrossPoint `2.1.0`.
   de upstream con la de `book.bin` v11 del fork. `scripts/git_branch.py` no
   trata `ws397` como env de desarrollo: con el cambio de upstream, la imagen
   `ws397` se habría anunciado como `2.1.0-7-dev-…`.
-- Builds: `paperdiy` 5.414.243 B (82,6 % de flash, 34,6 % de RAM; M5GFX
+- Builds: `paperdiy` 5.414.227 B (82,6 % de flash, 34,6 % de RAM; M5GFX
   `0.3.1` suma 284 B); `ws397` 5.385.503 B (82,2 %, 34,6 %); `paperdiy-test` y
   `ws397-test` compilan. Tests de host: 1299/1299. Tests de Python: 54, con el
-  fallo conocido de `test_firmware_stats`. Smoke: PENDIENTE.
+  fallo conocido de `test_firmware_stats`. Smoke: PASS 25 pasos en PaperDIY
+  (run `20261210-204000`) y en Waveshare 3.97 (run `20261210-211421`); el build
+  de producción queda por flashear y la OTA por probar cuando la release esté
+  publicada.
 
 ## 2.1.0-6 — 2026-12-07
 

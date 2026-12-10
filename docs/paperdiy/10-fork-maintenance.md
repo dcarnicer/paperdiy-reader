@@ -307,6 +307,38 @@ cambio aparte, nunca dentro de un sync.
   depuración) dentro de los mismos hooks; mientras está activo, la placa no se
   duerme por inactividad.
 
+## Release `2.1.0-7` (10/12/2026)
+
+Sincronización con CrossPoint `7286c815` (18 commits desde `c584cb67`) y el
+SDK `fe8d01fd` → `19a5bcce`; M5GFX `0.3.0` → `0.3.1`. Mantiene CrossPoint
+`2.1.0`.
+
+- Upstream: render de imágenes acelerado en ESP32-S3 (#4575, `lib/ImageOps`
+  con SIMD), lectura de BMP por ventanas (#4654) y grises que saltan líneas
+  fuera de la franja (#4652); glifos escalados con antialiasing y versalitas
+  (#4738), `text-transform` (#4712) y guion largo sin salto ante la puntuación
+  (#4732), con `section.bin` v80 y caché CSS v22 (repaginación única por
+  capítulo); diccionario con mayúsculas no ASCII (#4724, #4743); formato de
+  nombre de descarga OPDS «Nombre en el servidor» (#4751); KOReader con
+  XPointers indexados (#4688); `CMD:WIFI` (#2832) solo en builds de test.
+- Waveshare 3.97: upstream fusiona CrossPoint #3386 y FreeInk SDK #218; sus
+  hunks salen de `patches/`. El fork conserva su `[env:ws397]` de producción y
+  `ws397-test`, y saca `ws397` de la lista de envs de desarrollo de
+  `scripts/git_branch.py`. Se queda en esta release; la retirada sigue la
+  regla de «Retirada de la ws397».
+- Controles: con #3386 desaparece «Remap front buttons» en PaperDIY y ws397, y
+  un mapeo frontal guardado vuelve al de fábrica.
+- Port: conflictos en `main.cpp`, `BaseTheme` y `platformio.ini`;
+  `docs/file-formats.md` combina las notas de upstream y del fork. `patches/`
+  regenerados contra `7286c815`/`19a5bcce`.
+- Builds: `paperdiy` 5.414.227 B (82,6 % de flash, 34,6 % de RAM); `ws397`
+  5.385.503 B; `paperdiy-test` y `ws397-test` compilan. Tests de host
+  1299/1299; Python 54 con el fallo conocido de `test_firmware_stats`.
+- Smoke: PASS 25 pasos en PaperDIY (`20261210-204000`) y Waveshare 3.97
+  (`20261210-211421`). El build de producción queda por flashear y la OTA por
+  probar cuando la release esté publicada.
+- Subida a M5Burner pendiente; el catálogo no se actualiza con el tag.
+
 ## Release `2.1.0-6` (07/12/2026)
 
 Dos sincronizaciones en el mismo ciclo: CrossPoint `68d2bc00` y después

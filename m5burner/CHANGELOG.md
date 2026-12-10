@@ -10,6 +10,28 @@ confirma el catálogo y actualiza esta línea solo después de publicar.
 
 ## Short description for M5Burner (EN)
 
+## CrossPoint for PaperDIY 2.1.0-7
+
+Based on CrossPoint 2.1.0 (`7286c815`) and FreeInk SDK `19a5bcce`. Update from
+2.1.0-6.
+
+### Improvements and fixes
+
+- Faster image rendering on the ESP32-S3; BMP images are read in windows and
+  gray passes skip lines outside the band being drawn.
+- Text: scaled glyphs are antialiased, small caps work on the first line, CSS
+  `text-transform` is supported and a dash no longer breaks before the
+  punctuation that follows it. Each chapter is paginated again once, the first
+  time it is opened.
+- The dictionary finds capitalized Greek, Cyrillic and accented words.
+- OPDS downloads can keep the file name used on the server.
+- KOReader sync resumes from indexed positions.
+- Home draws the cover grid once per visit and PNG covers decode faster.
+- “Remap front buttons” is hidden on the PaperDIY, where it could not be
+  completed with two front buttons; a saved front mapping returns to the
+  default.
+- M5GFX 0.3.1.
+
 ## CrossPoint for PaperDIY 2.1.0-6
 
 Based on CrossPoint 2.1.0 (`c584cb67`) and FreeInk SDK `fe8d01fd`. Update from

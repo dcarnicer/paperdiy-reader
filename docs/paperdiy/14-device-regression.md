@@ -63,10 +63,23 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Resultado actual
 
-> **Estado:** sync `c584cb67` / SDK `fe8d01fd`: PASS 25 pasos en PaperDIY
-> (`20261207-120116`) y en Waveshare 3.97 (`20261207-115847`). El build de
+> **Estado:** sync `7286c815` / SDK `19a5bcce`: PASS 25 pasos en PaperDIY
+> (`20261210-204000`) y en Waveshare 3.97 (`20261210-211421`). El build de
 > producción `paperdiy` del sync queda por flashear y la OTA por probar cuando
 > la release esté publicada.
+
+`2026-12-10`, árbol del sync `7286c815` (SDK `19a5bcce`, M5GFX `0.3.1`). Los
+builds de test aún decían `2.1.0-6`; la release solo cambia la versión:
+
+- PaperDIY, `paperdiy-test` con `make flash`, run `20261210-204000`:
+  **PASS, 25 pasos**. Terminó en modo USB con el estado restaurado, a la
+  espera del ciclo de power.
+- Waveshare 3.97, `ws397-test` con `make flash` (bootloader, particiones y
+  app: la placa traía un arranque múltiple de terceros, copiado antes entero
+  en `backups/`), run `20261210-211421`: **PASS, 25 pasos**. Con `--eject`
+  volvió a Home con el estado restaurado; los ajustes coinciden con los del
+  run `20261207-115847`. Un primer flasheo se cortó porque otro proceso abrió
+  el mismo puerto serie a mitad de escritura; el reintento pasó.
 
 `2026-12-07`, árbol del sync `c584cb67` (SDK `fe8d01fd`) con el foco lineal del
 teclado de Ir a % y el arnés con reintento OCR a 3× y fixture corto:
