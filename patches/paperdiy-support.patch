@@ -18,73 +18,6 @@ index 36c36c08..2d0afe13 100644
  
  The book suite also needs `zip`. It uses `sips` or ImageMagick's `convert` for
  JPEG fixtures and optionally Pillow for progressive JPEG fixtures; the related
-diff --git a/freeink-sdk/docs/waveshare-epaper-397-support.md b/freeink-sdk/docs/waveshare-epaper-397-support.md
-index 3b7ef9c1..7668f969 100644
---- a/freeink-sdk/docs/waveshare-epaper-397-support.md
-+++ b/freeink-sdk/docs/waveshare-epaper-397-support.md
-@@ -36,8 +36,43 @@ guess:
- The controller is SSD1677-class and the vendor bring-up is byte-identical to the
- Seeed Sticky's — booster `AE C7 C3 C0 80`, driver output scan `0x02`, data entry
- `0x01`, border `0x01`, and update sequences `0x22 = F7` (full) / `FF` (partial) /
--`D7` (fast). `ssd1677ActiveConfig()` therefore returns `ssd1677StickyConfig()` for
--this board, including its grayscale LUT.
-+`D7` (fast). `ssd1677Ws397Config()` is therefore `ssd1677StickyConfig()` plus the
-+vendor's fast clean, and reuses its grayscale LUT.
-+
-+### Refresh sequences
-+
-+| CrossPoint mode | `0x22` | `0x3C` | Vendor equivalent | Cost |
-+|---|---|---|---|---|
-+| FAST (page turn) | `FF` | `80` | `EPD_3IN97_Display_Partial` | ~407 ms |
-+| HALF (periodic clean, boot paint) | `D7` after `0x1A = 6A` | `01` | `Init_Fast` + `TurnOnDisplay_Fast` | ~1.5 s |
-+| FULL (manual refresh) | `F7` | `01` | `EPD_3IN97_Display` | ~2.1 s |
-+
-+HALF is the board's own config field, not the Sticky's: `EPD_3IN97_Init_Fast`
-+writes `0x1A = 0x6A` and activates `0x22 = 0xD7`. `0xD7` leaves the
-+load-temperature bit clear, so that `0x1A` byte is what selects the OTP waveform —
-+under the Sticky's `0xF7` (bit 5 set) the sensor read overwrites it and the `0x1A`
-+write is a no-op. The periodic every-N-pages clean and the first paint after
-+boot/wake both take this path.
-+
-+### Why a page turn is two waveforms
-+
-+With text anti-aliasing on, one page turn drives the panel twice, and both passes
-+are visible:
-+
-+1. **B/W partial** — `0x22 = FF`, ~407 ms. Paints the whole page, aliased.
-+2. **Grayscale** — external LUT via `0x32`, `0x22 = CC`, ~226 ms. Drives only the
-+   AA edge pixels.
-+
-+That split is structural, not a bug. The AA LUT's first group (`lut_grayscale_sticky`
-+level `00`, both plane bits clear) is all zeros — no drive. Pure black and pure
-+white both land in that group, so the gray pass *cannot* paint the page body; it
-+only darkens the two intermediate levels the B/W pass left as solid pixels. This is
-+why `combinesGrayscaleBase()` stays false for SSD1677 (only Paper Mono merges base
-+and grays into one waveform).
-+
-+The vendor demo looks smoother because it only ever does step 1. Turning off
-+**Settings -> text anti-aliasing** gives exactly that: one `0xFF` partial per page,
-+no second pass.
- 
- ## AXP2101 (Axp2101.h)
- 
-@@ -108,8 +143,14 @@ Bring-up on a unit, reading an EPUB end to end:
- 
- ## Pending hardware validation
- 
--* **Grayscale LUT** — reused from the Sticky; retune if a unit shows banding on
--  covers.
-+* **Grayscale LUT** — reused from the Sticky. `setCustomLut()` force-writes the X4's
-+  voltage tail (VGH `0x17`, VSH1 `0x41`, VSH2 `0xA8`, VSL `0x32`, VCOM `0x30`) over
-+  this module's OTP calibration on every AA refresh, so mid-grays are the thing to
-+  check: read a page of AA text and open a cover. Banding or mid-grays collapsing
-+  toward B/W means retuning VCOM (byte 109) in single steps first, then VSH1
-+  (byte 106) — in a ws397 copy of the LUT, not the shared Sticky one.
-+* **HALF at `0xD7`/`0x6A`** — matches the vendor's fast-update init, but has not been
-+  timed on a unit yet.
- * **Battery curve** — the AXP2101 fuel gauge learns its curve at runtime; SoC may
-   be coarse until it has seen a full charge cycle.
- * **SPI clock** — 20 MHz is the vendor value and it is NOT worth raising: a page
 diff --git a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/LgfxEpdDriver.cpp b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/LgfxEpdDriver.cpp
 index 0e2cc958..298756a6 100644
 --- a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/LgfxEpdDriver.cpp
@@ -195,81 +128,6 @@ index 0646a9f5..c80e9f83 100644
  
    // 16-gray path: the facade streams LSB/MSB 1-bpp planes (whole or in strips);
    // displayGray combines them with the B/W base into the panel's 8-bit gray canvas.
-diff --git a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp
-index ca645020..0afd8b97 100644
---- a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp
-+++ b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.cpp
-@@ -144,6 +144,26 @@ static const Ssd1677Config& ssd1677StickyTextConfig() {
-   return cfg;
- }
- 
-+#if FREEINK_DEVICE_WS397
-+// Waveshare ESP32-S3-ePaper-3.97. Bring-up is byte-identical to the Sticky's, so
-+// it starts from that config and adds the vendor's fast clean: EPD_3IN97_Init_Fast
-+// writes 0x1A = 0x6A and EPD_3IN97_TurnOnDisplay_Fast activates 0x22 = 0xD7, a
-+// ~1.5 s full-panel clean against 0xF7's ~2.1 s. 0xD7 leaves the load-temperature
-+// bit clear, so the 0x1A byte written just before it is what selects the OTP
-+// waveform — under 0xF7 (bit5 set) the sensor read overwrites it and the write is
-+// a no-op. FULL keeps 0xF7 for the manual "clean the panel" refresh.
-+static const Ssd1677Config& ssd1677Ws397Config() {
-+  static const Ssd1677Config cfg = [] {
-+    Ssd1677Config c = ssd1677StickyConfig();
-+    c.halfSeqOverride = 0xD7;
-+    c.halfRefreshTemp = 0x6A;
-+    c.grayPowerDownAfter = true;
-+    return c;
-+  }();
-+  return cfg;
-+}
-+#endif
-+
- #if FREEINK_DEVICE_METALIO_EINK4
- // GDEM0397T81 settings from metalio-hw-test. B/W refreshes use its OTP waveforms
- // via the vendor 0x22 sequence values; the vendor's separately supplied partial
-@@ -1279,7 +1299,8 @@ void Ssd1677Driver::displayGray(EpdBus& bus, const uint8_t* fb, bool turnOff, co
-     // sequence (its enable bits are a no-op on already-up rails).
-     if (_cfg.grayPowerUpFirst) powerOn(bus);
-     // Sticky AA follows the caller's power policy on either board.
--    refresh(bus, RefreshMode::Fast, turnOff || (_cfg.piccoWaveforms && selectedLut != lut_grayscale_sticky));
-+    refresh(bus, RefreshMode::Fast,
-+            turnOff || _cfg.grayPowerDownAfter || (_cfg.piccoWaveforms && selectedLut != lut_grayscale_sticky));
-   }
- 
-   setCustomLut(bus, false, nullptr);
-@@ -1420,11 +1441,14 @@ static const Ssd1677Config& ssd1677ActiveConfig() {
-     case BoardConfig::Board::MetalioEInk4: return ssd1677MetalioConfig();
- #endif
-     case BoardConfig::Board::Sticky: return ssd1677StickyTextConfig();
--    // Waveshare ESP32-S3-ePaper-3.97: the vendor driver's bring-up is byte-identical
--    // to Seeed's (booster AE C7 C3 C0 80, border 0x01, 0x22 = F7 full / FF partial /
--    // D7 fast), so it runs the same config. Grayscale LUT is Sticky's — same panel
-+    // Waveshare ESP32-S3-ePaper-3.97: Sticky's config plus the vendor's 0xD7/0x6A
-+    // fast clean (see ssd1677Ws397Config). Grayscale LUT is Sticky's — same panel
-     // class, but tune here if a unit shows banding.
-+#if FREEINK_DEVICE_WS397
-+    case BoardConfig::Board::WsEpaper397: return ssd1677Ws397Config();
-+#else
-     case BoardConfig::Board::WsEpaper397: return ssd1677StickyConfig();
-+#endif
- #if FREEINK_DEVICE_PICCO
-     // Onyx Picco / BOOX Tiles: per-panel config picked from the panel's user ID
-     // (see ssd1677PiccoConfig).
-diff --git a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h
-index 7b088013..03579e92 100644
---- a/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h
-+++ b/freeink-sdk/libs/display/FreeInkDisplay/src/driver/Ssd1677Driver.h
-@@ -82,6 +82,11 @@ struct Ssd1677Config {
-   const unsigned char* textAaLut = nullptr;
-   bool piccoStockGrayscale = false;  // YRD/OPM: 105-byte gray tables and OTP reader waveform.
-   bool piccoWaveforms = false;  // BOOX panel-specific power sequences.
-+  // Power the rails down after the overlay gray pass even when the caller keeps
-+  // power. 0xCC carries no disable bits, so otherwise the gray LUT's VCOM (which
-+  // overrides the panel's OTP value) stays applied as a DC bias until the next
-+  // page turn.
-+  bool grayPowerDownAfter = false;
- };
- 
- // Standard config (Xteink X4 / GDEQ0426T82). Panel mounting (mirror/180°) is NOT
 diff --git a/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h b/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h
 index 77ec8379..0503f2d5 100644
 --- a/freeink-sdk/libs/hardware/BatteryMonitor/include/BatteryMonitor.h
@@ -509,7 +367,7 @@ index c1b18edf..1f6eeec3 100644
    }
    return 0;
 diff --git a/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h b/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
-index 2844aad9..dc3028ec 100644
+index b387b765..19996fd9 100644
 --- a/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
 +++ b/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
 @@ -18,6 +18,7 @@
@@ -699,19 +557,6 @@ index 2844aad9..dc3028ec 100644
  inline bool isSticky() { return ACTIVE.board == Board::Sticky; }
  inline bool isX4Pro() { return ACTIVE.board == Board::XteinkX4Pro; }
  inline bool isX4Classic() { return ACTIVE.board == Board::XteinkX4Classic; }
-@@ -2463,6 +2539,12 @@ inline bool isPicco() { return ACTIVE.board == Board::Picco; }
- inline bool isSeeedE1001() { return ACTIVE.board == Board::SeeedE1001; }
- inline bool hasTouch() { return ACTIVE.touch.controller != TouchController::None; }
- inline bool hasHomeKey() { return ACTIVE.touch.hasHomeKey; }
-+// Front Left/Right keys. Their absence means a side rocker (three side keys +
-+// BOOT, e.g. the Waveshare 3.97) rather than a row of keys under the screen, so
-+// there is no second axis for a key grid and no front-button row to label.
-+inline bool hasHorizontalKeys() {
-+  return ACTIVE.input.left != PIN_UNASSIGNED || ACTIVE.input.right != PIN_UNASSIGNED;
-+}
- inline bool hasPwmFrontlight() { return ACTIVE.frontlight.gpio != PIN_UNASSIGNED || ACTIVE.frontlight.viaPm1Pwm; }
- inline bool hasI2cFrontlight() { return ACTIVE.i2cFrontlight.controller != I2cFrontlightController::None; }
- inline bool hasColorTemperatureFrontlight() {
 diff --git a/freeink-sdk/libs/hardware/BoardConfig/include/I2cBusLock.h b/freeink-sdk/libs/hardware/BoardConfig/include/I2cBusLock.h
 index 005f7944..f278a03b 100644
 --- a/freeink-sdk/libs/hardware/BoardConfig/include/I2cBusLock.h
@@ -1433,7 +1278,7 @@ index 00000000..382e98fd
 +  std::puts("PaperDIY PMIC click duration and two-button Power chords passed");
 +}
 diff --git a/freeink-sdk/libs/hardware/PowerManager/src/PowerManager.cpp b/freeink-sdk/libs/hardware/PowerManager/src/PowerManager.cpp
-index 890a1650..d53fa219 100644
+index 0f55ee1d..1202792f 100644
 --- a/freeink-sdk/libs/hardware/PowerManager/src/PowerManager.cpp
 +++ b/freeink-sdk/libs/hardware/PowerManager/src/PowerManager.cpp
 @@ -2,6 +2,7 @@
@@ -1665,10 +1510,10 @@ index 5a471143..ef0fc59e 100644
    fakeSd::openFails = true;
    assert(!manager.readFileToStream("/test", unopened));
 diff --git a/lib/GfxRenderer/GfxRenderer.cpp b/lib/GfxRenderer/GfxRenderer.cpp
-index 0bc70054..81a71dd7 100644
+index 8b16b4ab..d4bffdc9 100644
 --- a/lib/GfxRenderer/GfxRenderer.cpp
 +++ b/lib/GfxRenderer/GfxRenderer.cpp
-@@ -1921,6 +1921,22 @@ void GfxRenderer::displayBuffer(HalDisplay::RefreshMode refreshMode) const {
+@@ -2020,6 +2020,22 @@ void GfxRenderer::displayBuffer(HalDisplay::RefreshMode refreshMode) const {
    display.displayBuffer(refreshMode, fadingFix);
  }
  
@@ -1692,10 +1537,10 @@ index 0bc70054..81a71dd7 100644
    refreshMode = applyPromotedRefresh(refreshMode);
    // The async path has no turn-off-screen hook, which the sunlight fading fix
 diff --git a/lib/GfxRenderer/GfxRenderer.h b/lib/GfxRenderer/GfxRenderer.h
-index 239b84f4..5772552a 100644
+index 9fc06b2b..6c327b55 100644
 --- a/lib/GfxRenderer/GfxRenderer.h
 +++ b/lib/GfxRenderer/GfxRenderer.h
-@@ -256,6 +256,13 @@ class GfxRenderer {
+@@ -269,6 +269,13 @@ class GfxRenderer {
    // EXPERIMENTAL: Windowed update - display only a rectangular region
    // Repaint a B/W rectangle over retained gray pixels; false means the caller must use its normal paint.
    bool displayRetainedGrayscaleOverlay(int x, int y, int width, int height, bool restore = false) const;
@@ -1710,7 +1555,7 @@ index 239b84f4..5772552a 100644
    void clearScreen(uint8_t color = 0xFF) const;
    void getOrientedViewableTRBL(int* outTop, int* outRight, int* outBottom, int* outLeft) const;
 diff --git a/lib/I18n/translations/catalan.yaml b/lib/I18n/translations/catalan.yaml
-index a5947617..e097ca81 100644
+index a5947617..cb8b12aa 100644
 --- a/lib/I18n/translations/catalan.yaml
 +++ b/lib/I18n/translations/catalan.yaml
 @@ -418,6 +418,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Esquerra (2n botó)"
@@ -1721,7 +1566,15 @@ index a5947617..e097ca81 100644
  STR_GO_HOME_BUTTON: "Ves a l'inici"
  STR_SYNC_PROGRESS: "Sincronitza el progrés"
  STR_DELETE_CACHE: "Esborra la memòria cau del llibre"
-@@ -559,7 +560,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir el fitxer"
+@@ -513,6 +514,7 @@ STR_OPDS_FILENAME_FORMAT: "Format del nom de fitxer"
+ STR_FMT_AUTHOR_TITLE: "Autor - Títol"
+ STR_FMT_TITLE_AUTHOR: "Títol - Autor"
+ STR_FMT_TITLE: "Títol"
++STR_FMT_SERVER_FILENAME: "Nom al servidor"
+ STR_OPDS_SD_ROOT: "Arrel de la targeta SD"
+ STR_MANAGE_FONTS: "Gestiona les fonts"
+ STR_FONT_BROWSER: "Navegador de fonts"
+@@ -559,7 +561,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir el fitxer"
  STR_FIRMWARE_WRITE_FAILED: "Ha fallat l'escriptura del firmware"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "No apaguis el dispositiu!"
  STR_RECOVERY_MODE: "Mode de recuperació"
@@ -1731,7 +1584,7 @@ index a5947617..e097ca81 100644
  STR_ENTER_WIFI_SSID: "Introdueix el nom de la xarxa (SSID)"
  STR_DBL_CLICK_PWR_LIGHT: "Doble pulsació d'encesa: llum"
 diff --git a/lib/I18n/translations/english.yaml b/lib/I18n/translations/english.yaml
-index 272a15b1..3fc28cec 100644
+index c8bc1566..2e5391c2 100644
 --- a/lib/I18n/translations/english.yaml
 +++ b/lib/I18n/translations/english.yaml
 @@ -182,6 +182,14 @@ STR_MOVE_FINISHED_TO_READ: "Move Finished Books to Read Folder"
@@ -1749,7 +1602,7 @@ index 272a15b1..3fc28cec 100644
  STR_LANGUAGE: "Language"
  STR_KEYBOARD_LAYOUTS: "Keyboard Layouts"
  STR_ABOUT: "About"
-@@ -612,7 +620,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "Cannot open file"
+@@ -613,7 +621,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "Cannot open file"
  STR_FIRMWARE_WRITE_FAILED: "Firmware write failed"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "Do not power off!"
  STR_RECOVERY_MODE: "Recovery Mode"
@@ -1758,7 +1611,7 @@ index 272a15b1..3fc28cec 100644
  
  STR_HOME_SHORTCUT: "Home"
  STR_HOME_BUTTON: "Home Button Gestures"
-@@ -687,3 +695,6 @@ STR_TAPS_AND_GESTURES: "Taps and gestures"
+@@ -688,3 +696,6 @@ STR_TAPS_AND_GESTURES: "Taps and gestures"
  STR_PAGE_TURN_LONG_PRESS: "Page turn long press"
  
  STR_POWER_DOUBLE_CLICK: "Double click"
@@ -1766,7 +1619,7 @@ index 272a15b1..3fc28cec 100644
 +STR_BATTERY_KIT: "Original kit (140 mAh)"
 +STR_BATTERY_EXTENDED: "Extended (1500 mAh)"
 diff --git a/lib/I18n/translations/romanian.yaml b/lib/I18n/translations/romanian.yaml
-index 134c68a6..5db09e57 100644
+index 134c68a6..b7a0ea05 100644
 --- a/lib/I18n/translations/romanian.yaml
 +++ b/lib/I18n/translations/romanian.yaml
 @@ -84,6 +84,7 @@ STR_ORIENTATION: "Orientare lectură"
@@ -1785,8 +1638,16 @@ index 134c68a6..5db09e57 100644
  STR_GO_HOME_BUTTON: "Acasă"
  STR_SYNC_PROGRESS: "Progres sincronizare"
  STR_DELETE_CACHE: "Ştergere cache cărţi"
+@@ -325,6 +327,7 @@ STR_OPDS_FILENAME_FORMAT: "Format nume fișier"
+ STR_FMT_AUTHOR_TITLE: "Autor - Titlu"
+ STR_FMT_TITLE_AUTHOR: "Titlu - Autor"
+ STR_FMT_TITLE: "Titlu"
++STR_FMT_SERVER_FILENAME: "Nume de pe server"
+ STR_SCREENSHOT_BUTTON: "Captură ecran"
+ STR_AUTO_TURN_ENABLED: "Răsfoire automată: "
+ STR_AUTO_TURN_PAGES_PER_MIN: "Pagini pe minut"
 diff --git a/lib/I18n/translations/spanish.yaml b/lib/I18n/translations/spanish.yaml
-index be768610..07574e52 100644
+index be768610..d9bdfab1 100644
 --- a/lib/I18n/translations/spanish.yaml
 +++ b/lib/I18n/translations/spanish.yaml
 @@ -177,6 +177,14 @@ STR_MOVE_FINISHED_TO_READ: "Mover libros terminados a la carpeta Read"
@@ -1812,7 +1673,15 @@ index be768610..07574e52 100644
  STR_GO_HOME_BUTTON: "Volver al menú Inicio"
  STR_SYNC_PROGRESS: "Sincronizar progreso de lectura"
  STR_DELETE_CACHE: "Borrar caché del libro"
-@@ -559,7 +568,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No se puede abrir el archivo"
+@@ -511,6 +520,7 @@ STR_OPDS_FILENAME_FORMAT: "Formato del nombre de archivo"
+ STR_FMT_AUTHOR_TITLE: "Autor - Título"
+ STR_FMT_TITLE_AUTHOR: "Título - Autor"
+ STR_FMT_TITLE: "Título"
++STR_FMT_SERVER_FILENAME: "Nombre en el servidor"
+ STR_OPDS_SD_ROOT: "Raíz de la tarjeta SD"
+ STR_AUTO_TURN_ENABLED: "Avance activado: "
+ STR_AUTO_TURN_PAGES_PER_MIN: "Avance auto. (pág./min)"
+@@ -559,7 +569,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No se puede abrir el archivo"
  STR_FIRMWARE_WRITE_FAILED: "Falló la escritura del firmware"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "¡No apague el dispositivo!"
  STR_RECOVERY_MODE: "Modo de recuperación"
@@ -1821,7 +1690,7 @@ index be768610..07574e52 100644
  STR_ADD_HIDDEN_NETWORK: "Añadir red oculta..."
  STR_ENTER_WIFI_SSID: "Introduce el nombre de la red (SSID)"
  STR_DBL_CLICK_PWR_LIGHT: "Doble pulsación de encendido: luz"
-@@ -683,3 +692,6 @@ STR_TAPS_AND_GESTURES: "Toques y gestos"
+@@ -683,3 +693,6 @@ STR_TAPS_AND_GESTURES: "Toques y gestos"
  STR_PAGE_TURN_LONG_PRESS: "Pulsación larga al pasar página"
  
  STR_POWER_DOUBLE_CLICK: "Doble pulsación"
@@ -1829,7 +1698,7 @@ index be768610..07574e52 100644
 +STR_BATTERY_KIT: "Kit original (140 mAh)"
 +STR_BATTERY_EXTENDED: "Extendida (1500 mAh)"
 diff --git a/lib/I18n/translations/valencian.yaml b/lib/I18n/translations/valencian.yaml
-index 46293959..17648a59 100644
+index 46293959..7b8cc757 100644
 --- a/lib/I18n/translations/valencian.yaml
 +++ b/lib/I18n/translations/valencian.yaml
 @@ -423,6 +423,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Esquerra (2n botó)"
@@ -1840,7 +1709,15 @@ index 46293959..17648a59 100644
  STR_GO_HOME_BUTTON: "Ves a l'inici"
  STR_SYNC_PROGRESS: "Sincronitza el progrés"
  STR_DELETE_CACHE: "Esborra la memòria cau del llibre"
-@@ -559,7 +560,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir l'arxiu"
+@@ -514,6 +515,7 @@ STR_OPDS_FILENAME_FORMAT: "Format del nom de fitxer"
+ STR_FMT_AUTHOR_TITLE: "Autor - Títol"
+ STR_FMT_TITLE_AUTHOR: "Títol - Autor"
+ STR_FMT_TITLE: "Títol"
++STR_FMT_SERVER_FILENAME: "Nom al servidor"
+ STR_OPDS_SD_ROOT: "Arrel de la targeta SD"
+ STR_MANAGE_FONTS: "Gestiona les fonts"
+ STR_FONT_BROWSER: "Navegador de fonts"
+@@ -559,7 +561,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir l'arxiu"
  STR_FIRMWARE_WRITE_FAILED: "Ha fallat l'escriptura del firmware"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "No apagues el dispositiu!"
  STR_RECOVERY_MODE: "Mode de recuperació"
@@ -2399,7 +2276,7 @@ index 57c4ed98..7339df8c 100644
    // the bus pads (no-op on SPI boards). Call only after all file users have
    // stopped; open HalFiles become invalid. A deep-sleep wake resets the MCU and
 diff --git a/platformio.ini b/platformio.ini
-index 9691bb4a..afde17c5 100644
+index 41c17f31..95e03236 100644
 --- a/platformio.ini
 +++ b/platformio.ini
 @@ -4,7 +4,7 @@ build_cache_dir = .cache
@@ -2407,7 +2284,7 @@ index 9691bb4a..afde17c5 100644
  
  [crosspoint]
 -version = 2.1.0
-+version = 2.1.0-5
++version = 2.1.0-6
  
  [base]
  platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.311/platform-espressif32.zip
@@ -2429,64 +2306,59 @@ index 9691bb4a..afde17c5 100644
  build_flags =
    -DFREEINK_CAP_BLE_HID_HOST=1
    -DCONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED=1
-@@ -400,6 +400,56 @@ build_flags =
-   -DENABLE_SERIAL_LOG
+@@ -401,28 +401,42 @@ build_flags =
    -DLOG_LEVEL=1 ; Set log level to info for release candidate builds
  
-+; --- Waveshare ESP32-S3-ePaper-3.97 — ESP32-S3R8, SSD1677 800x480, AXP2101 -----
-+; From upstream PR #3386 (see docs/paperdiy/15-waveshare-397.md). Same MCU family
-+; and panel class as the sticky env. Buttons-only (UP/OK/DOWN + BOOT), 4-bit
-+; SDMMC card, and an AXP2101 PMIC that owns the e-paper rail, the battery gauge
-+; and the hardware power key.
+ ; --- Waveshare ESP32-S3-ePaper-3.97 — ESP32-S3R8, SSD1677 800x480, AXP2101 -----
+-; Same MCU family and panel class as the sticky env. Buttons-only (UP/OK/DOWN +
+-; BOOT), 4-bit SDMMC card, and an AXP2101 PMIC that owns the e-paper rail, the
+-; battery gauge and the hardware power key. Uses the prebuilt dio_opi Arduino
+-; core (16MB DIO flash + 8MB octal PSRAM), matching the other S3-N16R8 targets.
+-; That core's TinyUSB component also enables File Transfer -> USB Drive.
+-;   pio run -e ws397 -t upload
++; Upstream CrossPoint #3386 (see docs/paperdiy/15-waveshare-397.md). Same MCU
++; family and panel class as the sticky env. Buttons-only (UP/OK/DOWN + BOOT),
++; 4-bit SDMMC card, and an AXP2101 PMIC that owns the e-paper rail, the battery
++; gauge and the hardware power key.
 +;
-+; PSRAM is ON: the N16R8 board definition adds BOARD_HAS_PSRAM and the prebuilt
-+; qio_opi core starts the 8 MB octal PSRAM, so the framebuffer, vector fonts and
-+; NimBLE live there and the idle CPU floor is 80 MHz (HalPowerManager). This is
-+; the same profile as paperdiy and the one validated on hardware. Upstream builds
-+; ws397 on firmware_tuned; that core omits TinyUSB, so it would drop USB Drive
-+; (see [firmware_tuned]). Flash runs in QIO like paperdiy.
-+;
-+; OTA checks this fork's releases, never upstream's. From 2.0.0-12 every release
-+; publishes crosspoint-ws397-latest.bin and crosspoint-ws397-<version>-ota.bin.
++; Fork env: upstream's [env:ws397] is its development build (serial test
++; hooks, wait for USB serial, -dev version). This one is the fork's production
++; image. Like upstream's it has PSRAM and USB Drive; unlike it, it uses the
++; qio_opi core and QIO flash like paperdiy (the profile validated on hardware),
++; the fork version, and OTA against this fork's releases, never upstream's.
++; From 2.0.0-12 every release publishes crosspoint-ws397-latest.bin and
++; crosspoint-ws397-<version>-ota.bin. Test hooks live in [env:ws397-test], next
++; to [env:paperdiy-test]. The ws397-gh_release envs below are upstream's and the
++; fork does not build them.
 +; First install: esptool write-flash 0x0 firmware.factory.bin; then make flash.
 +;   make build ENV=ws397 && make flash ENV=ws397 PORT=<port>
-+[env:ws397]
-+extends = base
-+board = esp32-s3-devkitc1-n16r8
-+board_build.mcu = esp32s3
+ [env:ws397]
+ extends = base
+ board = esp32-s3-devkitc1-n16r8
+ board_build.mcu = esp32s3
+-board_build.arduino.memory_type = dio_opi
 +board_build.flash_mode = qio
 +board_build.arduino.memory_type = qio_opi
-+build_flags =
-+  ${base.build_flags}
-+  -DFREEINK_DEVICE_WS397=1
+ build_flags =
+   ${base.build_flags}
+   -DFREEINK_DEVICE_WS397=1
 +  ; USB Drive (File Transfer) exports the SDMMC card through the SDK's block-
 +  ; device MSC, as on paperdiy, the X4 Pro and the Picco.
-+  -DFREEINK_CAP_USB_MSC=1
-+  -DUSB_PRODUCT=\"CrossPoint_WS397\"
-+  -DUSB_MANUFACTURER=\"CrossPoint\"
+   -DFREEINK_CAP_USB_MSC=1
+   -DUSB_PRODUCT=\"CrossPoint_WS397\"
+   -DUSB_MANUFACTURER=\"CrossPoint\"
+   -DBOARD_HAS_PSRAM
 +  -DCROSSPOINT_VERSION=\"${crosspoint.version}\"
 +  -DCROSSPOINT_OTA_ASSET_FORMAT=\"crosspoint-ws397-%%s-ota.bin\"
-+  -DENABLE_SERIAL_LOG
-+  -DLOG_LEVEL=2
+   -DENABLE_SERIAL_LOG
+-  -DCROSSPOINT_WAIT_FOR_USB_SERIAL
+-  -DCROSSPOINT_SERIAL_TEST_HOOKS
+   -DLOG_LEVEL=2
 +  -DCROSSPOINT_OTA_RELEASES_URL=\"https://api.github.com/repos/dcarnicer/paperdiy-reader/releases/latest\"
-+  ; SD is 4-bit SDMMC; SdFat mounts its FsVolume on a block device.
-+  -DUSE_BLOCK_DEVICE_INTERFACE=1
-+
-+; --- Waveshare 3.97 test build — serial key injection for automated UI tests --
-+; Development only. Do not publish this environment's firmware as a release.
-+;   make build ENV=ws397-test
-+[env:ws397-test]
-+extends = env:ws397
-+build_flags =
-+  ${env:ws397.build_flags}
-+  -DCROSSPOINT_SERIAL_TEST_HOOKS
-+  -DPAPERDIY_SERIAL_TEST=1
-+  -DCROSSPOINT_WAIT_FOR_USB_SERIAL
-+
- ; --- Xteink X4 Pro — ESP32-S3, 16MB flash / 8MB PSRAM, SSD1677 + GT911 --------
- ; The SDK profile supplies the X4 Pro pinout, display, touch controller, and
- ; capacitive Home key. USB Serial/JTAG is the normal USB personality so
-@@ -639,6 +689,49 @@ build_flags =
+   ; SD is 4-bit SDMMC; SdFat mounts its FsVolume on a block device.
+   -DUSE_BLOCK_DEVICE_INTERFACE=1
+ 
+@@ -699,6 +713,60 @@ build_flags =
    -DLOG_LEVEL=1 ; Set log level to info for release candidate builds
    -DUSE_BLOCK_DEVICE_INTERFACE=1
  
@@ -2518,7 +2390,7 @@ index 9691bb4a..afde17c5 100644
 +lib_deps =
 +  ${base.lib_deps}
 +  BoardPaperDiy=symlink://freeink-sdk/libs/hardware/BoardPaperDiy
-+  m5stack/M5GFX @ 0.3.0
++  m5stack/M5GFX @ 0.3.1
 +
 +; --- PaperDIY test build — serial key injection for automated UI tests --------
 +; Development only. Do not publish this environment's firmware as a release.
@@ -2533,14 +2405,25 @@ index 9691bb4a..afde17c5 100644
 +  -DCROSSPOINT_SERIAL_TEST_HOOKS
 +  -DPAPERDIY_SERIAL_TEST=1
 +
++; --- Waveshare 3.97 test build — serial key injection for automated UI tests --
++; Development only. Do not publish this environment's firmware as a release.
++;   make build ENV=ws397-test
++[env:ws397-test]
++extends = env:ws397
++build_flags =
++  ${env:ws397.build_flags}
++  -DCROSSPOINT_SERIAL_TEST_HOOKS
++  -DPAPERDIY_SERIAL_TEST=1
++  -DCROSSPOINT_WAIT_FOR_USB_SERIAL
++
  ; --- EEGO Reader A4 — ESP32-S3 N16R8, UC8279C 768x552 + GSLX680 touch ---------
  ; UC8279C SPI panel, GSLX680 touch, PCF8563 RTC, dedicated HSPI MicroSD (SPI,
  ; not SDMMC). 16MB DIO flash + 8MB OPI PSRAM. One binary serves the frontlit
 diff --git a/src/CrossPointSettings.cpp b/src/CrossPointSettings.cpp
-index 6d0e0b3b..c9cf7253 100644
+index 20a383ed..923a4fcc 100644
 --- a/src/CrossPointSettings.cpp
 +++ b/src/CrossPointSettings.cpp
-@@ -114,6 +114,11 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
+@@ -121,6 +121,11 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
    doc["longPressMenuFunction"] = longPressMenuFunction;
    doc["shortPwrBtn"] = shortPwrBtn;
    doc["doublePwrBtn"] = doublePwrBtn;
@@ -2552,7 +2435,7 @@ index 6d0e0b3b..c9cf7253 100644
  
    // Language -- managed by LanguageSelectActivity, not in SettingsList.
    // Stored as ISO code string ("EN", "DE", ...) for stability across enum reorders.
-@@ -125,6 +130,12 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
+@@ -132,6 +137,12 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
      doc["keyboardLayouts"] = keyboardLayouts;
    }
  
@@ -2565,7 +2448,7 @@ index 6d0e0b3b..c9cf7253 100644
    bleturner::writeJson(ble, doc);
  }
  
-@@ -275,6 +286,12 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
+@@ -282,6 +293,12 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
                                       : (doc["doubleClickPwrLight"] | (uint8_t)1) ? (uint8_t)PWR_FRONTLIGHT
                                                                                   : (uint8_t)IGNORE;
    doublePwrBtn = clamp(doc["doublePwrBtn"] | legacyDoublePwrBtn, (uint8_t)SHORT_PWRBTN_COUNT, defaultDoublePwrBtn());
@@ -2578,7 +2461,7 @@ index 6d0e0b3b..c9cf7253 100644
    if (BoardConfig::hasHomeKey() && doc["homeButtonLongPressAction"].isNull() &&
        !doc["longPressMenuFunction"].isNull()) {
      static constexpr HomeButtonAction LEGACY[] = {HomeButtonAction::Sync,       HomeButtonAction::Ignore,
-@@ -316,6 +333,22 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
+@@ -323,6 +340,22 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
      keyboardLayouts = doc["keyboardLayouts"].as<uint16_t>();
    }
  
@@ -2602,7 +2485,7 @@ index 6d0e0b3b..c9cf7253 100644
      needsResave = true;
    }
 diff --git a/src/CrossPointSettings.h b/src/CrossPointSettings.h
-index 88f4a847..b612f89c 100644
+index a0b67df1..aa11b566 100644
 --- a/src/CrossPointSettings.h
 +++ b/src/CrossPointSettings.h
 @@ -198,6 +198,9 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
@@ -2643,7 +2526,7 @@ index 88f4a847..b612f89c 100644
    uint8_t longPressButtonBehavior = OFF;
    // Long-press Confirm function in EPUB reader (cycles through LONG_PRESS_MENU_FUNCTION values).
 diff --git a/src/SettingsList.cpp b/src/SettingsList.cpp
-index e48be613..107d39c8 100644
+index 93fee48a..dbf85523 100644
 --- a/src/SettingsList.cpp
 +++ b/src/SettingsList.cpp
 @@ -1,5 +1,7 @@
@@ -2733,7 +2616,7 @@ index 2f8e3705..75b60db5 100644
   private:
    static void screenTrampoline(UiScreen& screen, void* user);
 diff --git a/src/activities/browser/OpdsBookBrowserActivity.cpp b/src/activities/browser/OpdsBookBrowserActivity.cpp
-index 9bbc68ce..9fcf8e7a 100644
+index 0f329e99..61846e73 100644
 --- a/src/activities/browser/OpdsBookBrowserActivity.cpp
 +++ b/src/activities/browser/OpdsBookBrowserActivity.cpp
 @@ -1,6 +1,7 @@
@@ -2744,7 +2627,7 @@ index 9bbc68ce..9fcf8e7a 100644
  #include <FontCacheManager.h>
  #include <FreeInkUIIcon.h>
  #include <GfxRenderer.h>
-@@ -46,6 +47,11 @@ constexpr int16_t PAGE_PREV = 1;
+@@ -50,6 +51,11 @@ constexpr int16_t PAGE_PREV = 1;
  constexpr int16_t PAGE_NEXT = 2;
  constexpr int16_t PAGE_LAST = 3;
  
@@ -2756,7 +2639,7 @@ index 9bbc68ce..9fcf8e7a 100644
  // Accept-Language from the reader's UI language, so servers that localize the
  // catalog (e.g. Lirtuel) return it translated. Primary subtag plus an English
  // fallback; derived from the exposed LANGUAGE_CODES table (e.g. "FR" -> "fr").
-@@ -121,6 +127,23 @@ void OpdsBookBrowserActivity::activateIndex(const int index) {
+@@ -125,6 +131,23 @@ void OpdsBookBrowserActivity::activateIndex(const int index) {
  }
  
  bool OpdsBookBrowserActivity::handleCustomInput() {
@@ -2780,7 +2663,7 @@ index 9bbc68ce..9fcf8e7a 100644
    if (state == State::BROWSING &&
        (!pageNextHref.empty() || !pagePrevHref.empty() || !pageFirstHref.empty() || !pageLastHref.empty())) {
      // On a paginated feed the side buttons belong to feed pages exclusively.
-@@ -285,7 +308,13 @@ void OpdsBookBrowserActivity::drawFooter() {
+@@ -289,7 +312,13 @@ void OpdsBookBrowserActivity::drawFooter() {
          confirmLabel = entries[nav.selected].purchase ? tr(STR_OPDS_BUY) : tr(STR_DOWNLOAD);
        }
        const char* searchLabel = (hasSearch() && nav.selected == 0) ? tr(STR_SEARCH) : tr(STR_DIR_UP);
@@ -2905,32 +2788,6 @@ index 79b66e85..076fb238 100644
    void cancel();
    void confirm();
  
-diff --git a/src/activities/reader/ReaderUtils.h b/src/activities/reader/ReaderUtils.h
-index d5d5a023..984e5094 100644
---- a/src/activities/reader/ReaderUtils.h
-+++ b/src/activities/reader/ReaderUtils.h
-@@ -1,5 +1,6 @@
- #pragma once
- 
-+#include <BoardConfig.h>
- #include <CrossPointSettings.h>
- #include <GfxRenderer.h>
- #include <HalGPIO.h>
-@@ -256,8 +257,12 @@ inline bool handleBackNavigation(const MappedInputManager& mappedInput, Activity
-     return false;
-   }
- 
--  const bool backTriggered = mappedInput.wasLongPressed(MappedInputManager::Button::Back, GO_BACK_OR_HOME_MS) ||
--                             mappedInput.wasReleased(MappedInputManager::Button::Back);
-+  const bool isBackSharedWithPower = (BoardConfig::ACTIVE.input.back == BoardConfig::ACTIVE.input.power &&
-+                                      BoardConfig::ACTIVE.input.back != BoardConfig::PIN_UNASSIGNED);
-+  const bool backTriggered =
-+      (!isBackSharedWithPower && mappedInput.wasLongPressed(MappedInputManager::Button::Back, GO_BACK_OR_HOME_MS)) ||
-+      (mappedInput.wasReleased(MappedInputManager::Button::Back) &&
-+       (!isBackSharedWithPower || mappedInput.getHeldTime() < GO_BACK_OR_HOME_MS));
-   if (!backTriggered) return false;
- 
-   const bool longPress = mappedInput.getHeldTime() >= GO_BACK_OR_HOME_MS;
 diff --git a/src/activities/settings/AboutActivity.cpp b/src/activities/settings/AboutActivity.cpp
 index b03c40ee..27e1b206 100644
 --- a/src/activities/settings/AboutActivity.cpp
@@ -3363,7 +3220,7 @@ index c3159303..8169e335 100644
          state = State::PICKING;
          launchPicker();
 diff --git a/src/activities/settings/SettingsActivity.cpp b/src/activities/settings/SettingsActivity.cpp
-index e8c676a3..c9f145a4 100644
+index 6e9baacf..25c83dcf 100644
 --- a/src/activities/settings/SettingsActivity.cpp
 +++ b/src/activities/settings/SettingsActivity.cpp
 @@ -25,6 +25,7 @@
@@ -3397,7 +3254,7 @@ index e8c676a3..c9f145a4 100644
  }  // namespace
  
  void SettingsActivity::rebuildSettings() {
-@@ -199,12 +202,19 @@ void SettingsActivity::rebuildSettings() {
+@@ -201,12 +204,19 @@ void SettingsActivity::rebuildSettings() {
    // OTA fetches this board's own release asset (see OtaUpdater); boards whose
    // asset isn't published yet just report no update available. The Picco's
    // stock layout has one app slot (partitions_picco.csv), so it cannot update
@@ -3419,7 +3276,7 @@ index e8c676a3..c9f145a4 100644
    rebuildRowItems();
  }
  
-@@ -465,6 +475,22 @@ void SettingsActivity::toggleSelectedSetting() {
+@@ -467,6 +477,22 @@ void SettingsActivity::toggleSelectedSetting() {
        case SettingAction::SdFirmwareUpdate:
          startActivityForResult(std::make_unique<SdFirmwareUpdateActivity>(renderer, mappedInput), resultHandler);
          break;
@@ -3442,7 +3299,7 @@ index e8c676a3..c9f145a4 100644
        case SettingAction::DownloadFonts:
          startActivityForResult(std::make_unique<FontDownloadActivity>(renderer, mappedInput),
                                 [this](const ActivityResult&) {
-@@ -705,11 +731,15 @@ void SettingsActivity::drawFooter() {
+@@ -707,11 +733,15 @@ void SettingsActivity::drawFooter() {
  }
  
  void SettingsActivity::render(RenderLock&& lock) {
@@ -3471,76 +3328,6 @@ index 8f498cd0..ef8db513 100644
    Language,
    DownloadFonts,
    TextSettings,
-diff --git a/src/activities/util/KeyboardEntryActivity.cpp b/src/activities/util/KeyboardEntryActivity.cpp
-index 0fa7f5e1..9684e7b8 100644
---- a/src/activities/util/KeyboardEntryActivity.cpp
-+++ b/src/activities/util/KeyboardEntryActivity.cpp
-@@ -1,6 +1,7 @@
- #include "KeyboardEntryActivity.h"
- 
- #include <BidiUtils.h>
-+#include <BoardConfig.h>
- #include <HalGPIO.h>
- #include <I18n.h>
- 
-@@ -226,6 +227,26 @@ void KeyboardEntryActivity::moveSelectionCol(const int delta) {
-   selCol = (selCol + delta + cols) % cols;
- }
- 
-+// Walk the whole grid in reading order: step along the row, and roll into the
-+// neighbouring row's near edge at either end. Keeps every key reachable from one
-+// button pair. Traversal is linear, so a far key costs proportionally many
-+// presses — add auto-repeat here if that becomes the complaint.
-+void KeyboardEntryActivity::moveSelectionLinear(const int delta) {
-+  const fui::KeyboardLayout& layout = currentLayout();
-+  if (layout.rowCount == 0 || selRow < 0 || selRow >= layout.rowCount) return;
-+  const int cols = layout.rows[selRow].count;
-+  if (cols <= 0) return;
-+  const int next = selCol + delta;
-+  if (next >= 0 && next < cols) {
-+    selCol = next;
-+    return;
-+  }
-+  selRow = (selRow + delta + layout.rowCount) % layout.rowCount;
-+  const int newCols = layout.rows[selRow].count;
-+  selCol = delta > 0 ? 0 : (newCols > 0 ? newCols - 1 : 0);
-+  clampSelection();
-+}
-+
- bool KeyboardEntryActivity::syncSelectionToValue(const int16_t value) {
-   const fui::KeyboardLayout& layout = currentLayout();
-   for (int r = 0; r < layout.rowCount; r++) {
-@@ -592,7 +613,7 @@ void KeyboardEntryActivity::loop() {
- 
-   if (mappedInput.wasReleased(MappedInputManager::Button::Up)) {
-     if (upHeld && !upLongHandled && !cursorMode) {
--      moveSelectionRow(-1);
-+      BoardConfig::hasHorizontalKeys() ? moveSelectionRow(-1) : moveSelectionLinear(-1);
-       requestUpdate();
-     }
-     upHeld = false;
-@@ -615,7 +636,7 @@ void KeyboardEntryActivity::loop() {
- 
-   if (mappedInput.wasReleased(MappedInputManager::Button::Down)) {
-     if (downHeld && !downLongHandled && !cursorMode) {
--      moveSelectionRow(1);
-+      BoardConfig::hasHorizontalKeys() ? moveSelectionRow(1) : moveSelectionLinear(1);
-       requestUpdate();
-     }
-     downHeld = false;
-diff --git a/src/activities/util/KeyboardEntryActivity.h b/src/activities/util/KeyboardEntryActivity.h
-index 61823958..73918792 100644
---- a/src/activities/util/KeyboardEntryActivity.h
-+++ b/src/activities/util/KeyboardEntryActivity.h
-@@ -123,6 +123,8 @@ class KeyboardEntryActivity : public Activity {
-   void clampSelection();
-   void moveSelectionRow(int delta);
-   void moveSelectionCol(int delta);
-+  // Grid walk in reading order, for boards with no Left/Right keys.
-+  void moveSelectionLinear(int delta);
-   bool syncSelectionToValue(int16_t value);
-   // Handles one key activation (by stable key id). Returns true when the
-   // screen needs a repaint; OK/cancel finish the activity instead.
 diff --git a/src/components/OptionPopup.h b/src/components/OptionPopup.h
 index c0a63548..9f2b75d9 100644
 --- a/src/components/OptionPopup.h
@@ -3591,48 +3378,8 @@ index c0a63548..9f2b75d9 100644
 +  mutable freeink::ui::Rect lastDialogRect_{};
    mutable std::atomic<bool> uiReady{false};
  };
-diff --git a/src/components/UITheme.cpp b/src/components/UITheme.cpp
-index 53d4d4f9..e95da0ba 100644
---- a/src/components/UITheme.cpp
-+++ b/src/components/UITheme.cpp
-@@ -74,15 +74,16 @@ void UITheme::setTheme(CrossPointSettings::UI_THEME type) {
- }
- 
- const ThemeMetrics& UITheme::getMetrics() const {
--  // hasTouch() can flip once touch init completes after static construction, so the
--  // cached copy is refreshed when the flag differs instead of copying the struct per call.
--  const bool touch = gpio.hasTouch();
--  if (!metricsValid || touch != metricsForTouch) {
-+  // hasTouch() (inside buttonHintsHidden()) can flip once touch init completes after
-+  // static construction, so the cached copy is refreshed when the flag differs
-+  // instead of copying the struct per call.
-+  const bool hintsHidden = BaseTheme::buttonHintsHidden();
-+  if (!metricsValid || hintsHidden != metricsForHiddenHints) {
-     adjustedMetrics = *currentMetrics;
--    if (touch) {
-+    if (hintsHidden) {
-       adjustedMetrics.buttonHintsHeight = 0;
-     }
--    metricsForTouch = touch;
-+    metricsForHiddenHints = hintsHidden;
-     metricsValid = true;
-   }
-   return adjustedMetrics;
-diff --git a/src/components/UITheme.h b/src/components/UITheme.h
-index d35042e0..573f10db 100644
---- a/src/components/UITheme.h
-+++ b/src/components/UITheme.h
-@@ -58,7 +58,7 @@ class UITheme {
-   std::unique_ptr<BaseTheme> currentTheme;
-   mutable ThemeMetrics adjustedMetrics;
-   mutable bool metricsValid = false;
--  mutable bool metricsForTouch = false;
-+  mutable bool metricsForHiddenHints = false;
- };
- 
- // Helper macro to access current theme
 diff --git a/src/components/themes/BaseTheme.cpp b/src/components/themes/BaseTheme.cpp
-index 0fc96ea5..5234b1f8 100644
+index 0401acd7..ca07e5be 100644
 --- a/src/components/themes/BaseTheme.cpp
 +++ b/src/components/themes/BaseTheme.cpp
 @@ -80,7 +80,7 @@ void BaseTheme::drawBatteryLightningBolt(const GfxRenderer& renderer, int boltX,
@@ -3644,10 +3391,11 @@ index 0fc96ea5..5234b1f8 100644
  
    const int maxFillWidth = rect.width - 5;
    const int fillHeight = rect.height - 4;
-@@ -211,9 +211,17 @@ void BaseTheme::drawHintLabel(const GfxRenderer& renderer, const int fontId, con
+@@ -211,7 +211,13 @@ void BaseTheme::drawHintLabel(const GfxRenderer& renderer, const int fontId, con
    }
  }
  
+-bool BaseTheme::buttonHintsHidden() { return gpio.hasTouch() || !BoardConfig::hasHorizontalKeys(); }
 +// Fork change: two-button boards have no Left/Right keys either, but their hint
 +// row labels the short A/B and hold actions, so it stays. In practice this is
 +// the PaperDIY; Paper Mono is also DigitalTwoButton but hasTouch() hides it.
@@ -3655,15 +3403,10 @@ index 0fc96ea5..5234b1f8 100644
 +  return gpio.hasTouch() || (!BoardConfig::hasHorizontalKeys() &&
 +                             BoardConfig::ACTIVE.inputStyle != BoardConfig::InputStyle::DigitalTwoButton);
 +}
-+
+ 
  void BaseTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
                                  const char* btn4) const {
--  if (gpio.hasTouch()) {
-+  if (buttonHintsHidden()) {
-     return;
-   }
- 
-@@ -336,7 +344,7 @@ void BaseTheme::applyHeaderStatus(const GfxRenderer& renderer, freeink::ui::Head
+@@ -338,7 +344,7 @@ void BaseTheme::applyHeaderStatus(const GfxRenderer& renderer, freeink::ui::Head
    status.showBattery = true;
    const uint16_t percentage = powerManager.getBatteryPercentage();
    status.battery.percent = static_cast<uint8_t>(percentage > 100 ? 100 : percentage);
@@ -3673,57 +3416,27 @@ index 0fc96ea5..5234b1f8 100644
    // strings only need to outlive the fui::header() call that consumes them.
    static char percentText[8];
 diff --git a/src/components/themes/BaseTheme.h b/src/components/themes/BaseTheme.h
-index d6512e70..1cf920bf 100644
+index 83742560..1cf920bf 100644
 --- a/src/components/themes/BaseTheme.h
 +++ b/src/components/themes/BaseTheme.h
-@@ -245,6 +245,13 @@ class BaseTheme {
-   virtual void fillBatteryIcon(const GfxRenderer& renderer, Rect rect, uint16_t percentage) const;
-   virtual void drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
-                                const char* btn4) const;
-+  // The hint row is a picture of four front buttons under the screen. Touch
-+  // boards drive the UI by tapping, and boards with only a side rocker never had
-+  // that row, so on both the labels name controls the user cannot see. Every
-+  // theme's drawButtonHints() returns early on this, and UITheme::getMetrics()
+@@ -249,7 +249,8 @@ class BaseTheme {
+   // boards drive the UI by tapping, and boards with only a side rocker never had
+   // that row, so on both the labels name controls the user cannot see. Every
+   // theme's drawButtonHints() returns early on this, and UITheme::getMetrics()
+-  // reclaims the reserved strip.
 +  // reclaims the reserved strip. Two-button boards (PaperDIY) keep the row: it
 +  // labels their short A/B and hold actions.
-+  static bool buttonHintsHidden();
+   static bool buttonHintsHidden();
    // Shared by every theme's drawButtonHints(): centres a hint label in its box,
    // wrapping to two lines rather than overflowing when it's too wide to fit.
-   static void drawHintLabel(const GfxRenderer& renderer, int fontId, const char* label, int x, int boxWidth, int boxTop,
-diff --git a/src/components/themes/lyra/LyraTheme.cpp b/src/components/themes/lyra/LyraTheme.cpp
-index 081aaef4..df3e0936 100644
---- a/src/components/themes/lyra/LyraTheme.cpp
-+++ b/src/components/themes/lyra/LyraTheme.cpp
-@@ -108,7 +108,7 @@ void LyraTheme::drawSubHeader(const GfxRenderer& renderer, Rect rect, const char
- 
- void LyraTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
-                                 const char* btn4) const {
--  if (gpio.hasTouch()) {
-+  if (buttonHintsHidden()) {
-     return;
-   }
- 
-diff --git a/src/components/themes/roundedraff/RoundedRaffTheme.cpp b/src/components/themes/roundedraff/RoundedRaffTheme.cpp
-index 5fa22bf5..a49a9273 100644
---- a/src/components/themes/roundedraff/RoundedRaffTheme.cpp
-+++ b/src/components/themes/roundedraff/RoundedRaffTheme.cpp
-@@ -198,7 +198,7 @@ void RoundedRaffTheme::drawTextField(const GfxRenderer& renderer, Rect rect, con
- 
- void RoundedRaffTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
-                                        const char* btn4) const {
--  if (gpio.hasTouch()) {
-+  if (buttonHintsHidden()) {
-     return;
-   }
- 
 diff --git a/src/main.cpp b/src/main.cpp
-index eb2c934e..ab5857b5 100644
+index 4a8ba569..eab14e16 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -57,8 +57,10 @@
- #include "activities/settings/SdFirmwareUpdateActivity.h"
+@@ -58,8 +58,10 @@
  #include "components/UITheme.h"
  #include "fontIds.h"
+ #include "network/CrossPointWebServer.h"
 +#include "platform/LauncherEnv.h"
  #include "platform/UsbSerialJtagHandoff.h"
  #include "sync/SyncEngine.h"
@@ -3731,7 +3444,7 @@ index eb2c934e..ab5857b5 100644
  #include "util/ButtonNavigator.h"
  #include "util/PluginEvents.h"
  #include "util/ScreenshotUtil.h"
-@@ -80,8 +82,26 @@ MappedInputManager mappedInputManager(gpio, renderer);
+@@ -82,8 +84,26 @@ MappedInputManager mappedInputManager(gpio, renderer);
  ActivityManager activityManager(renderer, mappedInputManager);
  FontDecompressor fontDecompressor;
  SdCardFontSystem sdFontSystem;
@@ -3756,9 +3469,9 @@ index eb2c934e..ab5857b5 100644
 +}  // namespace drainTest
 +#endif
  
- // Fonts
- EpdFont notosans14RegularFont(&notosans_14_regular);
-@@ -588,6 +608,8 @@ void enterDeepSleep(bool fromTimeout = false) {
+ // Debug hook: CMD:WIFI:<ssid>:<password> over serial joins WiFi and starts
+ // the web server directly, bypassing on-device button navigation. Useful for
+@@ -601,6 +621,8 @@ void enterDeepSleep(bool fromTimeout = false) {
    // Sleep may end in a power-off (battery death, latch); persist the clock
    // floor now so a later cold boot resumes from it.
    trustedtime::note();
@@ -3767,7 +3480,7 @@ index eb2c934e..ab5857b5 100644
  
    // Stop Bluetooth before plugin delivery can start WiFi; a timeout defers delivery.
    deepSleepInProgress = true;
-@@ -746,8 +768,11 @@ void setup() {
+@@ -759,8 +781,11 @@ void setup() {
    const auto recoveryButton = (BoardConfig::isX4Pro() || BoardConfig::isX4Classic()) ? MappedInputManager::Button::Down
                                                                                       : MappedInputManager::Button::Up;
    // The Picco has no second app slot to flash into (partitions_picco.csv).
@@ -3780,7 +3493,7 @@ index eb2c934e..ab5857b5 100644
  
    halTiltSensor.begin();
    halClock.begin();
-@@ -757,12 +782,42 @@ void setup() {
+@@ -770,12 +795,42 @@ void setup() {
  #else
    LOG_INF("MAIN", "Device: %s", BoardConfig::ACTIVE.name);
  #endif
@@ -3825,7 +3538,7 @@ index eb2c934e..ab5857b5 100644
      activityManager.goToFullScreenMessage("SD card error", EpdFontFamily::BOLD);
      return;
    }
-@@ -786,6 +841,7 @@ void setup() {
+@@ -799,6 +854,7 @@ void setup() {
      SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
    }
    SETTINGS.loadFromFile();
@@ -3833,7 +3546,7 @@ index eb2c934e..ab5857b5 100644
    // Push the saved timezone's POSIX rule into the clock (migrating the legacy
    // UTC-offset setting on first boot after the update).
    timezones::applyToClock();
-@@ -813,6 +869,7 @@ void setup() {
+@@ -826,6 +882,7 @@ void setup() {
    // Restore the monotonic clock floor before anything reads time() (event
    // timestamps, loan-expiry checks).
    trustedtime::init();
@@ -3841,48 +3554,18 @@ index eb2c934e..ab5857b5 100644
    bleturner::begin(pageturner::host, SETTINGS.ble);
  
    switch (wakeupReason) {
-@@ -835,15 +892,17 @@ void setup() {
+@@ -848,8 +905,8 @@ void setup() {
      case HalGPIO::WakeupReason::AfterUSBPower:
        // Most devices return to sleep after a USB-powered cold boot.
        LOG_DBG("MAIN", "Wakeup reason: After USB Power");
 -#if FREEINK_DEVICE_X4PRO || FREEINK_DEVICE_X4CLASSIC || FREEINK_DEVICE_PAPERMONO || FREEINK_DEVICE_EEGO_A4 || \
--    FREEINK_DEVICE_METALIO_EINK4 || FREEINK_DEVICE_PICCO
+-    FREEINK_DEVICE_METALIO_EINK4 || FREEINK_DEVICE_PICCO || FREEINK_DEVICE_WS397
 +#if FREEINK_DEVICE_X4PRO || FREEINK_DEVICE_X4CLASSIC || FREEINK_DEVICE_PAPERMONO || FREEINK_DEVICE_PAPERDIY || \
 +    FREEINK_DEVICE_EEGO_A4 || FREEINK_DEVICE_METALIO_EINK4 || FREEINK_DEVICE_PICCO || FREEINK_DEVICE_WS397
        // X4 Pro must stay awake so USB Serial/JTAG remains available after leaving
        // USB Drive and reconnecting the cable. Paper Mono has no armable GPIO wake
        // (its button is behind the PMIC). Metalio also needs native USB available
-       // after a USB-powered boot, as does the Picco. EEGO A4's post-flash reset reads as
-       // POWERON (native-USB), so a flash would otherwise be misclassified as a
--      // USB-power cold boot and sleep. Sleeping any of these here would strand
--      // the device in a USB-replug boot loop (or sleep right after a flash).
-+      // USB-power cold boot and sleep. The Waveshare 3.97 reads the same way (its
-+      // USB detect is a PMIC register, and charge termination reads as "no USB").
-+      // Sleeping any of these here would strand the device in a USB-replug boot
-+      // loop (or sleep right after a flash).
-       break;
- #else
-       Storage.prepareForDeepSleep();
-@@ -925,6 +984,8 @@ void setup() {
-   // Output polarity is resolved per render by ActivityManager (night mode
-   // inverts only the reading surfaces), so nothing to restore here.
- 
-+  const bool isSharedBackPower = (BoardConfig::ACTIVE.input.back == BoardConfig::ACTIVE.input.power &&
-+                                  BoardConfig::ACTIVE.input.back != BoardConfig::PIN_UNASSIGNED);
-   if (recoveryFirmwareMode) {
-     // Skip normal home/reader routing: jump straight into the SD firmware picker.
-     activityManager.replaceActivity(
-@@ -948,7 +1009,8 @@ void setup() {
-     // openEpubPath + lastSleepFromReader from a prior session.
-     activityManager.goHome();
-   } else if (APP_STATE.openEpubPath.empty() || !APP_STATE.lastSleepFromReader ||
--             mappedInputManager.isPressed(MappedInputManager::Button::Back) || APP_STATE.readerActivityLoadCount > 0) {
-+             (!isSharedBackPower && mappedInputManager.isPressed(MappedInputManager::Button::Back)) ||
-+             APP_STATE.readerActivityLoadCount > 0) {
-     // Boot to home screen if no book is open, last sleep was not from reader, back button is held, or reader activity
-     // crashed (indicated by readerActivityLoadCount > 0)
-     activityManager.goHome(HomeMenuItem::NONE, needsWakeRefresh);
-@@ -975,8 +1037,15 @@ void setup() {
+@@ -993,8 +1050,15 @@ void setup() {
      gpio.update();
    }
  
@@ -3890,8 +3573,8 @@ index eb2c934e..ab5857b5 100644
 +  // PMIC-only power buttons report the wake click as a one-tick event that can
 +  // arrive after setup. Suppress that first release so the wake click cannot
 +  // become an in-app page turn, refresh, or shutdown.
-+  const bool pmicPowerWake = wakeupReason == HalGPIO::WakeupReason::PowerButton &&
-+                             (BoardConfig::isPaperDiy() || BoardConfig::isPaperMono());
++  const bool pmicPowerWake =
++      wakeupReason == HalGPIO::WakeupReason::PowerButton && (BoardConfig::isPaperDiy() || BoardConfig::isPaperMono());
 +  mappedInputManager.beginPowerInput(!isSilentReboot || suppressRestartPower || pmicPowerWake,
 +                                     mappedInputManager.isPowerHeld() || pmicPowerWake);
    allowSleepAt = millis() + (isSilentReboot ? 0 : 2000);
@@ -3899,7 +3582,7 @@ index eb2c934e..ab5857b5 100644
  }
  
  #ifdef CROSSPOINT_SERIAL_TEST_HOOKS
-@@ -1033,6 +1102,7 @@ void loop() {
+@@ -1051,6 +1115,7 @@ void loop() {
  
    // After the exclusive-storage return: it saves settings to the SD card.
    handleSlideSwitch();
@@ -3907,7 +3590,7 @@ index eb2c934e..ab5857b5 100644
    halTiltSensor.update(SETTINGS.tiltPageTurn, SETTINGS.orientation, activityManager.isReaderActivity());
  
    // Under the render lock, so a step never overlaps the themes' gauge reads.
-@@ -1082,7 +1152,18 @@ void loop() {
+@@ -1100,7 +1165,18 @@ void loop() {
                                      : key == "NEXT"  ? RemoteButton::Next
                                      : key == "PREV"  ? RemoteButton::Previous
                                                       : RemoteButton::None;
@@ -3927,8 +3610,8 @@ index eb2c934e..ab5857b5 100644
          remoteActed |= accepted;
          logSerial.print(accepted ? "KEY_OK\n" : "KEY_ERR\n");
        } else if (cmd == "LIGHT" || cmd.startsWith("LIGHT ")) {
-@@ -1133,18 +1214,104 @@ void loop() {
-           logSerial.print("TAP_ERR\n");
+@@ -1166,7 +1242,94 @@ void loop() {
+           debugWifiStartedAt = millis();
          }
  #endif
 +      } else if (cmd == "BATLOG") {
@@ -4022,19 +3705,23 @@ index eb2c934e..ab5857b5 100644
      }
    }
  
+@@ -1204,14 +1367,13 @@ void loop() {
+   }
+ 
    // Check for any user activity (button press or release) or active background work
 -  static unsigned long lastActivityTime = millis();
    const bool userInput = gpio.wasAnyPressed() || gpio.wasAnyReleased() || gpio.wasTouchActivity() ||
                           halTiltSensor.hadActivity() || remoteActed;
    if (userInput) lastInputTime = millis();
    idleDisplayWhileAwake();
-   if (userInput || activityManager.preventAutoSleep()) {
+   if (userInput || activityManager.preventAutoSleep() || debugWifiConnecting ||
+       (debugWebServer && debugWebServer->isRunning())) {
 -    lastActivityTime = millis();         // Reset inactivity timer
 +    noteActivity();                      // Reset inactivity timer
      powerManager.setPowerSaving(false);  // Restore normal CPU frequency on user activity
    }
  
-@@ -1196,7 +1363,15 @@ void loop() {
+@@ -1263,7 +1425,15 @@ void loop() {
  #else
    const unsigned long sleepTimeoutMs = SETTINGS.getSleepTimeoutMs();
  #endif
@@ -4051,7 +3738,7 @@ index eb2c934e..ab5857b5 100644
      LOG_DBG("SLP", "Auto-sleep triggered after %lu ms of inactivity", sleepTimeoutMs);
      enterDeepSleep(true);
      // This should never be hit as `enterDeepSleep` calls esp_deep_sleep_start
-@@ -1224,10 +1399,10 @@ void loop() {
+@@ -1291,10 +1461,10 @@ void loop() {
    // A completed long hold stays consumed even when sleep is temporarily blocked.
    if (mappedInputManager.wasPowerReleaseConsumed()) return;
  
@@ -4066,7 +3753,7 @@ index eb2c934e..ab5857b5 100644
    if ((SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::SLEEP ||
         SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::IGNORE) &&
        loopStartTime >= allowSleepAt && mappedInputManager.wasPowerSingleClick()) {
-@@ -1250,14 +1425,36 @@ void loop() {
+@@ -1317,14 +1487,36 @@ void loop() {
      }
    }
  
@@ -4105,7 +3792,7 @@ index eb2c934e..ab5857b5 100644
    }
  
    const unsigned long activityStartTime = millis();
-@@ -1267,6 +1464,31 @@ void loop() {
+@@ -1334,6 +1526,31 @@ void loop() {
    // time, so it is not counted toward auto-sleep.
    lastActivityTime += activityDuration;
  
@@ -4138,10 +3825,10 @@ index eb2c934e..ab5857b5 100644
    if (loopDuration > maxLoopDuration) {
      maxLoopDuration = loopDuration;
 diff --git a/src/network/FirmwareBoardTag.cpp b/src/network/FirmwareBoardTag.cpp
-index 7ddd56ee..6d3dfb32 100644
+index 9a105b51..6d3dfb32 100644
 --- a/src/network/FirmwareBoardTag.cpp
 +++ b/src/network/FirmwareBoardTag.cpp
-@@ -17,8 +17,12 @@
+@@ -17,6 +17,8 @@
  #define CROSSPOINT_BOARD_NAME "x4"
  #elif FREEINK_DEVICE_PAPERMONO
  #define CROSSPOINT_BOARD_NAME "papermono"
@@ -4149,12 +3836,8 @@ index 7ddd56ee..6d3dfb32 100644
 +#define CROSSPOINT_BOARD_NAME "paperdiy"
  #elif FREEINK_DEVICE_STICKY
  #define CROSSPOINT_BOARD_NAME "sticky"
-+#elif FREEINK_DEVICE_WS397
-+#define CROSSPOINT_BOARD_NAME "ws397"
- #elif FREEINK_DEVICE_M5PAPER
- #define CROSSPOINT_BOARD_NAME "m5paper"
- #elif FREEINK_DEVICE_EEGO_A4
-@@ -33,6 +37,8 @@
+ #elif FREEINK_DEVICE_WS397
+@@ -35,6 +37,8 @@
  #define CROSSPOINT_BOARD_NAME "m5"
  #elif FREEINK_DEVICE_MURPHY
  #define CROSSPOINT_BOARD_NAME "murphy"
