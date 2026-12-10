@@ -337,7 +337,10 @@ SDK `fe8d01fd` → `19a5bcce`; M5GFX `0.3.0` → `0.3.1`. Mantiene CrossPoint
 - Smoke: PASS 25 pasos en PaperDIY (`20261210-204000`) y Waveshare 3.97
   (`20261210-211421`). El build de producción queda por flashear y la OTA por
   probar cuando la release esté publicada.
-- Subida a M5Burner pendiente; el catálogo no se actualiza con el tag.
+- M5Burner: `2.1.0-7` enviada el 10/12/2026 desde la web (versión, notas,
+  enlace, `crosspoint-paperdiy-latest.bin` de la release y la portada
+  `m5burner/cover.png`). El panel la marca *Pending* hasta la revisión; el
+  catálogo no se actualiza con el tag.
 
 ## Release `2.1.0-6` (07/12/2026)
 
