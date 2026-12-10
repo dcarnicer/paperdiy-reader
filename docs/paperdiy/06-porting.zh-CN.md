@@ -4,8 +4,8 @@
 
 ## 相对 CrossPoint 2.0 的改动
 
-基础提交：`c584cb67a001628060a232704ffd3dab8e260844`（develop，2.1.0，
-2026-12-07）。`main` 是上游镜像；`paperdiy` 是分支。`freeink-sdk` 已内置，
+基础提交：`7286c81587a0552a2937b4d5badcae95df77eb92`（develop，2.1.0，
+2026-12-09）。`main` 是上游镜像；`paperdiy` 是分支。`freeink-sdk` 已内置，
 使构建自包含。移植修改保存在 `patches/sdk.patch` + `patches/firmware.patch`。
 
 ### `freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h`
@@ -336,8 +336,8 @@ PaperDIY 在 GPIO48 上提供 `CARD_DET`，低电平有效。`SdPins.detect` 将
 2. `platformio.ini`、`FirmwareBoardTag.cpp` 和文档改动进入主仓库。
 3. PaperDIY 配置很小，符合现有架构，是很好的 PR 候选。
 
-移植分为 `patches/sdk.patch`（SDK 基础 `fe8d01fd`）和
-`patches/firmware.patch`（CrossPoint 基础 `c584cb67`）。生成和同步流程见
+移植分为 `patches/sdk.patch`（SDK 基础 `19a5bcce`）和
+`patches/firmware.patch`（CrossPoint 基础 `7286c815`）。生成和同步流程见
 [`10-fork-maintenance.md`](10-fork-maintenance.md)。
 
 ## 状态

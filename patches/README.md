@@ -9,9 +9,10 @@ versiones de upstream:
 | `firmware.patch` | Env `paperdiy`, settings, UI, board tag, OTA, `GfxRenderer`, `HalGPIO`, `HalPowerManager`, `main` |
 | `paperdiy-support.patch` | Concatenación de `sdk.patch` + `firmware.patch` |
 
-Ambos llevan además los PRs de upstream para la Waveshare 3.97 (env `ws397`);
-la lista está en
-[PRs de upstream que llevamos](../docs/paperdiy/10-fork-maintenance.md#prs-de-upstream-que-llevamos).
+Desde el sync `7286c815` la Waveshare 3.97 viene de upstream; los patches solo
+llevan los cambios propios del fork para esa placa (env `ws397` de producción y
+fila de pistas, entre otros): ver
+[Cambios propios sobre la ws397 de upstream](../docs/paperdiy/10-fork-maintenance.md#cambios-propios-sobre-la-ws397-de-upstream).
 
 Las bases de cada sync y la receta de generación están en
 [`docs/paperdiy/10-fork-maintenance.md`](../docs/paperdiy/10-fork-maintenance.md);

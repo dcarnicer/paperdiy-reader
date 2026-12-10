@@ -205,7 +205,7 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX \
 ## Waveshare ESP32-S3-ePaper-3.97（实验性）
 
 [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
-是本 fork 的第二块板子。它使用同一套固件和独立的 env（`ws397`）；支持来自尚未合并的上游 PR。
+是本 fork 的第二块板子。它使用同一套固件和独立的 env（`ws397`）；支持来自上游（已合并的 CrossPoint #3386 和 FreeInk SDK #218）。
 
 | | Waveshare 3.97 |
 |---|---|

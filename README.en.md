@@ -249,7 +249,8 @@ held at power-on. See
 
 The [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
 is the fork's second board. It runs the same firmware with its own env
-(`ws397`); the support comes from upstream PRs that are not merged yet.
+(`ws397`); the support comes from upstream (CrossPoint #3386 and FreeInk SDK
+#218, both merged).
 
 | | Waveshare 3.97 |
 |---|---|

@@ -31,14 +31,14 @@ libros de la SD. No hay M5Burner ni M5Launcher para esta placa.
 
 ## Origen
 
-El soporte viene de dos PRs de upstream que aún no están fusionados, ambos de
-Alexey Pazyuk:
+El soporte viene de dos PRs de upstream de Alexey Pazyuk, ya fusionados:
 [CrossPoint #3386](https://github.com/crosspoint-reader/crosspoint-reader/pull/3386)
-y [FreeInk SDK #218](https://github.com/Free-Ink/freeink-sdk/pull/218). El
-perfil de la placa (`FREEINK_DEVICE_WS397`) ya estaba en el SDK. El fork lleva
-esos commits tal cual y añade encima algunos cambios propios (env, OTA, fila de
-pistas en placas de dos botones, CI): ver
-[PRs de upstream que llevamos](10-fork-maintenance.md#prs-de-upstream-que-llevamos).
+(`f69b10dd`) y [FreeInk SDK #218](https://github.com/Free-Ink/freeink-sdk/pull/218)
+(`7b6dff4`, en el pin `19a5bcce`). Hasta `2.1.0-6` el fork los llevaba como
+parche; desde `2.1.0-7` vienen de upstream. El fork conserva encima algunos
+cambios propios (env de producción, OTA, fila de pistas en placas de dos
+botones, CI): ver
+[Cambios propios sobre la ws397 de upstream](10-fork-maintenance.md#cambios-propios-sobre-la-ws397-de-upstream).
 
 ## Compilar
 
@@ -164,16 +164,19 @@ dejarla montada.
 ## Pendiente
 
 - Memoria: con la unidad USB activa quedan unos 172 KB de heap libre (115 KB
-  de bloque máximo), frente a 209 KB sin ella. El env `firmware_tuned` de
-  upstream recupera memoria pero su core no lleva TinyUSB, así que perdería la
-  unidad USB.
+  de bloque máximo), frente a 209 KB sin ella. El env `firmware_tuned`
+  recuperaría memoria, pero su core no lleva TinyUSB y perdería la unidad USB;
+  upstream tampoco lo usa ya para la ws397.
 - La tecla PWR: xiaozhi-esp32 la lee en GPIO1 y CrossMux por la interrupción
   del PMIC (GPIO38).
-- Medir el consumo en reposo (80 MHz con PSRAM) y en sueño profundo (el pin
-  RST del panel queda en alto con el panel sin alimentación).
+- Medir el consumo en reposo (80 MHz con PSRAM) y en sueño profundo. Desde
+  `2.1.0-7` (SDK `19a5bcc`) el pin RST del panel queda en bajo durante el sueño
+  profundo, en vez de en alto con el panel sin alimentación, y se suelta antes
+  del pulso de reset al despertar.
 - Medir el refresco HALF y revisar la LUT de grises (heredada de la Sticky).
-- Apagar los raíles del panel también tras pintar imágenes y portadas en
-  grises absolutos (`Ssd1677Driver.cpp`): hoy solo se apagan tras la pasada de
-  antialiasing.
+- Comprobar en la placa que los raíles del panel se apagan también tras pintar
+  imágenes y portadas en grises absolutos: lo hace el #218 fusionado
+  (`grayPowerDownAfter`, SDK `7b6dff4`) desde `2.1.0-7`; antes solo se apagaban
+  tras la pasada de antialiasing.
 - Una SD que venga de CrossMux tiene cachés con otro formato: se regeneran al
   abrir cada libro, y otra vez cada vez que se cambia de firmware.

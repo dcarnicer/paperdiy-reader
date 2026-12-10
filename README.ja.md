@@ -234,7 +234,7 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX \
 
 [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
 はこのフォークの 2 台目のボードです。同じファームウェアを専用の env
-（`ws397`）で動かします。サポートは、まだマージされていない上流の PR に基づいています。
+（`ws397`）で動かします。サポートは上流（マージ済みの CrossPoint #3386 と FreeInk SDK #218）に基づいています。
 
 | | Waveshare 3.97 |
 |---|---|

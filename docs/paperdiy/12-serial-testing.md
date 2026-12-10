@@ -4,7 +4,7 @@ El firmware incluye un modo de desarrollo para automatizar pruebas de UI y
 capturar la pantalla sin pulsar los botones físicos.
 
 > El build normal `paperdiy` solo expone `CMD:SCREENSHOT` y `CMD:BATLOG`. Los
-> hooks de entrada de upstream (`CMD:KEY` con espacio, `CMD:TAP` y `CMD:LIGHT`)
+> hooks de upstream (`CMD:KEY` con espacio, `CMD:TAP`, `CMD:LIGHT` y `CMD:WIFI`)
 > y la inyección de test del fork (`CMD:KEY:` con dos puntos, pulsaciones
 > largas, `OPEN`, `BATHOLD` y `DRAIN`) son de desarrollo y solo los incluye
 > `paperdiy-test`: no deben publicarse.
@@ -31,6 +31,7 @@ Con el puerto USB conectado (115200 baudios):
 | `CMD:KEY CONFIRM\|BACK\|HOME\|NEXT\|PREV` | Un clic de mando (upstream #4678); en el lector `NEXT`/`PREV` pasan página en el sentido de lectura | solo `paperdiy-test` |
 | `CMD:TAP fx fy [ms]` | Toque sintético; fracciones 0..1 desde la esquina superior izquierda tal como se ve, `ms` opcional | solo `paperdiy-test` |
 | `CMD:LIGHT 0-100` | Brillo del frontlight; no se guarda. Sin frontlight responde `LIGHT_ERR` | solo `paperdiy-test` |
+| `CMD:WIFI:<ssid>:<contraseña>` | Se une a esa Wi-Fi y abre el servidor web (upstream #2832). Se rinde a los 30 s; mientras conecta o sirve, la placa no se duerme por inactividad | solo `paperdiy-test` |
 | `CMD:OPEN:<ruta>` | Abre un libro por ruta absoluta de la SD | solo `paperdiy-test` |
 | `CMD:BATHOLD[:<pct>]` | Fija o limpia la batería simulada | solo `paperdiy-test` |
 | `CMD:DRAIN:START[:ms]` | Pasa páginas solo cada `ms` (30 s por defecto) | solo `paperdiy-test` |

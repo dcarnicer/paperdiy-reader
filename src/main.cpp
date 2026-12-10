@@ -57,6 +57,7 @@
 #include "activities/settings/SdFirmwareUpdateActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "network/CrossPointWebServer.h"
 #include "platform/LauncherEnv.h"
 #include "platform/UsbSerialJtagHandoff.h"
 #include "sync/SyncEngine.h"
@@ -65,6 +66,7 @@
 #include "util/PluginEvents.h"
 #include "util/ScreenshotUtil.h"
 #include "util/SlideSwitch.h"
+#include "util/TaskWatchdog.h"
 #include "util/Timezones.h"
 
 #if CROSSPOINT_VECTOR_FONTS
@@ -102,6 +104,17 @@ uint32_t turns = 0;
 uint8_t stalls = 0;
 }  // namespace drainTest
 #endif
+
+// Debug hook: CMD:WIFI:<ssid>:<password> over serial joins WiFi and starts
+// the web server directly, bypassing on-device button navigation. Useful for
+// exercising the web server (e.g. reproducing network-related bugs) without
+// physical access to the device.
+static bool debugWifiConnecting = false;
+static unsigned long debugWifiStartedAt = 0;
+// A join that has not finished by then is a bad network or credentials; the
+// hook gives up so the device can return to its normal sleep behavior.
+static constexpr unsigned long kWifiDebugConnectTimeoutMs = 30000;
+static std::unique_ptr<CrossPointWebServer> debugWebServer;
 
 // Fonts
 EpdFont notosans14RegularFont(&notosans_14_regular);
@@ -1040,8 +1053,8 @@ void setup() {
   // PMIC-only power buttons report the wake click as a one-tick event that can
   // arrive after setup. Suppress that first release so the wake click cannot
   // become an in-app page turn, refresh, or shutdown.
-  const bool pmicPowerWake = wakeupReason == HalGPIO::WakeupReason::PowerButton &&
-                             (BoardConfig::isPaperDiy() || BoardConfig::isPaperMono());
+  const bool pmicPowerWake =
+      wakeupReason == HalGPIO::WakeupReason::PowerButton && (BoardConfig::isPaperDiy() || BoardConfig::isPaperMono());
   mappedInputManager.beginPowerInput(!isSilentReboot || suppressRestartPower || pmicPowerWake,
                                      mappedInputManager.isPowerHeld() || pmicPowerWake);
   allowSleepAt = millis() + (isSilentReboot ? 0 : 2000);
@@ -1213,6 +1226,21 @@ void loop() {
         } else {
           logSerial.print("TAP_ERR\n");
         }
+      } else if (cmd.startsWith("WIFI:")) {
+        const String rest = cmd.substring(5);
+        const int sep = rest.indexOf(':');
+        if (sep < 0) {
+          LOG_ERR("DEBUGHOOK", "Usage: CMD:WIFI:<ssid>:<password>");
+        } else {
+          const String ssid = rest.substring(0, sep);
+          const String password = rest.substring(sep + 1);
+          LOG_INF("DEBUGHOOK", "Connecting to WiFi SSID '%s'", ssid.c_str());
+          powerManager.setPowerSaving(false);  // avoid WiFi init during clock-scaled low-power mode
+          WiFi.mode(WIFI_STA);
+          WiFi.begin(ssid.c_str(), password.c_str());
+          debugWifiConnecting = true;
+          debugWifiStartedAt = millis();
+        }
 #endif
       } else if (cmd == "BATLOG") {
         // Stream the drain log over USB serial. It needs no UI navigation and
@@ -1305,12 +1333,46 @@ void loop() {
     }
   }
 
+  // Debug hook: poll WiFi connection state and start the web server once
+  // joined, then pump handleClient() every loop tick.
+  if (debugWifiConnecting) {
+    if (WiFi.status() == WL_CONNECTED) {
+      debugWifiConnecting = false;
+      LOG_INF("DEBUGHOOK", "WiFi connected, IP=%s", WiFi.localIP().toString().c_str());
+      debugWebServer.reset(new CrossPointWebServer());
+      debugWebServer->begin(renderer);
+      LOG_INF("DEBUGHOOK", "Web server running: %d", debugWebServer->isRunning());
+    } else if (millis() - debugWifiStartedAt > kWifiDebugConnectTimeoutMs) {
+      // Invalid credentials must not hold the device awake indefinitely.
+      debugWifiConnecting = false;
+      WiFi.mode(WIFI_OFF);
+      LOG_ERR("DEBUGHOOK", "WiFi connect timed out after %lu ms", kWifiDebugConnectTimeoutMs);
+    } else {
+      static unsigned long lastWifiLog = 0;
+      if (millis() - lastWifiLog > 2000) {
+        lastWifiLog = millis();
+        LOG_DBG("DEBUGHOOK", "WiFi status: %d", WiFi.status());
+      }
+    }
+  }
+  if (debugWebServer && debugWebServer->isRunning()) {
+    // Mirror CrossPointWebServerActivity::loop()'s watchdog-safe burst
+    // handling so this debug hook doesn't trip the watchdog on its own.
+    resetTaskWatchdogIfSubscribed();
+    for (int i = 0; i < 500 && debugWebServer->isRunning(); i++) {
+      debugWebServer->handleClient();
+      if ((i & 0x1F) == 0x1F) resetTaskWatchdogIfSubscribed();
+      if ((i & 0x3F) == 0x3F) yield();
+    }
+  }
+
   // Check for any user activity (button press or release) or active background work
   const bool userInput = gpio.wasAnyPressed() || gpio.wasAnyReleased() || gpio.wasTouchActivity() ||
                          halTiltSensor.hadActivity() || remoteActed;
   if (userInput) lastInputTime = millis();
   idleDisplayWhileAwake();
-  if (userInput || activityManager.preventAutoSleep()) {
+  if (userInput || activityManager.preventAutoSleep() || debugWifiConnecting ||
+      (debugWebServer && debugWebServer->isRunning())) {
     noteActivity();                      // Reset inactivity timer
     powerManager.setPowerSaving(false);  // Restore normal CPU frequency on user activity
   }

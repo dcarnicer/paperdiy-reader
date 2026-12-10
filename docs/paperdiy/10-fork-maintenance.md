@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `c584cb67` / FreeInk SDK `fe8d01fd`
-(07/12/2026).
+Última sincronización: CrossPoint `7286c815` / FreeInk SDK `19a5bcce`
+(10/12/2026).
 
 ## Ramas y remotos
 
@@ -221,27 +221,62 @@ el parche solo para esos hunks.
 
 ## PRs de upstream que llevamos
 
-El fork lleva commits de PRs de upstream que aún no están fusionados. Al
+El fork puede llevar commits de PRs de upstream que aún no están fusionados. Al
 regenerar `patches/` quedan mezclados con el port de PaperDIY, así que se
 listan aquí para poder quitarlos cuando upstream los fusione.
 
 | PR | Commits originales | Qué aporta |
 |---|---|---|
-| [FreeInk SDK #218](https://github.com/Free-Ink/freeink-sdk/pull/218) | `b328dc5b`, `0d20526e`, `906acd9c`, `a6c2c543` (aquí `a621e5ea`, `53e837b1`, `6f89481e`, `fa49c49e`) | ws397: HALF con la secuencia rápida del fabricante, apagado tras grises, `hasHorizontalKeys()`, config 3.97 solo para ws397 |
-| [CrossPoint #3386](https://github.com/crosspoint-reader/crosspoint-reader/pull/3386) | `366ee088`, `c499e274`, `58d647e2`, `30910d4e` | envs ws397, board tag, teclado sin izquierda/derecha, pistas ocultas sin botones frontales, Atrás/encendido compartidos |
+| — | — | Ninguno desde el sync `7286c815` |
 
-Cambios propios del fork encima de esos PRs:
+Los últimos que se llevaron fueron los de la Waveshare 3.97:
+[CrossPoint #3386](https://github.com/crosspoint-reader/crosspoint-reader/pull/3386)
+(fusionado en `f69b10dd`) y
+[FreeInk SDK #218](https://github.com/Free-Ink/freeink-sdk/pull/218) (fusionado
+en `7b6dff4`, dentro del pin `19a5bcce`). En el sync de `2.1.0-7` sus hunks se
+quedaron con la versión de upstream, que trae cosas que el fork no llevaba:
 
-- `[env:ws397]` y `[env:ws397-test]`: versión del fork, OTA a nuestras
-  releases, PSRAM y flash QIO como `paperdiy`. Upstream tiene `ws397` sobre
-  `firmware_tuned`, con sufijo `-ws397` y un `ws397-gh_release` aparte.
+- apaga los raíles tras los grises absolutos (ws397) y reconoce la escalera
+  ADC de OnePage en `hasHorizontalKeys()`;
+- en placas sin táctil y sin teclas Left/Right (PaperDIY y ws397) oculta
+  «Remap front buttons» (`canRemapFront` en `SettingsActivity`) y, al cargar
+  los ajustes, devuelve el mapeo de botones frontales al de fábrica
+  (`validateFrontButtonMapping()`). En la PaperDIY ese remapeo no podía
+  completarse: pide cuatro teclas frontales distintas y con A/B solo se
+  generan Atrás y Confirmar.
+
+Al fusionar una rama que añade commits de este tipo, regenera `patches/` en el
+mismo momento: `sync-upstream.sh` reconstruye `paperdiy-next` desde esos
+parches, y un sync con parches viejos perdería esos commits sin avisar.
+
+Cuando upstream fusione uno de estos PRs: en el sync, quédate con la versión
+de upstream de sus hunks, conserva solo los cambios propios y borra la fila de
+la tabla.
+
+### Cambios propios sobre la ws397 de upstream
+
+- `[env:ws397]`: upstream lo usa como build de desarrollo
+  (`CROSSPOINT_SERIAL_TEST_HOOKS`, espera al puerto serie y versión `-dev`) y
+  publica con `ws397-gh_release` y `ws397-gh_release_rc`. El fork sustituye ese
+  `[env:ws397]` por el suyo de producción. Como el de upstream, lleva PSRAM y
+  unidad USB (`FREEINK_CAP_USB_MSC`); a diferencia de él, usa el core
+  `qio_opi` y flash QIO como `paperdiy`, no lleva hooks ni espera al puerto
+  serie, y publica con la versión del fork y OTA a nuestras releases.
+  `[env:ws397-test]`, con los hooks serie, va junto a `[env:paperdiy-test]`,
+  fuera de la zona de upstream. Los dos `ws397-gh_release*` de upstream se
+  quedan tal cual y el fork no los compila. Al sincronizar, que quede un solo
+  `[env:ws397]`, el nuestro, y compáralo con el `[env:ws397-gh_release]` de
+  upstream: los flags que no sean de desarrollo y que upstream añada ahí pasan
+  también al nuestro.
+- `scripts/git_branch.py`: upstream pone `ws397` en su lista de envs de
+  desarrollo, que reciben la versión `<versión>-dev-<rama>-<sha>`. El fork lo
+  quita de la lista para que el `ws397` de producción publique la versión de
+  `[crosspoint] version`; con `ws397` en la lista, la imagen se anunciaría como
+  pre-release y la OTA le ofrecería su propia versión.
 - `BaseTheme::buttonHintsHidden()` excluye `DigitalTwoButton`, para que la
   PaperDIY conserve la fila de pistas. `OptionPopup` usa ese mismo criterio.
 - CI: `build-paperdiy.yml` compila también `ws397` y comprueba las imágenes de
   las dos placas; la release publica dos imágenes por placa.
-- `[env:ws397]` activa la unidad USB (`FREEINK_CAP_USB_MSC`). Upstream compila
-  `ws397` sobre `firmware_tuned`, cuyo core no lleva TinyUSB: al sincronizar,
-  conservar nuestro env o se pierde la unidad USB.
 - OPDS en placas con solo teclas laterales y sin táctil (PaperDIY, ws397):
   bloque propio al principio de `OpdsBookBrowserActivity::handleCustomInput()`
   y etiquetas de página en `drawFooter()`; la rama de upstream que reserva
@@ -253,16 +288,9 @@ Cambios propios del fork encima de esos PRs:
   desarrollo. `paperdiy-test` y `ws397-test` los activan para el banco;
   `paperdiy` y `ws397` de producción solo llevan `CMD:SCREENSHOT` y
   `CMD:BATLOG`. Los alias `CMD:KEY:` del fork siguen bajo
-  `PAPERDIY_SERIAL_TEST`.
-
-Al fusionar una rama que añade commits de este tipo, regenera `patches/` en el
-mismo momento: `sync-upstream.sh` reconstruye `paperdiy-next` desde esos
-parches, y un sync con parches viejos perdería esos commits sin avisar.
-
-Cuando upstream fusione uno de estos PRs: en el sync, quédate con la versión
-de upstream de sus hunks, conserva solo los cambios propios de arriba y borra
-la fila de la tabla. Si el `[env:ws397]` de upstream entra en `platformio.ini`,
-deja uno solo.
+  `PAPERDIY_SERIAL_TEST`. Upstream #2832 añade `CMD:WIFI` (servidor web de
+  depuración) dentro de los mismos hooks; mientras está activo, la placa no se
+  duerme por inactividad.
 
 ## Release `2.1.0-6` (07/12/2026)
 
@@ -573,7 +601,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.1.0`, `c584cb67`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `7286c815`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es

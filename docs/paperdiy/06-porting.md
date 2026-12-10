@@ -4,8 +4,8 @@
 
 ## Cambios respecto a CrossPoint 2.0
 
-Commit base: `c584cb67a001628060a232704ffd3dab8e260844` (develop, 2.1.0,
-2026-12-07). `main` es el espejo de upstream; `paperdiy` es el fork. El SDK
+Commit base: `7286c81587a0552a2937b4d5badcae95df77eb92` (develop, 2.1.0,
+2026-12-09). `main` es el espejo de upstream; `paperdiy` es el fork. El SDK
 `freeink-sdk` está vendorizado para que el build sea autocontenido. El port se
 mantiene en `patches/sdk.patch` + `patches/firmware.patch`.
 
@@ -426,8 +426,8 @@ El soporte se puede proponer a CrossPoint:
 3. El perfil PaperDIY es pequeño y encaja con la arquitectura existente; es un
    buen candidato a PR.
 
-El port está separado en `patches/sdk.patch` (base SDK `fe8d01fd`) y
-`patches/firmware.patch` (base CrossPoint `c584cb67`). La generación y el
+El port está separado en `patches/sdk.patch` (base SDK `19a5bcce`) y
+`patches/firmware.patch` (base CrossPoint `7286c815`). La generación y el
 proceso de sync están en
 [`10-fork-maintenance.md`](10-fork-maintenance.md).
 

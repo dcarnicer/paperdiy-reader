@@ -253,7 +253,8 @@ con A pulsado. Ver
 
 La [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
 es la segunda placa del fork. Usa el mismo firmware con su propio env
-(`ws397`); el soporte viene de PRs de upstream que aún no están fusionados.
+(`ws397`); el soporte viene de upstream (CrossPoint #3386 y FreeInk SDK #218,
+ya fusionados).
 
 | | Waveshare 3.97 |
 |---|---|

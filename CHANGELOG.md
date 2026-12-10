@@ -1,5 +1,62 @@
 # Changelog
 
+## Unreleased — sync `7286c815`
+
+Sincronización con CrossPoint `7286c815` (18 commits desde `c584cb67`) y
+FreeInk SDK `19a5bcce` (16 commits desde `fe8d01fd`); M5GFX `0.3.0` → `0.3.1`.
+Mantiene CrossPoint `2.1.0`.
+
+- CrossPoint: render de imágenes acelerado en ESP32-S3 (#4575, nueva
+  `lib/ImageOps` con rutas SIMD; activo en PaperDIY y ws397) y lectura de filas
+  BMP por ventanas (#4654); las pasadas de gris saltan líneas fuera de la franja
+  (#4652). Texto: glifos escalados con antialiasing y versalitas en la primera
+  línea (#4738), `text-transform` de CSS (#4712) y sin salto de línea entre un
+  guion largo y la puntuación que lo sigue (#4732); por estos tres cambios
+  `section.bin` pasa a la versión 80 y la caché CSS a la 22, así que cada
+  capítulo se repagina una vez al abrirlo. Diccionario: encuentra palabras
+  griegas, cirílicas y acentuadas en mayúscula (#4724); el paso a minúsculas
+  se unifica en `Utf8ToLower` (#4743). OPDS: formato de nombre de descarga
+  «Nombre en el servidor» (#4751, cadena nueva traducida a ES/CA/VA/RO).
+  KOReader: reanuda desde XPointers indexados (#4688). Home dibuja la
+  cuadrícula de portadas una vez por visita (#4714) y las portadas PNG se
+  decodifican sin Adler32 (#4734); los ditherers BMP se reinician al reabrir
+  (#4653) y los plugins se escanean una vez por entrada (#4651).
+  `CMD:WIFI` (#2832) une la placa a una Wi-Fi y abre el servidor web desde el
+  puerto serie; solo existe en los builds de test. Sin efecto en PaperDIY:
+  toque central con el táctil apagado (#4700) y barra de estado del EEGO A4
+  (#4713).
+- Waveshare 3.97: upstream fusiona CrossPoint #3386 y FreeInk SDK #218, que el
+  fork llevaba como parche. Sus hunks pasan a la versión de upstream, que
+  además apaga los raíles del panel tras los grises absolutos (imágenes y
+  portadas) y reconoce la escalera ADC de OnePage en `hasHorizontalKeys()`. El
+  SDK mantiene en bajo el RESET del panel durante el sueño profundo
+  (`19a5bcc`). El fork conserva su `[env:ws397]` de producción (core
+  `qio_opi` y flash QIO, sin hooks serie, versión y OTA de este fork) en lugar
+  del env de desarrollo de upstream, más `ws397-test`; los `ws397-gh_release*`
+  de upstream quedan sin usar.
+- Controles (PaperDIY y ws397): con #3386, en placas sin táctil y sin teclas
+  Left/Right desaparece «Remap front buttons» de Ajustes → Controles → Botones
+  frontales, y un mapeo frontal guardado vuelve al de fábrica al cargar los
+  ajustes. En la PaperDIY ese remapeo no podía completarse (pide cuatro teclas
+  frontales distintas); el resto del grupo no cambia.
+- SDK: los demás cambios (VCOM medido en UC8179/UC8279/X4 Pro, LUT de texto de
+  Metalio, IT8951) son de otras placas.
+- PaperDIY: M5GFX `0.3.1`. El EPD (`Panel_EPD`, `Bus_EPD`) no cambia; cambian
+  las esperas en bucles de sondeo (`delay`/`task_delay`), el I²C (sobre todo el
+  puerto LP) y `Bus_SPI`. El cambio de G45 que trae ya estaba en la
+  configuración del fork desde `2.1.0-3`.
+- Port: conflictos resueltos en `main.cpp` (el servidor web de depuración de
+  `CMD:WIFI` cuenta como actividad, junto con `noteActivity()` del fork),
+  `BaseTheme` (la fila de pistas se mantiene en placas de dos botones) y
+  `platformio.ini`. `docs/file-formats.md` combina las notas de `section.bin`
+  de upstream con la de `book.bin` v11 del fork. `scripts/git_branch.py` no
+  trata `ws397` como env de desarrollo: con el cambio de upstream, la imagen
+  `ws397` se habría anunciado como `2.1.0-7-dev-…`.
+- Builds: `paperdiy` 5.414.243 B (82,6 % de flash, 34,6 % de RAM; M5GFX
+  `0.3.1` suma 284 B); `ws397` 5.385.503 B (82,2 %, 34,6 %); `paperdiy-test` y
+  `ws397-test` compilan. Tests de host: 1299/1299. Tests de Python: 54, con el
+  fallo conocido de `test_firmware_stats`. Smoke: PENDIENTE.
+
 ## 2.1.0-6 — 2026-12-07
 
 Sincronización con CrossPoint `c584cb67` (15 commits desde `1fc308cb`, 3 desde
