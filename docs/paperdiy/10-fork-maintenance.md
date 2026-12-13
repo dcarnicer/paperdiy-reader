@@ -307,6 +307,40 @@ cambio aparte, nunca dentro de un sync.
   depuración) dentro de los mismos hooks; mientras está activo, la placa no se
   duerme por inactividad.
 
+## Release `2.1.0-8` (13/12/2026)
+
+Sincronización con CrossPoint `e204e686` (10 commits desde `7286c815`) y el
+SDK `19a5bcce` → `ebbd3f59` (14 commits). Mantiene CrossPoint `2.1.0`.
+
+- Upstream: la caché de cada EPUB pasa a `epub_<hash>_<tamaño>_<fecha>`
+  (#4766) y la antigua se migra la primera vez que se usa el libro (#4789);
+  aviso al pie en los feeds OPDS truncados (#4767, dos cadenas nuevas en
+  ES/CA/VA/RO); `device_time` en las subidas de sesiones (#4768); grises por
+  panel con `imageGrayLevels` (#4774: PaperDIY y ws397 declaran el reparto
+  uniforme de siempre); el despertar con el botón de power exige mantenerlo
+  hasta `LONG_PRESS_MS` (#4765). Sin efecto en las dos placas: GT911 (#4773) y
+  `WIFI_FAST_SCAN` (#4755, revertido en #4775).
+- PaperDIY: #4765 no la toca, porque el power lo gestiona el PM1 y
+  `input.power` no tiene GPIO.
+- Waveshare 3.97: #4765 afecta a BOOT, que hace de power; un toque breve ya no
+  la despierta. Retirada: upstream sigue sin release estable con la placa (la
+  última es `2.0.0`, sin asset `ws397`) ni los arreglos del fork para teclas
+  laterales, así que se queda en esta release.
+- Port: los parches aplican sin conflictos. `sync-upstream.sh` se para porque
+  upstream cambia `docs/file-formats.md`, que el fork superpone entero; se
+  combinó a mano (ruta nueva de la caché de upstream y nota de `book.bin` v11
+  del fork). `patches/` regenerados contra `e204e686`/`ebbd3f59`.
+- Builds: `paperdiy` 5.418.151 B (82,7 % de flash, 34,6 % de RAM; +3.924 B);
+  `ws397` 5.389.499 B (82,2 %); `paperdiy-test` y `ws397-test` compilan. Tests
+  de host 1303/1303; Python 54 con el fallo conocido de `test_firmware_stats`.
+- Smoke: PASS 25 pasos en PaperDIY (`20261213-202148`) y Waveshare 3.97
+  (`20261213-174117`). El build de producción queda por flashear y la OTA por
+  probar cuando la release esté publicada. Quedan para el humano: en la ws397,
+  que un toque corto de BOOT no la despierte y uno de medio segundo sí; en la
+  PaperDIY, que un libro ya leído tarde una vez más en abrirse y conserve la
+  posición.
+- Subida a M5Burner pendiente; el catálogo no se actualiza con el tag.
+
 ## Release `2.1.0-7` (10/12/2026)
 
 Sincronización con CrossPoint `7286c815` (18 commits desde `c584cb67`) y el

@@ -40,7 +40,10 @@ FreeInk SDK `ebbd3f59` (14 commits desde `19a5bcce`). Mantiene CrossPoint
 - Builds: `paperdiy` 5.418.151 B (82,7 % de flash, 34,6 % de RAM; +3.924 B);
   `ws397` 5.389.499 B (82,2 %, 34,6 %); `paperdiy-test` y `ws397-test`
   compilan. Tests de host: 1303/1303. Tests de Python: 54, con el
-  fallo conocido de `test_firmware_stats`. Smoke: PENDIENTE.
+  fallo conocido de `test_firmware_stats`. Smoke: PASS 25 pasos en PaperDIY
+  (run `20261213-202148`) y en Waveshare 3.97 (run `20261213-174117`); el build
+  de producción queda por flashear y la OTA por probar cuando la release esté
+  publicada.
 
 ## 2.1.0-7 — 2026-12-10
 

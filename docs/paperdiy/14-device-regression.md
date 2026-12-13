@@ -63,10 +63,22 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Resultado actual
 
-> **Estado:** sync `7286c815` / SDK `19a5bcce`: PASS 25 pasos en PaperDIY
-> (`20261210-204000`) y en Waveshare 3.97 (`20261210-211421`). El build de
+> **Estado:** sync `e204e686` / SDK `ebbd3f59`: PASS 25 pasos en PaperDIY
+> (`20261213-202148`) y en Waveshare 3.97 (`20261213-174117`). El build de
 > producción `paperdiy` del sync queda por flashear y la OTA por probar cuando
 > la release esté publicada.
+
+`2026-12-13`, árbol del sync `e204e686` (SDK `ebbd3f59`). Los builds de test
+aún decían `2.1.0-7`; la release solo cambia la versión. Las dos placas traían
+otro firmware con su propia tabla de particiones, copiado antes entero en
+`backups/`:
+
+- Waveshare 3.97, `ws397-test` con `make flash`, run `20261213-174117`:
+  **PASS, 25 pasos**. Con `--eject` volvió a Home con el estado restaurado.
+- PaperDIY, `paperdiy-test` con `make flash`, run `20261213-202148`:
+  **PASS, 25 pasos**. Terminó en modo USB con el estado restaurado, a la
+  espera del ciclo de power. Tras el flasheo se quedó en modo descarga hasta
+  una pulsación corta de power, y el puerto cambió de número antes del smoke.
 
 `2026-12-10`, árbol del sync `7286c815` (SDK `19a5bcce`, M5GFX `0.3.1`). Los
 builds de test aún decían `2.1.0-6`; la release solo cambia la versión:

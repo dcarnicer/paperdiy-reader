@@ -13,8 +13,8 @@
 
 > **状態：** ファームウェアは実機の PaperDIY でビルド・起動でき、読書に
 > 使われています。最新リリース：
-> [`2.1.0-7`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-10）。ベースは
-> CrossPoint `2.1.0`（`7286c815`）と FreeInk SDK `19a5bcce` で、M5Burner と
+> [`2.1.0-8`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-13）。ベースは
+> CrossPoint `2.1.0`（`e204e686`）と FreeInk SDK `ebbd3f59` で、M5Burner と
 > M5Launcher のカタログにも掲載されています。`make smoke`（25 ステップ）は
 > PaperDIY と Waveshare 3.97 の両方で PASS しました。
 >

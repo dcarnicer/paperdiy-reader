@@ -12,6 +12,35 @@ después de publicar.
 
 ## Short description for M5Burner (EN)
 
+## CrossPoint for PaperDIY 2.1.0-8
+
+Based on CrossPoint 2.1.0 (`e204e686`) and FreeInk SDK `ebbd3f59`. Update from
+2.1.0-7.
+
+### Improvements and fixes
+
+- Each book's cache now follows the file's size and date, so a different book
+  copied under the same name no longer reuses the old cache. The existing
+  cache is moved the first time a book is opened or its cover is shown on
+  Home: reading progress is kept, chapters are paginated again once, and that
+  first use (also the first Home after updating) can take a few seconds
+  longer.
+- OPDS: a notice at the bottom when a feed has more entries than can be shown.
+- Reading sessions sent to CrossPoint Sync include the reader's time, so the
+  server can correct a clock that runs ahead.
+
+### PaperDIY
+
+- No board-specific change in this release: the panel, PM1 and SD paths are
+  unchanged.
+- Full hardware smoke test passed (25 steps).
+
+### License
+
+GPLv3: the combined firmware includes wolfSSL. The source code is MIT. Source
+code, license texts and third-party notices (`LICENSE`):
+https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-8
+
 ## CrossPoint for PaperDIY 2.1.0-7
 
 Based on CrossPoint 2.1.0 (`7286c815`) and FreeInk SDK `19a5bcce`. Update from

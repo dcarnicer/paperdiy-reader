@@ -15,9 +15,9 @@ Desde `2.0.0-12` también funciona, de forma experimental, en la
 
 > **Estado:** el firmware compila, arranca y se usa para leer en una PaperDIY
 > real. Última release:
-> [`2.1.0-7`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
-> (10/12/2026), sobre CrossPoint `2.1.0` (`7286c815`) y FreeInk SDK
-> `19a5bcce`; también está en el catálogo de M5Burner y M5Launcher. Su
+> [`2.1.0-8`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
+> (13/12/2026), sobre CrossPoint `2.1.0` (`e204e686`) y FreeInk SDK
+> `ebbd3f59`; también está en el catálogo de M5Burner y M5Launcher. Su
 > `make smoke` (25 pasos) pasó en una PaperDIY y en una Waveshare 3.97.
 >
 > Validado en hardware: pantalla, botones, batería, SD, Wi-Fi, web UI, lectura

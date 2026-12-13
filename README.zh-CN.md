@@ -12,8 +12,8 @@ OPDS/Calibre 以及日常使用所需一切功能的电子书阅读器。
 （见 [Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397实验性)）。
 
 > **状态：** 固件已在真实 PaperDIY 上编译、启动，并用于日常阅读。最新发布：
-> [`2.1.0-7`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-10），基于 CrossPoint
-> `2.1.0`（`7286c815`）和 FreeInk SDK `19a5bcce`；也已上架 M5Burner 和
+> [`2.1.0-8`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-13），基于 CrossPoint
+> `2.1.0`（`e204e686`）和 FreeInk SDK `ebbd3f59`；也已上架 M5Burner 和
 > M5Launcher 目录。它的 `make smoke`（25 步）已在 PaperDIY 和 Waveshare 3.97
 > 上通过。
 >
