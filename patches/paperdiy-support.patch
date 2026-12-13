@@ -367,7 +367,7 @@ index c1b18edf..1f6eeec3 100644
    }
    return 0;
 diff --git a/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h b/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
-index b387b765..19996fd9 100644
+index e889bd07..57c5b284 100644
 --- a/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
 +++ b/freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h
 @@ -18,6 +18,7 @@
@@ -510,7 +510,7 @@ index b387b765..19996fd9 100644
  // --- EEGO Reader A4 — ESP32-S3 N16R8, UC8279C (768x552) + GSLX680 touch -------
  // CrossPoint fork device; pins/resolution/calibration from stock-firmware RE,
  // none hardware-confirmed. See docs/eego-a4-support.md.
-@@ -2205,7 +2271,7 @@ constexpr uint32_t cmax(uint32_t a, uint32_t b) { return a > b ? a : b; }
+@@ -2217,7 +2283,7 @@ constexpr uint32_t cmax(uint32_t a, uint32_t b) { return a > b ? a : b; }
  constexpr uint32_t panelBytes(const BoardProfile& p) {
    return static_cast<uint32_t>(p.displayWidth / 8) * p.displayHeight;
  }
@@ -519,7 +519,7 @@ index b387b765..19996fd9 100644
      cmax(cmax(FREEINK_DEVICE_X4 ? panelBytes(XTEINK_X4) : 0u, FREEINK_DEVICE_X3 ? panelBytes(XTEINK_X3) : 0u),
           cmax(FREEINK_DEVICE_M5 ? panelBytes(M5STACK_PAPER_COLOR) : 0u,
                FREEINK_DEVICE_MURPHY ? panelBytes(MURPHY_M3) : 0u)),
-@@ -2224,6 +2290,8 @@ constexpr uint32_t MAX_FRAMEBUFFER_BYTES = cmax(
+@@ -2236,6 +2302,8 @@ constexpr uint32_t MAX_FRAMEBUFFER_BYTES = cmax(
                               cmax(FREEINK_DEVICE_METALIO_EINK4 ? panelBytes(METALIO_EINK4) : 0u,
                                    cmax(FREEINK_DEVICE_PICCO ? panelBytes(PICCO) : 0u,
                                         FREEINK_DEVICE_E1001 ? panelBytes(SEEED_E1001) : 0u))))))));
@@ -528,7 +528,7 @@ index b387b765..19996fd9 100644
  
  // Compile-time default device — the profile ACTIVE starts as. With a single
  // device in the build this is the only device; with several same-MCU devices it
-@@ -2256,6 +2324,8 @@ constexpr BoardProfile DEFAULT_DEVICE = LILYGO_T5S3;
+@@ -2268,6 +2336,8 @@ constexpr BoardProfile DEFAULT_DEVICE = LILYGO_T5S3;
  constexpr BoardProfile DEFAULT_DEVICE = M5PAPER_V11;
  #elif FREEINK_DEVICE_PAPERS3
  constexpr BoardProfile DEFAULT_DEVICE = M5PAPER_S3;
@@ -537,7 +537,7 @@ index b387b765..19996fd9 100644
  #elif FREEINK_DEVICE_STICKY
  constexpr BoardProfile DEFAULT_DEVICE = STICKY;
  #elif FREEINK_DEVICE_X4PRO
-@@ -2404,6 +2474,11 @@ inline bool selectDevice(Board which) {
+@@ -2416,6 +2486,11 @@ inline bool selectDevice(Board which) {
        ACTIVE = M5PAPER_S3;
        break;
  #endif
@@ -549,7 +549,7 @@ index b387b765..19996fd9 100644
  #if FREEINK_DEVICE_EEGO_A4
      case Board::EegoA4:
        ACTIVE = EEGO_A4;
-@@ -2451,6 +2526,7 @@ inline bool isSilkscreen() { return ACTIVE.board == Board::Silkscreen; }
+@@ -2463,6 +2538,7 @@ inline bool isSilkscreen() { return ACTIVE.board == Board::Silkscreen; }
  [[deprecated("renamed to isSilkscreen()")]] inline bool isDeLink() { return isSilkscreen(); }
  inline bool isM5PaperV11() { return ACTIVE.board == Board::M5PaperV11; }
  inline bool isM5PaperS3() { return ACTIVE.board == Board::M5PaperS3; }
@@ -1038,10 +1038,10 @@ index 00000000..5c5ac998
 +
 +}  // namespace freeink
 diff --git a/freeink-sdk/libs/hardware/InputManager/include/InputManager.h b/freeink-sdk/libs/hardware/InputManager/include/InputManager.h
-index 5bd8743b..1cbc37bf 100644
+index 140b581c..41e8a40a 100644
 --- a/freeink-sdk/libs/hardware/InputManager/include/InputManager.h
 +++ b/freeink-sdk/libs/hardware/InputManager/include/InputManager.h
-@@ -470,7 +470,7 @@ class InputManager {
+@@ -473,7 +473,7 @@ class InputManager {
    unsigned long twoButtonPressStart;
    bool twoButtonLongPressActive;
    bool twoButtonChordSeen = false;  // both buttons were down during this press
@@ -1051,7 +1051,7 @@ index 5bd8743b..1cbc37bf 100644
  #endif
  
 diff --git a/freeink-sdk/libs/hardware/InputManager/src/InputManager.cpp b/freeink-sdk/libs/hardware/InputManager/src/InputManager.cpp
-index e3c7bbdb..32fc2299 100644
+index 94f075ed..bd723244 100644
 --- a/freeink-sdk/libs/hardware/InputManager/src/InputManager.cpp
 +++ b/freeink-sdk/libs/hardware/InputManager/src/InputManager.cpp
 @@ -1,5 +1,9 @@
@@ -1555,10 +1555,19 @@ index 9fc06b2b..6c327b55 100644
    void clearScreen(uint8_t color = 0xFF) const;
    void getOrientedViewableTRBL(int* outTop, int* outRight, int* outBottom, int* outLeft) const;
 diff --git a/lib/I18n/translations/catalan.yaml b/lib/I18n/translations/catalan.yaml
-index a5947617..cb8b12aa 100644
+index a5947617..02b0d8cd 100644
 --- a/lib/I18n/translations/catalan.yaml
 +++ b/lib/I18n/translations/catalan.yaml
-@@ -418,6 +418,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Esquerra (2n botó)"
+@@ -307,6 +307,8 @@ STR_OPDS_HOLDS: "Reserves: %d"
+ STR_OPDS_HOLD_POSITION: "Posició a la cua: %d"
+ STR_OPDS_BY_AUTHOR: "Autoria: %s"
+ STR_OPDS_ABOUT_BOOK: "Sobre aquest llibre"
++STR_OPDS_FEED_ENTRY_LIMIT_FORMAT: "Es mostren %u de %u entrades"
++STR_OPDS_FEED_ITEMS_TRUNCATED: "El canal ha arribat al límit d'entrades"
+ STR_DETAILS: "Detalls"
+ STR_OPDS_PLACE_HOLD: "Reserva"
+ STR_LCP_PASSPHRASE: "Introdueix la contrasenya del llibre"
+@@ -418,6 +420,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Esquerra (2n botó)"
  STR_HW_ONEPAGE_RIGHT_LABEL: "Dreta (3r botó)"
  STR_HW_ONEPAGE_CONFIRM_LABEL: "Confirma (4t botó)"
  STR_GO_TO_PERCENT: "Ves al %"
@@ -1566,7 +1575,7 @@ index a5947617..cb8b12aa 100644
  STR_GO_HOME_BUTTON: "Ves a l'inici"
  STR_SYNC_PROGRESS: "Sincronitza el progrés"
  STR_DELETE_CACHE: "Esborra la memòria cau del llibre"
-@@ -513,6 +514,7 @@ STR_OPDS_FILENAME_FORMAT: "Format del nom de fitxer"
+@@ -513,6 +516,7 @@ STR_OPDS_FILENAME_FORMAT: "Format del nom de fitxer"
  STR_FMT_AUTHOR_TITLE: "Autor - Títol"
  STR_FMT_TITLE_AUTHOR: "Títol - Autor"
  STR_FMT_TITLE: "Títol"
@@ -1574,7 +1583,7 @@ index a5947617..cb8b12aa 100644
  STR_OPDS_SD_ROOT: "Arrel de la targeta SD"
  STR_MANAGE_FONTS: "Gestiona les fonts"
  STR_FONT_BROWSER: "Navegador de fonts"
-@@ -559,7 +561,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir el fitxer"
+@@ -559,7 +563,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir el fitxer"
  STR_FIRMWARE_WRITE_FAILED: "Ha fallat l'escriptura del firmware"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "No apaguis el dispositiu!"
  STR_RECOVERY_MODE: "Mode de recuperació"
@@ -1584,7 +1593,7 @@ index a5947617..cb8b12aa 100644
  STR_ENTER_WIFI_SSID: "Introdueix el nom de la xarxa (SSID)"
  STR_DBL_CLICK_PWR_LIGHT: "Doble pulsació d'encesa: llum"
 diff --git a/lib/I18n/translations/english.yaml b/lib/I18n/translations/english.yaml
-index c8bc1566..2e5391c2 100644
+index 0fe7f173..9dac4927 100644
 --- a/lib/I18n/translations/english.yaml
 +++ b/lib/I18n/translations/english.yaml
 @@ -182,6 +182,14 @@ STR_MOVE_FINISHED_TO_READ: "Move Finished Books to Read Folder"
@@ -1602,7 +1611,7 @@ index c8bc1566..2e5391c2 100644
  STR_LANGUAGE: "Language"
  STR_KEYBOARD_LAYOUTS: "Keyboard Layouts"
  STR_ABOUT: "About"
-@@ -613,7 +621,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "Cannot open file"
+@@ -615,7 +623,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "Cannot open file"
  STR_FIRMWARE_WRITE_FAILED: "Firmware write failed"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "Do not power off!"
  STR_RECOVERY_MODE: "Recovery Mode"
@@ -1611,7 +1620,7 @@ index c8bc1566..2e5391c2 100644
  
  STR_HOME_SHORTCUT: "Home"
  STR_HOME_BUTTON: "Home Button Gestures"
-@@ -688,3 +696,6 @@ STR_TAPS_AND_GESTURES: "Taps and gestures"
+@@ -690,3 +698,6 @@ STR_TAPS_AND_GESTURES: "Taps and gestures"
  STR_PAGE_TURN_LONG_PRESS: "Page turn long press"
  
  STR_POWER_DOUBLE_CLICK: "Double click"
@@ -1619,7 +1628,7 @@ index c8bc1566..2e5391c2 100644
 +STR_BATTERY_KIT: "Original kit (140 mAh)"
 +STR_BATTERY_EXTENDED: "Extended (1500 mAh)"
 diff --git a/lib/I18n/translations/romanian.yaml b/lib/I18n/translations/romanian.yaml
-index 134c68a6..b7a0ea05 100644
+index 134c68a6..e2584018 100644
 --- a/lib/I18n/translations/romanian.yaml
 +++ b/lib/I18n/translations/romanian.yaml
 @@ -84,6 +84,7 @@ STR_ORIENTATION: "Orientare lectură"
@@ -1638,7 +1647,12 @@ index 134c68a6..b7a0ea05 100644
  STR_GO_HOME_BUTTON: "Acasă"
  STR_SYNC_PROGRESS: "Progres sincronizare"
  STR_DELETE_CACHE: "Ştergere cache cărţi"
-@@ -325,6 +327,7 @@ STR_OPDS_FILENAME_FORMAT: "Format nume fișier"
+@@ -322,9 +324,12 @@ STR_STEP_HINT_FRONT: "Butoane frontale:"
+ STR_STEP_HINT_SIDE: "Butoane laterale:"
+ STR_OPDS_DOWNLOAD_FOLDER: "Dosar descărcări"
+ STR_OPDS_FILENAME_FORMAT: "Format nume fișier"
++STR_OPDS_FEED_ENTRY_LIMIT_FORMAT: "Se afișează %u din %u intrări"
++STR_OPDS_FEED_ITEMS_TRUNCATED: "Feed-ul a atins limita de afișare"
  STR_FMT_AUTHOR_TITLE: "Autor - Titlu"
  STR_FMT_TITLE_AUTHOR: "Titlu - Autor"
  STR_FMT_TITLE: "Titlu"
@@ -1647,7 +1661,7 @@ index 134c68a6..b7a0ea05 100644
  STR_AUTO_TURN_ENABLED: "Răsfoire automată: "
  STR_AUTO_TURN_PAGES_PER_MIN: "Pagini pe minut"
 diff --git a/lib/I18n/translations/spanish.yaml b/lib/I18n/translations/spanish.yaml
-index be768610..d9bdfab1 100644
+index be768610..57d7d0cf 100644
 --- a/lib/I18n/translations/spanish.yaml
 +++ b/lib/I18n/translations/spanish.yaml
 @@ -177,6 +177,14 @@ STR_MOVE_FINISHED_TO_READ: "Mover libros terminados a la carpeta Read"
@@ -1665,7 +1679,16 @@ index be768610..d9bdfab1 100644
  STR_LANGUAGE: "Idioma"
  STR_KEYBOARD_LAYOUTS: "Distribuciones de teclado"
  STR_CLEAR_READING_CACHE: "Borrar caché de lectura"
-@@ -442,6 +450,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Izq. (segundo botón)"
+@@ -310,6 +318,8 @@ STR_OPDS_HOLDS: "Reservas: %d"
+ STR_OPDS_HOLD_POSITION: "Posición en la cola: %d"
+ STR_OPDS_BY_AUTHOR: "de %s"
+ STR_OPDS_ABOUT_BOOK: "Sobre este libro"
++STR_OPDS_FEED_ENTRY_LIMIT_FORMAT: "Mostrando %u de %u entradas"
++STR_OPDS_FEED_ITEMS_TRUNCATED: "El feed ha llegado al límite de entradas"
+ STR_DETAILS: "Detalles"
+ STR_OPDS_PLACE_HOLD: "Reservar"
+ STR_LCP_PASSPHRASE: "Introduzca la contraseña del libro"
+@@ -442,6 +452,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Izq. (segundo botón)"
  STR_HW_ONEPAGE_RIGHT_LABEL: "Dcha. (tercer botón)"
  STR_HW_ONEPAGE_CONFIRM_LABEL: "Confirmar (cuarto botón)"
  STR_GO_TO_PERCENT: "Ir a %"
@@ -1673,7 +1696,7 @@ index be768610..d9bdfab1 100644
  STR_GO_HOME_BUTTON: "Volver al menú Inicio"
  STR_SYNC_PROGRESS: "Sincronizar progreso de lectura"
  STR_DELETE_CACHE: "Borrar caché del libro"
-@@ -511,6 +520,7 @@ STR_OPDS_FILENAME_FORMAT: "Formato del nombre de archivo"
+@@ -511,6 +522,7 @@ STR_OPDS_FILENAME_FORMAT: "Formato del nombre de archivo"
  STR_FMT_AUTHOR_TITLE: "Autor - Título"
  STR_FMT_TITLE_AUTHOR: "Título - Autor"
  STR_FMT_TITLE: "Título"
@@ -1681,7 +1704,7 @@ index be768610..d9bdfab1 100644
  STR_OPDS_SD_ROOT: "Raíz de la tarjeta SD"
  STR_AUTO_TURN_ENABLED: "Avance activado: "
  STR_AUTO_TURN_PAGES_PER_MIN: "Avance auto. (pág./min)"
-@@ -559,7 +569,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No se puede abrir el archivo"
+@@ -559,7 +571,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No se puede abrir el archivo"
  STR_FIRMWARE_WRITE_FAILED: "Falló la escritura del firmware"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "¡No apague el dispositivo!"
  STR_RECOVERY_MODE: "Modo de recuperación"
@@ -1690,7 +1713,7 @@ index be768610..d9bdfab1 100644
  STR_ADD_HIDDEN_NETWORK: "Añadir red oculta..."
  STR_ENTER_WIFI_SSID: "Introduce el nombre de la red (SSID)"
  STR_DBL_CLICK_PWR_LIGHT: "Doble pulsación de encendido: luz"
-@@ -683,3 +693,6 @@ STR_TAPS_AND_GESTURES: "Toques y gestos"
+@@ -683,3 +695,6 @@ STR_TAPS_AND_GESTURES: "Toques y gestos"
  STR_PAGE_TURN_LONG_PRESS: "Pulsación larga al pasar página"
  
  STR_POWER_DOUBLE_CLICK: "Doble pulsación"
@@ -1698,10 +1721,19 @@ index be768610..d9bdfab1 100644
 +STR_BATTERY_KIT: "Kit original (140 mAh)"
 +STR_BATTERY_EXTENDED: "Extendida (1500 mAh)"
 diff --git a/lib/I18n/translations/valencian.yaml b/lib/I18n/translations/valencian.yaml
-index 46293959..7b8cc757 100644
+index 46293959..1c4bc37e 100644
 --- a/lib/I18n/translations/valencian.yaml
 +++ b/lib/I18n/translations/valencian.yaml
-@@ -423,6 +423,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Esquerra (2n botó)"
+@@ -313,6 +313,8 @@ STR_OPDS_HOLDS: "Reserves: %d"
+ STR_OPDS_HOLD_POSITION: "Posició en la cua: %d"
+ STR_OPDS_BY_AUTHOR: "Autoria: %s"
+ STR_OPDS_ABOUT_BOOK: "Sobre este llibre"
++STR_OPDS_FEED_ENTRY_LIMIT_FORMAT: "Es mostren %u de %u entrades"
++STR_OPDS_FEED_ITEMS_TRUNCATED: "El canal ha arribat al límit d'entrades"
+ STR_DETAILS: "Detalls"
+ STR_OPDS_PLACE_HOLD: "Reserva"
+ STR_LCP_PASSPHRASE: "Introduïx la contrasenya del llibre"
+@@ -423,6 +425,7 @@ STR_HW_ONEPAGE_LEFT_LABEL: "Esquerra (2n botó)"
  STR_HW_ONEPAGE_RIGHT_LABEL: "Dreta (3r botó)"
  STR_HW_ONEPAGE_CONFIRM_LABEL: "Confirma (4t botó)"
  STR_GO_TO_PERCENT: "Ves al %"
@@ -1709,7 +1741,7 @@ index 46293959..7b8cc757 100644
  STR_GO_HOME_BUTTON: "Ves a l'inici"
  STR_SYNC_PROGRESS: "Sincronitza el progrés"
  STR_DELETE_CACHE: "Esborra la memòria cau del llibre"
-@@ -514,6 +515,7 @@ STR_OPDS_FILENAME_FORMAT: "Format del nom de fitxer"
+@@ -514,6 +517,7 @@ STR_OPDS_FILENAME_FORMAT: "Format del nom de fitxer"
  STR_FMT_AUTHOR_TITLE: "Autor - Títol"
  STR_FMT_TITLE_AUTHOR: "Títol - Autor"
  STR_FMT_TITLE: "Títol"
@@ -1717,7 +1749,7 @@ index 46293959..7b8cc757 100644
  STR_OPDS_SD_ROOT: "Arrel de la targeta SD"
  STR_MANAGE_FONTS: "Gestiona les fonts"
  STR_FONT_BROWSER: "Navegador de fonts"
-@@ -559,7 +561,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir l'arxiu"
+@@ -559,7 +563,7 @@ STR_FIRMWARE_FILE_OPEN_FAILED: "No es pot obrir l'arxiu"
  STR_FIRMWARE_WRITE_FAILED: "Ha fallat l'escriptura del firmware"
  STR_FIRMWARE_UPDATE_DO_NOT_POWER_OFF: "No apagues el dispositiu!"
  STR_RECOVERY_MODE: "Mode de recuperació"
@@ -1758,7 +1790,7 @@ index 6f5a56d7..a37f07b5 100644
    if (gpio.deviceIsX3() && mode == RefreshMode::HALF_REFRESH) {
      einkDisplay.requestResync(1);
 diff --git a/lib/hal/HalDisplay.h b/lib/hal/HalDisplay.h
-index 4f2badb2..250c2812 100644
+index 79413e20..10012660 100644
 --- a/lib/hal/HalDisplay.h
 +++ b/lib/hal/HalDisplay.h
 @@ -60,6 +60,10 @@ class HalDisplay {
@@ -1773,7 +1805,7 @@ index 4f2badb2..250c2812 100644
    // while the panel refreshes on its own. The framebuffer must stay untouched
    // until waitRefreshComplete(), and the caller must rebuild the differential
 diff --git a/lib/hal/HalGPIO.cpp b/lib/hal/HalGPIO.cpp
-index 5a8f7d0a..719d26a4 100644
+index 33c3887e..376453b2 100644
 --- a/lib/hal/HalGPIO.cpp
 +++ b/lib/hal/HalGPIO.cpp
 @@ -1,5 +1,6 @@
@@ -1783,7 +1815,7 @@ index 5a8f7d0a..719d26a4 100644
  #include <Logging.h>
  #include <PowerManager.h>
  #include <Preferences.h>
-@@ -21,6 +22,13 @@ constexpr char NVS_KEY_DEV_CACHED[] = "dev_det";    // 0=unknown, 1=x4, 2=x3
+@@ -23,6 +24,13 @@ constexpr char NVS_KEY_DEV_CACHED[] = "dev_det";    // 0=unknown, 1=x4, 2=x3
  
  enum class NvsDeviceValue : uint8_t { Unknown = 0, X4 = 1, X3 = 2 };
  
@@ -1797,7 +1829,7 @@ index 5a8f7d0a..719d26a4 100644
  NvsDeviceValue readNvsDeviceValue(const char* key, NvsDeviceValue defaultValue) {
    Preferences prefs;
    if (!prefs.begin(HW_NAMESPACE, true)) {
-@@ -315,6 +323,10 @@ bool HalGPIO::isUsbConnected() const {
+@@ -359,6 +367,10 @@ bool HalGPIO::isUsbConnected() const {
    // A charger IC that reports its input rail (BQ25896, SGM41562, M5 PMIC)
    // answers directly; otherwise infer from charging state, where charge
    // termination at 100% reads as "not connected".
@@ -1808,7 +1840,7 @@ index 5a8f7d0a..719d26a4 100644
    static const BatteryMonitor battery;
    bool known = false;
    const bool present = battery.isExternalPowerPresent(&known);
-@@ -322,6 +334,15 @@ bool HalGPIO::isUsbConnected() const {
+@@ -366,6 +378,15 @@ bool HalGPIO::isUsbConnected() const {
    return battery.isCharging();
  }
  
@@ -1824,7 +1856,7 @@ index 5a8f7d0a..719d26a4 100644
  bool HalGPIO::coldBootImpliesPowerButton() const {
    // Xteink-style power topology: the power button energizes the rail until
    // firmware latches it, so a no-USB POWERON can only be a still-held button
-@@ -332,7 +353,8 @@ bool HalGPIO::coldBootImpliesPowerButton() const {
+@@ -376,7 +397,8 @@ bool HalGPIO::coldBootImpliesPowerButton() const {
    // EEGO A4 misread them the same way once the charger terminates at 100%
    // (STAT inactive reads as "no USB").
    // The Metalio sleeps powered off and only its button turns it back on.
@@ -1835,10 +1867,10 @@ index 5a8f7d0a..719d26a4 100644
  
  HalGPIO::WakeupReason HalGPIO::getWakeupReason() const {
 diff --git a/lib/hal/HalGPIO.h b/lib/hal/HalGPIO.h
-index 75adbee1..3c539222 100644
+index afefb416..5763f81b 100644
 --- a/lib/hal/HalGPIO.h
 +++ b/lib/hal/HalGPIO.h
-@@ -160,6 +160,9 @@ class HalGPIO {
+@@ -163,6 +163,9 @@ class HalGPIO {
    // Check if USB is connected
    bool isUsbConnected() const;
  
@@ -2276,7 +2308,7 @@ index 57c4ed98..7339df8c 100644
    // the bus pads (no-op on SPI boards). Call only after all file users have
    // stopped; open HalFiles become invalid. A deep-sleep wake resets the MCU and
 diff --git a/platformio.ini b/platformio.ini
-index 41c17f31..95e03236 100644
+index 41c17f31..cbf6d75c 100644
 --- a/platformio.ini
 +++ b/platformio.ini
 @@ -4,7 +4,7 @@ build_cache_dir = .cache
@@ -2284,7 +2316,7 @@ index 41c17f31..95e03236 100644
  
  [crosspoint]
 -version = 2.1.0
-+version = 2.1.0-6
++version = 2.1.0-7
  
  [base]
  platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.311/platform-espressif32.zip
@@ -2616,7 +2648,7 @@ index 2f8e3705..75b60db5 100644
   private:
    static void screenTrampoline(UiScreen& screen, void* user);
 diff --git a/src/activities/browser/OpdsBookBrowserActivity.cpp b/src/activities/browser/OpdsBookBrowserActivity.cpp
-index 0f329e99..61846e73 100644
+index 5057fdcb..baa72eb4 100644
 --- a/src/activities/browser/OpdsBookBrowserActivity.cpp
 +++ b/src/activities/browser/OpdsBookBrowserActivity.cpp
 @@ -1,6 +1,7 @@
@@ -2627,7 +2659,7 @@ index 0f329e99..61846e73 100644
  #include <FontCacheManager.h>
  #include <FreeInkUIIcon.h>
  #include <GfxRenderer.h>
-@@ -50,6 +51,11 @@ constexpr int16_t PAGE_PREV = 1;
+@@ -53,6 +54,11 @@ constexpr int16_t PAGE_PREV = 1;
  constexpr int16_t PAGE_NEXT = 2;
  constexpr int16_t PAGE_LAST = 3;
  
@@ -2639,7 +2671,7 @@ index 0f329e99..61846e73 100644
  // Accept-Language from the reader's UI language, so servers that localize the
  // catalog (e.g. Lirtuel) return it translated. Primary subtag plus an English
  // fallback; derived from the exposed LANGUAGE_CODES table (e.g. "FR" -> "fr").
-@@ -125,6 +131,23 @@ void OpdsBookBrowserActivity::activateIndex(const int index) {
+@@ -128,6 +134,23 @@ void OpdsBookBrowserActivity::activateIndex(const int index) {
  }
  
  bool OpdsBookBrowserActivity::handleCustomInput() {
@@ -2663,7 +2695,7 @@ index 0f329e99..61846e73 100644
    if (state == State::BROWSING &&
        (!pageNextHref.empty() || !pagePrevHref.empty() || !pageFirstHref.empty() || !pageLastHref.empty())) {
      // On a paginated feed the side buttons belong to feed pages exclusively.
-@@ -289,7 +312,13 @@ void OpdsBookBrowserActivity::drawFooter() {
+@@ -327,7 +350,13 @@ void OpdsBookBrowserActivity::drawFooter() {
          confirmLabel = entries[nav.selected].purchase ? tr(STR_OPDS_BUY) : tr(STR_DOWNLOAD);
        }
        const char* searchLabel = (hasSearch() && nav.selected == 0) ? tr(STR_SEARCH) : tr(STR_DIR_UP);
@@ -2679,10 +2711,10 @@ index 0f329e99..61846e73 100644
      }
      case State::DOWNLOADING:
 diff --git a/src/activities/home/FileBrowserActivity.cpp b/src/activities/home/FileBrowserActivity.cpp
-index ad4c0a3f..21f3b5e5 100644
+index 3b4c0808..41568ed3 100644
 --- a/src/activities/home/FileBrowserActivity.cpp
 +++ b/src/activities/home/FileBrowserActivity.cpp
-@@ -601,7 +601,7 @@ bool FileBrowserActivity::handleButtons() {
+@@ -605,7 +605,7 @@ bool FileBrowserActivity::handleButtons() {
  }
  
  void FileBrowserActivity::render(RenderLock&& lock) {
@@ -3430,7 +3462,7 @@ index 83742560..1cf920bf 100644
    // Shared by every theme's drawButtonHints(): centres a hint label in its box,
    // wrapping to two lines rather than overflowing when it's too wide to fit.
 diff --git a/src/main.cpp b/src/main.cpp
-index 4a8ba569..eab14e16 100644
+index 9a853fa5..c73290ee 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
 @@ -58,8 +58,10 @@
@@ -3480,7 +3512,7 @@ index 4a8ba569..eab14e16 100644
  
    // Stop Bluetooth before plugin delivery can start WiFi; a timeout defers delivery.
    deepSleepInProgress = true;
-@@ -759,8 +781,11 @@ void setup() {
+@@ -755,8 +777,11 @@ void setup() {
    const auto recoveryButton = (BoardConfig::isX4Pro() || BoardConfig::isX4Classic()) ? MappedInputManager::Button::Down
                                                                                       : MappedInputManager::Button::Up;
    // The Picco has no second app slot to flash into (partitions_picco.csv).
@@ -3493,7 +3525,7 @@ index 4a8ba569..eab14e16 100644
  
    halTiltSensor.begin();
    halClock.begin();
-@@ -770,12 +795,42 @@ void setup() {
+@@ -766,12 +791,42 @@ void setup() {
  #else
    LOG_INF("MAIN", "Device: %s", BoardConfig::ACTIVE.name);
  #endif
@@ -3538,7 +3570,7 @@ index 4a8ba569..eab14e16 100644
      activityManager.goToFullScreenMessage("SD card error", EpdFontFamily::BOLD);
      return;
    }
-@@ -799,6 +854,7 @@ void setup() {
+@@ -795,6 +850,7 @@ void setup() {
      SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
    }
    SETTINGS.loadFromFile();
@@ -3546,7 +3578,7 @@ index 4a8ba569..eab14e16 100644
    // Push the saved timezone's POSIX rule into the clock (migrating the legacy
    // UTC-offset setting on first boot after the update).
    timezones::applyToClock();
-@@ -826,6 +882,7 @@ void setup() {
+@@ -822,6 +878,7 @@ void setup() {
    // Restore the monotonic clock floor before anything reads time() (event
    // timestamps, loan-expiry checks).
    trustedtime::init();
@@ -3554,7 +3586,7 @@ index 4a8ba569..eab14e16 100644
    bleturner::begin(pageturner::host, SETTINGS.ble);
  
    switch (wakeupReason) {
-@@ -848,8 +905,8 @@ void setup() {
+@@ -839,8 +896,8 @@ void setup() {
      case HalGPIO::WakeupReason::AfterUSBPower:
        // Most devices return to sleep after a USB-powered cold boot.
        LOG_DBG("MAIN", "Wakeup reason: After USB Power");
@@ -3565,7 +3597,7 @@ index 4a8ba569..eab14e16 100644
        // X4 Pro must stay awake so USB Serial/JTAG remains available after leaving
        // USB Drive and reconnecting the cable. Paper Mono has no armable GPIO wake
        // (its button is behind the PMIC). Metalio also needs native USB available
-@@ -993,8 +1050,15 @@ void setup() {
+@@ -984,8 +1041,15 @@ void setup() {
      gpio.update();
    }
  
@@ -3582,7 +3614,7 @@ index 4a8ba569..eab14e16 100644
  }
  
  #ifdef CROSSPOINT_SERIAL_TEST_HOOKS
-@@ -1051,6 +1115,7 @@ void loop() {
+@@ -1042,6 +1106,7 @@ void loop() {
  
    // After the exclusive-storage return: it saves settings to the SD card.
    handleSlideSwitch();
@@ -3590,7 +3622,7 @@ index 4a8ba569..eab14e16 100644
    halTiltSensor.update(SETTINGS.tiltPageTurn, SETTINGS.orientation, activityManager.isReaderActivity());
  
    // Under the render lock, so a step never overlaps the themes' gauge reads.
-@@ -1100,7 +1165,18 @@ void loop() {
+@@ -1091,7 +1156,18 @@ void loop() {
                                      : key == "NEXT"  ? RemoteButton::Next
                                      : key == "PREV"  ? RemoteButton::Previous
                                                       : RemoteButton::None;
@@ -3610,7 +3642,7 @@ index 4a8ba569..eab14e16 100644
          remoteActed |= accepted;
          logSerial.print(accepted ? "KEY_OK\n" : "KEY_ERR\n");
        } else if (cmd == "LIGHT" || cmd.startsWith("LIGHT ")) {
-@@ -1166,7 +1242,94 @@ void loop() {
+@@ -1157,7 +1233,94 @@ void loop() {
            debugWifiStartedAt = millis();
          }
  #endif
@@ -3705,7 +3737,7 @@ index 4a8ba569..eab14e16 100644
      }
    }
  
-@@ -1204,14 +1367,13 @@ void loop() {
+@@ -1195,14 +1358,13 @@ void loop() {
    }
  
    // Check for any user activity (button press or release) or active background work
@@ -3721,7 +3753,7 @@ index 4a8ba569..eab14e16 100644
      powerManager.setPowerSaving(false);  // Restore normal CPU frequency on user activity
    }
  
-@@ -1263,7 +1425,15 @@ void loop() {
+@@ -1254,7 +1416,15 @@ void loop() {
  #else
    const unsigned long sleepTimeoutMs = SETTINGS.getSleepTimeoutMs();
  #endif
@@ -3738,7 +3770,7 @@ index 4a8ba569..eab14e16 100644
      LOG_DBG("SLP", "Auto-sleep triggered after %lu ms of inactivity", sleepTimeoutMs);
      enterDeepSleep(true);
      // This should never be hit as `enterDeepSleep` calls esp_deep_sleep_start
-@@ -1291,10 +1461,10 @@ void loop() {
+@@ -1282,10 +1452,10 @@ void loop() {
    // A completed long hold stays consumed even when sleep is temporarily blocked.
    if (mappedInputManager.wasPowerReleaseConsumed()) return;
  
@@ -3753,7 +3785,7 @@ index 4a8ba569..eab14e16 100644
    if ((SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::SLEEP ||
         SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::IGNORE) &&
        loopStartTime >= allowSleepAt && mappedInputManager.wasPowerSingleClick()) {
-@@ -1317,14 +1487,36 @@ void loop() {
+@@ -1308,14 +1478,36 @@ void loop() {
      }
    }
  
@@ -3792,7 +3824,7 @@ index 4a8ba569..eab14e16 100644
    }
  
    const unsigned long activityStartTime = millis();
-@@ -1334,6 +1526,31 @@ void loop() {
+@@ -1325,6 +1517,31 @@ void loop() {
    // time, so it is not counted toward auto-sleep.
    lastActivityTime += activityDuration;
  

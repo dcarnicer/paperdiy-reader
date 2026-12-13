@@ -202,8 +202,8 @@ git add freeink-sdk && git commit -m "chore: vendor pristine SDK for patch basel
 
 | Patch | Base (destino) | Contenido |
 |---|---|---|
-| `patches/sdk.patch` | FreeInk SDK `19a5bcce` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería |
-| `patches/firmware.patch` | CrossPoint `7286c815` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, teclado de Ir a % en dos botones, batería; envs `ws397` y `ws397-test` del fork |
+| `patches/sdk.patch` | FreeInk SDK `ebbd3f59` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería |
+| `patches/firmware.patch` | CrossPoint `e204e686` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, teclado de Ir a % en dos botones, batería; envs `ws397` y `ws397-test` del fork |
 | `patches/paperdiy-support.patch` | ambos | concatenación de los dos anteriores |
 
 Orden de aplicación: `sdk.patch` y luego `firmware.patch`. Hasta regenerarlos
