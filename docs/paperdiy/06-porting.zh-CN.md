@@ -355,4 +355,4 @@ PaperDIY 在 GPIO48 上提供 `CARD_DET`，低电平有效。`SdPins.detect` 将
 - [ ] 旋转/LUT/残影调整。
 - [ ] 电流/续航测量。
 - [ ] 两键 UX 打磨。
-- [ ] 发布。
+- [x] 已在 GitHub 和 M5Burner 发布（见 `CHANGELOG.md`）。

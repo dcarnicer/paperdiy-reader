@@ -446,4 +446,4 @@ proceso de sync están en
 - [ ] Ajuste de rotación/LUT/ghosting.
 - [ ] Medición de consumo/autonomía.
 - [ ] UX de 2 botones pulida.
-- [ ] Release.
+- [x] Releases en GitHub y M5Burner (ver `CHANGELOG.md`).

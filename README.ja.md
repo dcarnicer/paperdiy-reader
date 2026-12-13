@@ -4,52 +4,63 @@
 
 **M5Stack PaperDIY**（ESP32-S3 + 4.7 インチ ED047TC1 電子ペーパー、
 960×540、16 階調）向けの高機能リーディングファームウェアです。
-[CrossPoint Reader 2.0](https://github.com/crosspoint-reader/crosspoint-reader)
-（MIT）をベースにしています。目的は POC ではなく、ライブラリ、設定、フォント、
+[CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)
+2.1（`develop` ブランチ、MIT）をベースにしています。目的は POC ではなく、ライブラリ、設定、フォント、
 辞書、同期、OPDS/Calibre など、毎日使える電子書籍リーダーにすることです。
 
 `2.0.0-12` からは、実験的に **Waveshare ESP32-S3-ePaper-3.97** でも動作します
 （[Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397実験的) を参照）。
 
-> **状態：** ファームウェアは**実機の PaperDIY でビルド、起動、EPUB の
-> 読書まで確認済み**です。
-> 検証（2026-11-04）：CrossPoint `308cd522` への同期後、起動、画面/UI、
-> ホーム、復帰、A/B ボタン、バッテリー、SD、ナビゲーションが正常でした。
-> `5d731041` 同期のスモークテスト（2026-11-06）：起動、ホーム、A/B、
-> About の SD サイズ/使用量/空き容量とバッテリー。
-> `818a1540` 同期と依存スタックのスモークテスト（2026-11-08）：起動、
-> ホーム、メニュー、リーダー、ページ送り、画面の向き、USB MSC、StarDict
-> 辞書。`f8db833f` 同期のスモークテスト（2026-11-09）：起動、ホーム、
-> リーダー、A/B での複数単語の切り抜き、リンク選択、画面の向き、About、
-> USB MSC。スリープ/復帰は再確認していませんが、電源経路は変わっていません。
-> `8276d518` 同期のスモークテスト（2026-11-10）：起動、ホーム、A/B、
-> リーダーのページ送り、OTA 確認（更新なし）、フォントのダウンロードと
-> インストール、画面の向き、OPDS ダウンロード、USB MSC（DABI、書き込み/
-> 取り出し）、BLE の有効化/スキャン、Calibre サーバー起動。残り：
-> ゴースト/バッテリー持続、スリープ/復帰、BLE の実ペアリング、Calibre の
-> 完全送信、OTA の完全インストール。
-> `fa17b9ca` 同期のスモークテスト（2026-11-12）：`make smoke` PASS 25 ステップ
-> （ホーム、ファイルブラウザー、リーダー、TOC、リンク、脚注、切り抜き、
-> 辞書）。`2.0.0-5` の本番ビルドを書き込み、ホームで起動することを確認。
-> 残り：ゴースト/バッテリー持続、スリープ/復帰、BLE の実ペアリング、
-> Calibre の完全送信、OTA の完全インストール。
-> EPUB 読書、Wi-Fi、Web UI、書籍転送は 2026-10-28 に検証済みです。
-> Calibre ワイヤレスと OTA は 2026-11-04 に検証済みです。OPDS（Project
-> Gutenberg）は 2026-11-05 に検証済みです。自動スリープと表紙のスリープ
-> 画面も 2026-11-05 に検証済みです。長時間読書は 2026-11-06 に 250+
-> ページめくりをエラー・リークなしで確認しました。KOReader Sync は
-> 2026-11-06 にローカル KOSync サーバーで検証済みです。残りは BLE
-> リモコンのペアリング、スリープ電流、残像の実機目視確認です。`make smoke`
-> は `2.1.0-5` のツリー（sync `1fc308cb`、2026-12-02）で PaperDIY により完全実行済みです
-> （run `20261204-124639`）。Waveshare 3.97 の最後の smoke は `2.1.0-3`
-> （run `20261130-125000`）です。詳細は
-> [`docs/paperdiy/06-porting.md`](docs/paperdiy/06-porting.md) を参照。
+> **状態：** ファームウェアは実機の PaperDIY でビルド・起動でき、読書に
+> 使われています。最新リリース：
+> [`2.1.0-7`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-10）。ベースは
+> CrossPoint `2.1.0`（`7286c815`）と FreeInk SDK `19a5bcce` で、M5Burner と
+> M5Launcher のカタログにも掲載されています。`make smoke`（25 ステップ）は
+> PaperDIY と Waveshare 3.97 の両方で PASS しました。
+>
+> 実機で検証済み：画面、ボタン、バッテリー、SD、Wi-Fi、Web UI、EPUB 読書、
+> OPDS、Calibre ワイヤレス、KOReader Sync、OTA、USB ドライブ、StarDict 辞書、
+> 表紙付きの自動スリープ、エラーやリークのない 250+ ページの連続読書。残り：
+> 実際の BLE リモコンとのペアリング、スリープ電流の測定、長時間読書後の
+> 残像の目視確認。検証の履歴は [`CHANGELOG.md`](CHANGELOG.md)（スペイン語）、
+> [`docs/paperdiy/06-porting.ja.md`](docs/paperdiy/06-porting.ja.md)、
+> [`docs/paperdiy/12-serial-testing.md`](docs/paperdiy/12-serial-testing.md)
+> （スペイン語）にあります。
 >
 > **ダウンストリームフォーク：** `main` は `upstream/develop` のミラーで、
 > `paperdiy` が作業ブランチです。`freeink-sdk` はリポジトリに同梱している
 > ため、サブモジュールなしでクローンしてビルドできます。詳細は
 > [`docs/paperdiy/10-fork-maintenance.md`](docs/paperdiy/10-fork-maintenance.md)
 > を参照。
+
+## インストール
+
+PaperDIY の場合：
+
+- **M5Burner**（いちばん簡単）：*M5Stack PaperDIY* を選び、
+  **CrossPoint for PaperDIY (community port)** を探します。ボードに別の
+  ファームウェアが入っている場合は先に *Erase* を押し、次に *Burn* を
+  押します。
+- **M5Launcher**：`M5Launcher > OTA` からインストールします。
+  [M5Launcher](#m5launcher) を参照。
+- **esptool**：[最新リリース](https://github.com/dcarnicer/paperdiy-reader/releases/latest) から
+  `crosspoint-paperdiy-latest.bin` をダウンロードし、ボードをダウンロード
+  モードにして（赤い LED が点滅するまで電源ボタンを約 10 秒押し続ける）、
+  `0x0` に書き込みます（以前のファームウェアの設定は消えますが、SD の書籍は
+  消えません）：
+
+  ```bash
+  esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-paperdiy-latest.bin
+  ```
+
+`.epub` 書籍を入れた FAT32/exFAT の microSD カードを挿して電源を入れます。
+以降のバージョンは `Check for Updates`（UI は英語表示）で入手するか、
+リリースの `crosspoint-paperdiy-<version>-ota.bin` を SD のルートにコピーして
+`SD Card Firmware Update` を使います。M5Launcher 環境ではリーダーは通知する
+だけなので、Launcher から更新してください。
+
+Waveshare 3.97 には専用のイメージがあります。
+[該当セクション](#waveshare-esp32-s3-epaper-397実験的) を参照。
 
 ## このリポジトリについて
 
@@ -134,7 +145,7 @@ CrossPoint は 2 ボタン専用の `InputStyle::DigitalTwoButton` を使用し�
 コンテキストショートカット、**BLE ページ送り**（ビルド済み）により、
 リモコンやスマートフォンでページを送れるようにする予定です。
 
-## 含まれる機能（CrossPoint 2.0 由来）
+## 含まれる機能（CrossPoint 2.1 由来）
 
 - **EPUB 2/3 エンジン**：CSS、画像、ハイフネーション、カーニング、表、
   脚注、章ナビゲーション、CJK ルビ、RTL、フォーカスモード、画面の向き。
@@ -230,6 +241,31 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX \
   read_flash 0 0x1000000 paperdiy-original.bin
 ```
 
+### M5Launcher
+
+[M5Launcher](https://github.com/bmorcelli/Launcher) 3.0.0 以降（PaperDIY
+移植版）では、`M5Launcher > OTA` から
+**CrossPoint for PaperDIY (community port)** をインストールするか、
+リリースの完全イメージ `crosspoint-paperdiy-latest.bin` を SD カード
+（`SD > Install`）、WebUI、お気に入りからインストールできます。M5Burner で
+公開しているものと同じイメージで、Launcher はアプリ部分だけをコピーします。
+
+> **Launcher 環境での OTA：** M5Launcher 環境では、リーダーは自分自身を
+> 更新しません。`Check for Updates` は Launcher のカタログに新しい
+> バージョンがあることを知らせるだけです。`M5Launcher > OTA` から
+> インストールし、**その後で古いコピーを削除してください**。Launcher は
+> 各バージョンを古いバージョンの隣にインストールするためです。Launcher を
+> 入れたまま `firmware.bin` を `0x10000` に書き込まないでください。
+
+リーダーは Launcher を検出し、`Settings > System > Exit to M5Launcher` を
+表示します。OTA パーティションは Launcher が管理するため、SD カードからの
+ファームウェア更新は表示されません。Launcher の画面を通らずにリーダーを
+復帰させるには、Launcher の `CFG > GPIO on boot starts Launcher` を A に
+設定します。こうすると、電源投入時に A を押しているときだけ Launcher が
+表示されます。詳細は
+[`docs/paperdiy/13-m5launcher.en.md`](docs/paperdiy/13-m5launcher.en.md)
+（英語）を参照。
+
 ## Waveshare ESP32-S3-ePaper-3.97（実験的）
 
 [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
@@ -285,10 +321,10 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 │   └── libs/hardware/
 │       ├── BoardConfig/  # M5PAPER_DIY + M5Pm1
 │       └── BoardPaperDiy/# ED047TC1 バス、PM1 レール、電源オフ
-├── docs/paperdiy/        # 調査、ハードウェア、ロードマップ、移植
+├── docs/paperdiy/        # 調査、ハードウェア、ロードマップ、移植、Waveshare 3.97
 ├── docs/upstream/        # CrossPoint の元 README/ユーザーガイド
 ├── hardware/3d/          # 3D ケース（v21 と Complete Kit 改造版）
-├── platformio.ini        # `paperdiy` 環境
+├── platformio.ini        # `paperdiy` と `ws397` 環境（+ `-test`）
 └── Makefile
 ```
 
@@ -312,7 +348,10 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 - [フォークの維持と上流の更新](docs/paperdiy/10-fork-maintenance.md)
 - [issue #4005 向けコメント草稿](docs/paperdiy/11-upstream-note.md)
 - [USB テスト（スペイン語）](docs/paperdiy/12-serial-testing.md)
+- [M5Launcher（英語）](docs/paperdiy/13-m5launcher.en.md)
+- [決定的なハードウェア回帰テスト（スペイン語）](docs/paperdiy/14-device-regression.md)
 - [Waveshare ESP32-S3-ePaper-3.97、実験的（スペイン語）](docs/paperdiy/15-waveshare-397.md)
+- [サイズと性能のレビュー、2.1.0-7（スペイン語）](docs/paperdiy/16-revision-tamano-rendimiento.md)
 
 ## 既知の制限
 
@@ -333,8 +372,8 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
   （`CROSSPOINT_OTA_RELEASES_URL`）を確認し、`crosspoint-paperdiy-<version>-ota.bin`
   （`CROSSPOINT_OTA_ASSET_FORMAT`）をダウンロードします。どちらも
   `platformio.ini` で設定します。
-- CrossPoint 2.0 は開発ブランチ（2.0.0）であり、安定版の 1.6.x では
-  ありません。
+- ベースは CrossPoint の `develop` ブランチ（`2.1.0`）で、上流の安定版
+  リリース（最新は `2.0.0`）ではありません。
 
 ## クレジットとライセンス
 

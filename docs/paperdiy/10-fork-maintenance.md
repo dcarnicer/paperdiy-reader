@@ -339,8 +339,10 @@ SDK `fe8d01fd` → `19a5bcce`; M5GFX `0.3.0` → `0.3.1`. Mantiene CrossPoint
   probar cuando la release esté publicada.
 - M5Burner: `2.1.0-7` enviada el 10/12/2026 desde la web (versión, notas,
   enlace, `crosspoint-paperdiy-latest.bin` de la release y la portada
-  `m5burner/cover.png`). El panel la marca *Pending* hasta la revisión; el
-  catálogo no se actualiza con el tag.
+  `m5burner/cover.png`) y publicada el 11/12/2026; comprobada en LauncherHub
+  el 13/12/2026. LauncherHub replica M5Burner, así que el aviso de
+  actualización del lector bajo M5Launcher ya la ve. El catálogo no se
+  actualiza con el tag.
 
 ## Release `2.1.0-6` (07/12/2026)
 

@@ -438,4 +438,4 @@ process are in [`10-fork-maintenance.md`](10-fork-maintenance.md).
 - [ ] Rotation/LUT/ghosting tuning.
 - [ ] Current/battery-life measurement.
 - [ ] Polished 2-button UX.
-- [ ] Release.
+- [x] Releases on GitHub and M5Burner (see `CHANGELOG.md`).

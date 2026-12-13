@@ -21,7 +21,10 @@
 11. [维护 fork 与更新上游](10-fork-maintenance.md)
 12. [issue #4005 评论草稿](11-upstream-note.md)
 13. [USB 测试](12-serial-testing.md)（西班牙语）
-14. [Waveshare ESP32-S3-ePaper-3.97（实验性）](15-waveshare-397.md)（西班牙语）
+14. [M5Launcher](13-m5launcher.en.md)（英文）— [Español](13-m5launcher.md)
+15. [确定性硬件回归测试](14-device-regression.md)（西班牙语）
+16. [Waveshare ESP32-S3-ePaper-3.97（实验性）](15-waveshare-397.md)（西班牙语）
+17. [体积与性能审查（2.1.0-7）](16-revision-tamano-rendimiento.md)（西班牙语）
 
 ## 一句话状态
 
@@ -29,7 +32,7 @@
 EPUB 阅读、OPDS 和 Calibre 无线传输）。自动休眠和封面休眠画面也已验证。
 长时间阅读于 2026-11-06 完成 250+ 次翻页，无错误、无泄漏。KOReader Sync
 已于 2026-11-06 通过本地 KOSync 服务器验证。仍待完成：配对 BLE 遥控器、
-休眠电流，以及残影的实机目视检查。`2.1.0-5` 树（sync `1fc308cb`，2026-12-02）
-的完整 `make smoke` 已在 PaperDIY 上通过（run `20261204-124639`）；
-Waveshare 3.97 最近一次 smoke 是 `2.1.0-3`（run `20261130-125000`）。请从
-`06-porting.md` 开始。
+休眠电流，以及残影的实机目视检查。`2.1.0-7` 发布树（sync `7286c815`，
+2026-12-10）的完整 `make smoke`（25 步）已在 PaperDIY（run `20261210-204000`）
+和 Waveshare 3.97（run `20261210-211421`）上通过。请从 `06-porting.zh-CN.md`
+开始。
