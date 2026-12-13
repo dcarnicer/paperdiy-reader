@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `7286c815` / FreeInk SDK `19a5bcce`
-(10/12/2026).
+Última sincronización: CrossPoint `e204e686` / FreeInk SDK `ebbd3f59`
+(13/12/2026).
 
 ## Ramas y remotos
 
@@ -339,8 +339,10 @@ SDK `fe8d01fd` → `19a5bcce`; M5GFX `0.3.0` → `0.3.1`. Mantiene CrossPoint
   probar cuando la release esté publicada.
 - M5Burner: `2.1.0-7` enviada el 10/12/2026 desde la web (versión, notas,
   enlace, `crosspoint-paperdiy-latest.bin` de la release y la portada
-  `m5burner/cover.png`). El panel la marca *Pending* hasta la revisión; el
-  catálogo no se actualiza con el tag.
+  `m5burner/cover.png`) y publicada el 11/12/2026; comprobada en LauncherHub
+  el 13/12/2026. LauncherHub replica M5Burner, así que el aviso de
+  actualización del lector bajo M5Launcher ya la ve. El catálogo no se
+  actualiza con el tag.
 
 ## Release `2.1.0-6` (07/12/2026)
 
@@ -651,7 +653,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.1.0`, `7286c815`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `e204e686`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es

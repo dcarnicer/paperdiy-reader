@@ -4,51 +4,64 @@
 
 Feature-rich reading firmware for the **M5Stack PaperDIY** (ESP32-S3 + 4.7"
 ED047TC1 E Ink panel, 960×540, 16 grays), built on
-[CrossPoint Reader 2.0](https://github.com/crosspoint-reader/crosspoint-reader)
-(MIT). The goal is not a POC: it is an e-reader with a library, settings, fonts,
-a dictionary, sync, OPDS/Calibre and everything else that makes the device
-usable every day.
+[CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)
+2.1 (`develop` branch, MIT). The goal is not a POC: it is an e-reader with a
+library, settings, fonts, a dictionary, sync, OPDS/Calibre and everything else
+that makes the device usable every day.
 
 From `2.0.0-12` it also runs, experimentally, on the
 **Waveshare ESP32-S3-ePaper-3.97** (see
 [Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397-experimental)).
 
-> **Status:** the firmware **builds, boots and reads EPUB on a real PaperDIY**.
-> Validation (2026-11-04): boot, screen/UI, Home, wake, A/B buttons, battery,
-> SD and navigation OK after syncing to CrossPoint `308cd522`.
-> `5d731041` sync smoke (2026-11-06): boot, Home, A/B and About with SD
-> size/used/free and battery.
-> `818a1540` sync and dependency-stack smoke (2026-11-08): boot, Home, menus,
-> reader, pagination, orientations, USB MSC and StarDict dictionary.
-> `f8db833f` sync smoke (2026-11-09): boot, Home, reader, multi-word clipping
-> with A/B, link selector, orientation, About and USB MSC. Sleep/wake was not
-> repeated; the power path is unchanged.
-> `8276d518` sync smoke (2026-11-10): boot, Home, A/B, reader page turns, OTA
-> check (no updates), font download/install, orientation, OPDS download, USB
-> MSC (DABI, write/eject), BLE enable/scan and Calibre server startup. Pending:
-> ghosting/battery life, sleep/wake, real BLE pairing, a full Calibre transfer
-> and a full OTA install.
-> `fa17b9ca` sync smoke (2026-11-12): `make smoke` PASS 25 steps (Home, file
-> browser, reader, TOC, links, footnote, clipping and dictionary); the
-> `2.0.0-5` production build was flashed and boots to Home. Pending:
-> ghosting/battery life, sleep/wake, real BLE pairing, a full Calibre transfer
-> and a full OTA install.
-> EPUB reading, Wi-Fi, web UI and book transfer were validated on 2026-10-28.
-> Calibre wireless and OTA were validated on 2026-11-04. OPDS (Project
-> Gutenberg) was validated on 2026-11-05. Auto-sleep and the cover sleep
-> screen were validated on 2026-11-05. Long reading: 250+ page turns without
-> errors or leaks on 2026-11-06. KOReader Sync was validated against a local
-> KOSync server on 2026-11-06. Pending: pairing a BLE remote, sleep current and
-> a physical visual review of ghosting. Full `make smoke` passed on the
-> `2.1.0-5` tree (sync `1fc308cb`, 2026-12-02) on the PaperDIY (run
-> `20261204-124639`); the last Waveshare 3.97 smoke is the `2.1.0-3` one
-> (run `20261130-125000`). See
-> [`docs/paperdiy/06-porting.md`](docs/paperdiy/06-porting.md).
+> **Status:** the firmware builds, boots and is used for reading on a real
+> PaperDIY. Latest release:
+> [`2.1.0-7`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
+> (2026-12-10), on CrossPoint `2.1.0` (`7286c815`) and FreeInk SDK
+> `19a5bcce`; it is also in the M5Burner and M5Launcher catalog. Its
+> `make smoke` (25 steps) passed on a PaperDIY and on a Waveshare 3.97.
+>
+> Validated on hardware: screen, buttons, battery, SD, Wi-Fi, web UI, EPUB
+> reading, OPDS, Calibre wireless, KOReader Sync, OTA, USB drive, StarDict
+> dictionary, auto-sleep with the cover screen and a 250+ page reading run
+> without errors or leaks. Pending: pairing a real BLE remote, measuring sleep
+> current and a visual check of ghosting after long reading. The validation
+> history is in [`CHANGELOG.md`](CHANGELOG.md) (Spanish),
+> [`docs/paperdiy/06-porting.en.md`](docs/paperdiy/06-porting.en.md) and
+> [`docs/paperdiy/12-serial-testing.md`](docs/paperdiy/12-serial-testing.md)
+> (Spanish).
 >
 > **Downstream fork:** `main` mirrors `upstream/develop`; `paperdiy` is our
 > working branch. The `freeink-sdk` SDK is vendored so the repo can be cloned
 > and built without submodules. See
 > [`docs/paperdiy/10-fork-maintenance.md`](docs/paperdiy/10-fork-maintenance.md).
+
+## Install
+
+On the PaperDIY:
+
+- **M5Burner** (easiest): choose *M5Stack PaperDIY*, find
+  **CrossPoint for PaperDIY (community port)**, press *Erase* if the board
+  has another firmware, then *Burn*.
+- **M5Launcher**: install it from `M5Launcher > OTA`; see
+  [M5Launcher](#m5launcher).
+- **esptool**: download `crosspoint-paperdiy-latest.bin` from the
+  [latest release](https://github.com/dcarnicer/paperdiy-reader/releases/latest),
+  put the board in download mode (hold power ~10 s until the red LED blinks)
+  and write it at `0x0` (this erases the previous firmware's settings, not the
+  books on the SD):
+
+  ```bash
+  esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-paperdiy-latest.bin
+  ```
+
+Insert a FAT32/exFAT microSD card with `.epub` books and power on. Later
+versions arrive through `Check for Updates`, or by copying the release's
+`crosspoint-paperdiy-<version>-ota.bin` to the SD root
+(`SD Card Firmware Update`). Under M5Launcher the reader only notifies you;
+update from Launcher.
+
+The Waveshare 3.97 has its own images; see
+[its section](#waveshare-esp32-s3-epaper-397-experimental).
 
 ## Why this repo
 
@@ -132,7 +145,7 @@ Navigation is the main hardware limitation. The plan includes button remapping,
 contextual shortcuts and **BLE page turner** (already compiled) so pages can
 be turned with a remote or a phone.
 
-## What's included (inherited from CrossPoint 2.0)
+## What's included (inherited from CrossPoint 2.1)
 
 - **EPUB 2/3 engine**: CSS, images, hyphenation, kerning, tables, footnotes,
   chapter navigation, CJK ruby, RTL, focus mode, orientation.
@@ -301,10 +314,10 @@ Details, flashing, backup and limitations in
 │   └── libs/hardware/
 │       ├── BoardConfig/  # M5PAPER_DIY + M5Pm1
 │       └── BoardPaperDiy/# ED047TC1 bus, PM1 rail, power-off
-├── docs/paperdiy/        # research, hardware, roadmap, port
+├── docs/paperdiy/        # research, hardware, roadmap, port, Waveshare 3.97
 ├── docs/upstream/        # original CrossPoint README/user guide
 ├── hardware/3d/          # 3D case (v21 and complete-kit remix)
-├── platformio.ini        # `paperdiy` environment
+├── platformio.ini        # `paperdiy` and `ws397` environments (+ `-test`)
 └── Makefile
 ```
 
@@ -330,7 +343,9 @@ The detailed documentation is in Spanish. The
 - [Draft comment for issue #4005](docs/paperdiy/11-upstream-note.md)
 - [USB testing (Spanish)](docs/paperdiy/12-serial-testing.md)
 - [M5Launcher](docs/paperdiy/13-m5launcher.en.md)
+- [Deterministic hardware regression (Spanish)](docs/paperdiy/14-device-regression.md)
 - [Waveshare ESP32-S3-ePaper-3.97, experimental (Spanish)](docs/paperdiy/15-waveshare-397.md)
+- [Size and performance review, 2.1.0-7 (Spanish)](docs/paperdiy/16-revision-tamano-rendimiento.md)
 
 ## Known limitations
 
@@ -350,7 +365,8 @@ The detailed documentation is in Spanish. The
   (`CROSSPOINT_OTA_RELEASES_URL`) and downloads
   `crosspoint-paperdiy-<version>-ota.bin` (`CROSSPOINT_OTA_ASSET_FORMAT`); both
   are set in `platformio.ini`.
-- CrossPoint 2.0 is the development branch (2.0.0), not the stable 1.6.x.
+- The base is CrossPoint's `develop` branch (`2.1.0`), not an upstream stable
+  release (the latest is `2.0.0`).
 
 ## Credits and license
 

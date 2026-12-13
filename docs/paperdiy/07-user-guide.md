@@ -53,8 +53,11 @@ antes de abrir el menú; es un compromiso de UX pendiente de decidir.
 - La home muestra recientes/portadas; el navegador de archivos permite entrar
   en carpetas.
 - B largo sobre un libro abre el menú (abrir, detalles, borrar, etc.).
-- Los metadatos y portadas se cachean en `/.crosspoint/`; si algo queda raro,
-  borra esa carpeta y se regenera.
+- Los metadatos y portadas se cachean en `/.crosspoint/`. Si un libro se ve
+  raro, usa `Borrar caché del libro` en el menú del lector; para todos,
+  `Ajustes > Lector > Borrar caché de lectura` (pierde las posiciones de
+  lectura). No borres la carpeta entera: también guarda ajustes, marcadores,
+  recortes y sesiones de lectura.
 - En Ajustes > Biblioteca, `Recientes: solo abiertos` limita la pestaña
   Recientes a los libros que ya has abierto.
 
@@ -195,8 +198,8 @@ primera consulta puede tardar unos segundos porque recorre la FAT.
 | No despierta | ¿el botón está bien? ¿`ext1` GPIO3/4? |
 | Batería rara | mirar `About > Battery` (VBAT/estado) o el log `[PWR] Battery:`; recalibrar si se cambia la celda |
 | Wi-Fi no conecta | 2,4 GHz, contraseña, AP aislado; probar hotspot |
-| Libro no abre | EPUB válido, tamaño, RAM; borrar caché del libro |
-| UI rara tras update | borrar `/.crosspoint/` y reiniciar |
+| Libro no abre | EPUB válido, tamaño, RAM; `Ajustes > Lector > Borrar caché de lectura` |
+| UI rara tras update | `Ajustes > Lector > Borrar caché de lectura`; si sigue, saca `/.crosspoint/settings.json` de la SD (ajustes de fábrica) y reinicia |
 
 ## Recuperación
 

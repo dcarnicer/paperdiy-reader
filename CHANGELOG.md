@@ -1,5 +1,47 @@
 # Changelog
 
+## 2.1.0-8 — 2026-12-13
+
+Sincronización con CrossPoint `e204e686` (10 commits desde `7286c815`) y
+FreeInk SDK `ebbd3f59` (14 commits desde `19a5bcce`). Mantiene CrossPoint
+`2.1.0`.
+
+- CrossPoint: la caché de cada EPUB se nombra con la ruta, el tamaño y la
+  fecha del fichero (`epub_<hash>_<tamaño>_<fecha>`), para que un libro
+  sustituido por otro con el mismo nombre no herede la caché vieja (#4766). La
+  caché anterior se mueve al nombre nuevo la primera vez que el lector usa el
+  libro (al abrirlo o al mostrar su portada en Home): conserva el progreso,
+  pero los capítulos se vuelven a paginar una vez (#4789). Ese primer uso
+  (también el primer Home tras actualizar, con el libro más reciente) puede
+  tardar unos segundos más sin aviso en pantalla. Si el fichero
+  cambia de tamaño o de fecha (por ejemplo, al volver a copiarlo), el libro
+  empieza con una caché nueva y la vieja se queda en la SD.
+- OPDS: aviso al pie cuando un feed tiene más entradas de las que se pueden
+  mostrar (#4767; dos cadenas nuevas traducidas a ES/CA/VA/RO).
+- Sesiones de lectura (CrossPoint Sync, #4768): cada subida añade la hora del
+  lector para que el servidor corrija un reloj adelantado. La PaperDIY, sin
+  RTC, sigue fechando las sesiones con la hora de red; la Waveshare 3.97 usa
+  su PCF85063 si tiene una fecha válida.
+- Imágenes: el tramado usa los grises que declara cada panel (#4774). La
+  PaperDIY y la Waveshare 3.97 declaran el reparto uniforme de siempre, así
+  que sus imágenes, portadas y nombres de caché no cambian.
+- Botón de power (#4765): al despertar con él hay que mantenerlo hasta 400 ms
+  después del arranque, salvo con «Pulsación corta = Suspender». En la PaperDIY
+  no cambia nada, porque el power lo gestiona el PM1 y no es un GPIO; en la
+  Waveshare 3.97 afecta a BOOT, que hace de power.
+- Sin efecto en PaperDIY ni ws397: táctil GT911 (#4773) y `WIFI_FAST_SCAN` en
+  ESP32-C3, que entra y se revierte (#4755, #4775).
+- SDK: medida de VCOM y grises calibrados de otros paneles (UC8179, UC8279,
+  X4 Pro, Picco, EEGO A4), cola táctil del TMA525C, SPI a 16 MHz en Xteink,
+  límites de Wi-Fi y SD en la Sticky y el soporte del aviso OPDS (#272). Nada
+  de esto toca el perfil de la PaperDIY ni el de la ws397.
+- Port: los parches aplican sin conflictos. `docs/file-formats.md` combina la
+  ruta nueva de la caché de upstream con la nota de `book.bin` v11 del fork.
+- Builds: `paperdiy` 5.418.151 B (82,7 % de flash, 34,6 % de RAM; +3.924 B);
+  `ws397` 5.389.499 B (82,2 %, 34,6 %); `paperdiy-test` y `ws397-test`
+  compilan. Tests de host: 1303/1303. Tests de Python: 54, con el
+  fallo conocido de `test_firmware_stats`. Smoke: PENDIENTE.
+
 ## 2.1.0-7 — 2026-12-10
 
 Sincronización con CrossPoint `7286c815` (18 commits desde `c584cb67`) y

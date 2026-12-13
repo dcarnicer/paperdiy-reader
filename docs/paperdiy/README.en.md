@@ -23,7 +23,9 @@ remains in `docs/` and `docs/upstream/`).
 12. [Draft comment for issue #4005](11-upstream-note.md)
 13. [USB testing](12-serial-testing.md) (Spanish)
 14. [M5Launcher](13-m5launcher.en.md) — [Español](13-m5launcher.md)
-15. [Waveshare ESP32-S3-ePaper-3.97 (experimental)](15-waveshare-397.md) (Spanish)
+15. [Deterministic hardware regression](14-device-regression.md) (Spanish)
+16. [Waveshare ESP32-S3-ePaper-3.97 (experimental)](15-waveshare-397.md) (Spanish)
+17. [Size and performance review (2.1.0-7)](16-revision-tamano-rendimiento.md) (Spanish)
 
 ## One-line status
 
@@ -33,7 +35,6 @@ Auto-sleep and the cover sleep screen were also validated. Long reading ran
 250+ page turns without errors or leaks (2026-11-06). KOReader Sync was
 validated against a local KOSync server (2026-11-06). Still pending: pairing a
 BLE remote, sleep current and a physical visual review of ghosting. Full
-`make smoke` passed on the `2.1.0-5` tree (sync `1fc308cb`, 2026-12-02) on
-the PaperDIY (run `20261204-124639`); the last Waveshare 3.97 smoke is the
-`2.1.0-3` one (run `20261130-125000`). Start with
-`06-porting.md`.
+`make smoke` (25 steps) passed on the `2.1.0-7` release tree (sync
+`7286c815`, 2026-12-10) on the PaperDIY (run `20261210-204000`) and on the
+Waveshare 3.97 (run `20261210-211421`). Start with `06-porting.en.md`.

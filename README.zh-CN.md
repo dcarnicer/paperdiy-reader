@@ -4,43 +4,57 @@
 
 面向 **M5Stack PaperDIY**（ESP32-S3 + 4.7 英寸 ED047TC1 电子墨水屏，960×540，
 16 级灰度）的功能丰富的阅读固件，基于
-[CrossPoint Reader 2.0](https://github.com/crosspoint-reader/crosspoint-reader)
-（MIT）构建。目标不是 POC：而是一个具备书库、设置、字体、词典、同步、
+[CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader)
+2.1（`develop` 分支，MIT）构建。目标不是 POC：而是一个具备书库、设置、字体、词典、同步、
 OPDS/Calibre 以及日常使用所需一切功能的电子书阅读器。
 
 从 `2.0.0-12` 起，它也以实验性方式支持 **Waveshare ESP32-S3-ePaper-3.97**
 （见 [Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397实验性)）。
 
-> **状态：** 固件**已在真实 PaperDIY 上编译、启动并阅读 EPUB**。
-> 验证（2026-11-04）：同步到 CrossPoint `308cd522` 后，启动、屏幕/界面、
-> 主页、唤醒、A/B 按键、电池、SD 和导航均正常。
-> `5d731041` 同步冒烟测试（2026-11-06）：启动、主页、A/B，以及 About 的
-> SD 容量/已用/可用空间和电池。
-> `818a1540` 同步与依赖栈冒烟测试（2026-11-08）：启动、主页、菜单、阅读器、
-> 翻页、屏幕方向、USB MSC 和 StarDict 词典。`f8db833f` 同步冒烟测试
-> （2026-11-09）：启动、主页、阅读器、A/B 多词剪贴、链接选择、屏幕方向、
-> About 和 USB MSC。未重复测试休眠/唤醒；电源路径没有变化。
-> `8276d518` 同步冒烟测试（2026-11-10）：启动、主页、A/B、阅读器翻页、
-> OTA 检查（无更新）、字体下载与安装、屏幕方向、OPDS 下载、USB MSC
-> （DABI，写入/弹出）、BLE 启用/扫描和 Calibre 服务器启动。待完成：
-> 残影/续航、休眠/唤醒、BLE 实际配对、完整 Calibre 传输和完整 OTA 安装。
-> `fa17b9ca` 同步冒烟测试（2026-11-12）：`make smoke` PASS 25 步（主页、
-> 文件浏览器、阅读器、目录、链接、脚注、剪贴和词典）；已烧录 `2.0.0-5`
-> 生产构建并启动到主页。待完成：残影/续航、休眠/唤醒、BLE 实际配对、
-> 完整 Calibre 传输和完整 OTA 安装。
-> EPUB 阅读、Wi-Fi、网页界面和图书传输已于 2026-10-28 验证。
-> Calibre 无线传输和 OTA 已于 2026-11-04 验证。OPDS（Project Gutenberg）
-> 已于 2026-11-05 验证。自动休眠和封面休眠画面也于 2026-11-05 验证。
-> 长时间阅读：2026-11-06 完成 250+ 次翻页，无错误、无泄漏。KOReader Sync
-> 于 2026-11-06 通过本地 KOSync 服务器验证。待完成：配对 BLE 遥控器、
-> 休眠电流，以及残影的实机目视检查。`2.1.0-5` 树（sync `1fc308cb`，2026-12-02）
-> 的完整 `make smoke` 已在 PaperDIY 上通过（run `20261204-124639`）；
-> Waveshare 3.97 最近一次 smoke 是 `2.1.0-3`（run `20261130-125000`）。见
-> [`docs/paperdiy/06-porting.md`](docs/paperdiy/06-porting.md)。
+> **状态：** 固件已在真实 PaperDIY 上编译、启动，并用于日常阅读。最新发布：
+> [`2.1.0-7`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-10），基于 CrossPoint
+> `2.1.0`（`7286c815`）和 FreeInk SDK `19a5bcce`；也已上架 M5Burner 和
+> M5Launcher 目录。它的 `make smoke`（25 步）已在 PaperDIY 和 Waveshare 3.97
+> 上通过。
+>
+> 已在硬件上验证：屏幕、按键、电池、SD、Wi-Fi、网页界面、EPUB 阅读、OPDS、
+> Calibre 无线传输、KOReader Sync、OTA、USB 存储、StarDict 词典、带封面的
+> 自动休眠，以及 250+ 页无错误、无泄漏的连续阅读。待完成：配对真实的 BLE
+> 遥控器、测量休眠电流，以及长时间阅读后目视检查残影。验证历史见
+> [`CHANGELOG.md`](CHANGELOG.md)（西班牙语）、
+> [`docs/paperdiy/06-porting.zh-CN.md`](docs/paperdiy/06-porting.zh-CN.md) 和
+> [`docs/paperdiy/12-serial-testing.md`](docs/paperdiy/12-serial-testing.md)
+> （西班牙语）。
 >
 > **下游分支：** `main` 镜像 `upstream/develop`；`paperdiy` 是我们的工作
 > 分支。`freeink-sdk` 已内置到仓库，因此克隆后无需子模块即可编译。见
 > [`docs/paperdiy/10-fork-maintenance.md`](docs/paperdiy/10-fork-maintenance.md)。
+
+## 安装
+
+在 PaperDIY 上：
+
+- **M5Burner**（最简单）：选择 *M5Stack PaperDIY*，找到
+  **CrossPoint for PaperDIY (community port)**；如果板子上装有其他固件，先按
+  *Erase*，再按 *Burn*。
+- **M5Launcher**：在 `M5Launcher > OTA` 中安装；见 [M5Launcher](#m5launcher)。
+- **esptool**：从[最新发布](https://github.com/dcarnicer/paperdiy-reader/releases/latest)下载
+  `crosspoint-paperdiy-latest.bin`，让板子进入下载模式（按住电源键约 10 秒，
+  直到红色 LED 闪烁），然后写入 `0x0`（会清除之前固件的设置，但不会删除 SD
+  上的书）：
+
+  ```bash
+  esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-paperdiy-latest.bin
+  ```
+
+插入装有 `.epub` 图书的 FAT32/exFAT microSD 卡并开机。之后的版本可以通过
+`Check for Updates`（界面为英文）获取，也可以把 release 中的
+`crosspoint-paperdiy-<版本>-ota.bin` 复制到 SD 卡根目录，然后使用
+`SD Card Firmware Update`。在 M5Launcher 下，阅读器只会提示有新版本；请从
+Launcher 更新。
+
+Waveshare 3.97 使用单独的镜像；见
+[对应章节](#waveshare-esp32-s3-epaper-397实验性)。
 
 ## 为什么有这个仓库
 
@@ -116,7 +130,7 @@ CrossPoint 使用 `InputStyle::DigitalTwoButton`，专为两个按键设计：
 导航是主要的硬件限制。计划包括按键重映射、上下文快捷键和 **BLE 翻页器**
 （已编译），以便用遥控器或手机翻页。
 
-## 包含功能（继承自 CrossPoint 2.0）
+## 包含功能（继承自 CrossPoint 2.1）
 
 - **EPUB 2/3 引擎**：CSS、图片、断词、字距调整、表格、脚注、章节导航、
   CJK 注音、RTL、专注模式、屏幕方向。
@@ -202,6 +216,27 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX \
   read_flash 0 0x1000000 paperdiy-original.bin
 ```
 
+### M5Launcher
+
+使用 [M5Launcher](https://github.com/bmorcelli/Launcher) 3.0.0 或更新版本
+（PaperDIY 移植版）时，可以从 `M5Launcher > OTA` 安装
+**CrossPoint for PaperDIY (community port)**，也可以通过 SD 卡
+（`SD > Install`）、WebUI 或收藏夹安装 release 中的完整镜像
+`crosspoint-paperdiy-latest.bin`。它与 M5Burner 上发布的是同一个镜像；
+Launcher 只复制应用部分。
+
+> **Launcher 下的 OTA：** 在 M5Launcher 下，阅读器不会自行更新。
+> `Check for Updates` 会提示 Launcher 目录中有新版本；请从
+> `M5Launcher > OTA` 安装，**然后删除旧版本**，因为 Launcher 会把每个版本
+> 装在旧版本旁边。安装了 Launcher 时，不要把 `firmware.bin` 烧录到
+> `0x10000`。
+
+阅读器会检测到 Launcher，并显示 `Settings > System > Exit to M5Launcher`；
+SD 卡固件更新会被隐藏，因为 OTA 分区由 Launcher 管理。若想唤醒阅读器时不经过
+Launcher 的界面，请在 Launcher 中把 `CFG > GPIO on boot starts Launcher` 设为
+A：这样只有开机时按住 A 才会进入 Launcher。见
+[`docs/paperdiy/13-m5launcher.en.md`](docs/paperdiy/13-m5launcher.en.md)（英文）。
+
 ## Waveshare ESP32-S3-ePaper-3.97（实验性）
 
 [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
@@ -254,10 +289,10 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 │   └── libs/hardware/
 │       ├── BoardConfig/  # M5PAPER_DIY + M5Pm1
 │       └── BoardPaperDiy/# ED047TC1 总线、PM1 电源轨、关机
-├── docs/paperdiy/        # 研究、硬件、路线图、移植
+├── docs/paperdiy/        # 研究、硬件、路线图、移植、Waveshare 3.97
 ├── docs/upstream/        # CrossPoint 原始 README/用户指南
 ├── hardware/3d/          # 3D 外壳（v21 和完整套件修改版）
-├── platformio.ini        # `paperdiy` 环境
+├── platformio.ini        # `paperdiy` 和 `ws397` 环境（+ `-test`）
 └── Makefile
 ```
 
@@ -281,7 +316,10 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 - [维护 fork 与更新上游](docs/paperdiy/10-fork-maintenance.md)
 - [issue #4005 评论草稿](docs/paperdiy/11-upstream-note.md)
 - [USB 测试（西班牙语）](docs/paperdiy/12-serial-testing.md)
+- [M5Launcher（英文）](docs/paperdiy/13-m5launcher.en.md)
+- [确定性硬件回归测试（西班牙语）](docs/paperdiy/14-device-regression.md)
 - [Waveshare ESP32-S3-ePaper-3.97，实验性（西班牙语）](docs/paperdiy/15-waveshare-397.md)
+- [体积与性能审查，2.1.0-7（西班牙语）](docs/paperdiy/16-revision-tamano-rendimiento.md)
 
 ## 已知限制
 
@@ -297,7 +335,8 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 - `paperdiy` 环境的 OTA 检查本仓库的发布（`CROSSPOINT_OTA_RELEASES_URL`），
   并下载 `crosspoint-paperdiy-<version>-ota.bin`（`CROSSPOINT_OTA_ASSET_FORMAT`）；
   两者都在 `platformio.ini` 中设置。
-- CrossPoint 2.0 是开发分支（2.0.0），不是稳定的 1.6.x。
+- 基础是 CrossPoint 的 `develop` 分支（`2.1.0`），不是上游的稳定版
+  （最新稳定版是 `2.0.0`）。
 
 ## 致谢与许可
 

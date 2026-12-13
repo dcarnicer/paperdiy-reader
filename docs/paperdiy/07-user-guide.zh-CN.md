@@ -45,8 +45,10 @@
 
 - 主页显示最近阅读/封面；文件浏览器可以进入文件夹。
 - 在书上长按 B 打开菜单（打开、详情、删除等）。
-- 元数据和封面缓存于 `/.crosspoint/`；如果显示异常，删除该文件夹后会重新
-  生成。
+- 元数据和封面缓存于 `/.crosspoint/`。如果某本书显示异常，在阅读器菜单中
+  使用 `Delete Book Cache`；要清除所有书的缓存，使用
+  `Settings > Reader > Clear Reading Cache`（会丢失阅读位置）。不要删除整个
+  文件夹：其中还保存着设置、书签、剪贴和阅读会话。
 - 在 设置 > 书库 中打开 `Hide New Files in Recent`，最近标签页只显示已打开
   的书。
 
@@ -164,8 +166,8 @@
 | 无法唤醒 | 按键是否正常？`ext1` GPIO3/4？ |
 | 电量显示异常 | 查看 `About > Battery`（VBAT/状态）或 `[PWR] Battery:` 日志；更换电池后重新校准 |
 | Wi-Fi 连不上 | 2.4 GHz、密码、AP 隔离；试试手机热点 |
-| 图书打不开 | EPUB 是否有效、大小、RAM；删除该书缓存 |
-| 更新后界面异常 | 删除 `/.crosspoint/` 并重启 |
+| 图书打不开 | EPUB 是否有效、大小、RAM；`Settings > Reader > Clear Reading Cache` |
+| 更新后界面异常 | 执行 `Settings > Reader > Clear Reading Cache`；仍异常时把 `/.crosspoint/settings.json` 移出 SD 卡（恢复默认设置）并重启 |
 
 ## 恢复
 

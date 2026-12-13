@@ -114,7 +114,7 @@ CrossPoint cachea en la SD:
 
 ```
 /.crosspoint/
-├── epub_<hash>/
+├── epub_<hash>_<tamaño>_<fecha>/
 │   ├── progress.bin
 │   ├── cover.bmp
 │   ├── book.bin

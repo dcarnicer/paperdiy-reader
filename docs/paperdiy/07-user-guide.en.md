@@ -52,8 +52,11 @@ opening the menu; it is a UX trade-off still to be decided.
 - The home screen shows recent books/covers; the file browser lets you enter
   folders.
 - Long B on a book opens the menu (open, details, delete, etc.).
-- Metadata and covers are cached in `/.crosspoint/`; if something looks wrong,
-  delete that folder and it will be regenerated.
+- Metadata and covers are cached in `/.crosspoint/`. If a book looks wrong,
+  use `Delete Book Cache` in the reader menu; for every book,
+  `Settings > Reader > Clear Reading Cache` (this loses the reading
+  positions). Do not delete the whole folder: it also holds settings,
+  bookmarks, clippings and reading sessions.
 - Under Settings > Library, `Hide New Files in Recent` limits the Recent tab to
   books you have opened.
 
@@ -194,8 +197,8 @@ look can take a few seconds because it walks the FAT.
 | Does not wake | is the button OK? `ext1` GPIO3/4? |
 | Strange battery reading | check `About > Battery` (VBAT/status) or the `[PWR] Battery:` log; recalibrate if the cell is changed |
 | Wi-Fi does not connect | 2.4 GHz, password, isolated AP; try a hotspot |
-| Book does not open | valid EPUB, size, RAM; delete the book cache |
-| Strange UI after update | delete `/.crosspoint/` and reboot |
+| Book does not open | valid EPUB, size, RAM; `Settings > Reader > Clear Reading Cache` |
+| Strange UI after update | `Settings > Reader > Clear Reading Cache`; if it persists, move `/.crosspoint/settings.json` off the SD (factory settings) and reboot |
 
 ## Recovery
 

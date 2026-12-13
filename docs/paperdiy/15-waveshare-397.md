@@ -106,8 +106,9 @@ los datos por USB. Con nuestra copia coincidió.
 - En esta placa no hay fila de pistas de botones (no tiene botones frontales).
 - BOOT es a la vez Atrás y encendido, así que mantener Atrás en un libro no
   lleva a Home: esa pulsación larga duerme la placa.
-- Al despertar, el firmware comprueba que BOOT sigue pulsado; un toque muy
-  breve puede volver a dormirla.
+- Al despertar, el firmware exige que BOOT siga pulsado hasta unos 400 ms
+  después del arranque (desde `2.1.0-8`, CrossPoint #4765); con un toque más
+  breve la placa arranca y vuelve a dormirse.
 - Deja el ajuste «Pulsación corta» del botón de encendido en «Ignorar» (el
   valor por defecto): en esta placa ese botón es BOOT, que ya hace de Atrás.
 - Unidad USB: `Transferir archivos → Unidad USB` monta la SD en el ordenador.
