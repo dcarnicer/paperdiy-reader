@@ -2,7 +2,9 @@
 
 Última publicación en el catálogo: **2.1.0-7** (enviada el 10/12/2026 desde la
 web con la portada `m5burner/cover.png`, publicada el 11/12/2026; comprobada el
-13/12/2026 en LauncherHub). **2.1.0-6** se publicó el 07/12/2026. **2.1.0-5**
+13/12/2026 en LauncherHub). **2.1.0-8** se envió el 13/12/2026 desde la web
+con la portada `m5burner/cover.png`; el panel la marca *Pending* hasta que
+M5Stack la revise. **2.1.0-6** se publicó el 07/12/2026. **2.1.0-5**
 se envió el 04/12/2026 con la portada `m5burner/cover.png`; **2.1.0-3** se
 envió el 30/11/2026 desde la web (`burner.m5stack.com/developer`, visibilidad
 pública). 2.1.0-2 no se subió; sus cambios van incluidos en la descripción de

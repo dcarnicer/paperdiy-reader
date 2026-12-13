@@ -339,7 +339,10 @@ SDK `19a5bcce` → `ebbd3f59` (14 commits). Mantiene CrossPoint `2.1.0`.
   que un toque corto de BOOT no la despierte y uno de medio segundo sí; en la
   PaperDIY, que un libro ya leído tarde una vez más en abrirse y conserve la
   posición.
-- Subida a M5Burner pendiente; el catálogo no se actualiza con el tag.
+- M5Burner: `2.1.0-8` enviada el 13/12/2026 desde la web (versión, notas,
+  enlace, `crosspoint-paperdiy-latest.bin` de la release y la portada
+  `m5burner/cover.png`). El panel la marca *Pending* hasta la revisión; el
+  catálogo no se actualiza con el tag.
 
 ## Release `2.1.0-7` (10/12/2026)
 
