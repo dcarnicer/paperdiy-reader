@@ -1,6 +1,9 @@
-# 16 — Revisión adversaria: tamaño y rendimiento (2.1.0-7)
+# 15 — Revisión adversaria: tamaño y rendimiento (2.1.0-7)
 
 Revisión del 11/12/2026 sobre `paperdiy` en `f4d43ae1` (release `2.1.0-7`).
+Documento histórico: los envs `ws397` de producción y `ws397-test` del fork que
+menciona existieron hasta la retirada tras `2.1.0-9`; `[env:ws397]` sigue siendo
+el env de desarrollo de upstream.
 
 Método:
 

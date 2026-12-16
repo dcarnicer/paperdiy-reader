@@ -9,16 +9,12 @@ panel E Ink ED047TC1 de 4,7", 960×540, 16 grises), construido sobre
 biblioteca, ajustes, fuentes, diccionario, sync, OPDS/Calibre y el resto de
 cosas que hacen usable el aparato a diario.
 
-Desde `2.0.0-12` también funciona, de forma experimental, en la
-**Waveshare ESP32-S3-ePaper-3.97** (ver
-[Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397-experimental)).
-
 > **Estado:** el firmware compila, arranca y se usa para leer en una PaperDIY
 > real. Última release:
 > [`2.1.0-8`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
 > (13/12/2026), sobre CrossPoint `2.1.0` (`e204e686`) y FreeInk SDK
 > `ebbd3f59`; también está en el catálogo de M5Burner y M5Launcher. Su
-> `make smoke` (25 pasos) pasó en una PaperDIY y en una Waveshare 3.97.
+> `make smoke` (25 pasos) pasó en una PaperDIY.
 >
 > Validado en hardware: pantalla, botones, batería, SD, Wi-Fi, web UI, lectura
 > EPUB, OPDS, Calibre wireless, KOReader Sync, OTA, unidad USB, diccionario
@@ -58,9 +54,6 @@ versiones llegan por `Verificar actualizaciones`, o copiando el
 `crosspoint-paperdiy-<versión>-ota.bin` de la release a la raíz de la SD
 (`Actualizar firmware por tarj. SD`). Bajo M5Launcher el lector solo avisa:
 se actualiza desde Launcher.
-
-La Waveshare 3.97 tiene sus propias imágenes; ver
-[su sección](#waveshare-esp32-s3-epaper-397-experimental).
 
 ## Por qué este repo
 
@@ -261,53 +254,6 @@ lector despierte sin pasar por la pantalla de Launcher, configura en Launcher
 con A pulsado. Ver
 [`docs/paperdiy/13-m5launcher.md`](docs/paperdiy/13-m5launcher.md).
 
-## Waveshare ESP32-S3-ePaper-3.97 (experimental)
-
-La [Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
-es la segunda placa del fork. Usa el mismo firmware con su propio env
-(`ws397`); el soporte viene de upstream (CrossPoint #3386 y FreeInk SDK #218,
-ya fusionados).
-
-| | Waveshare 3.97 |
-|---|---|
-| SoC | ESP32-S3-WROOM-1-N16R8, 240 MHz |
-| Flash / PSRAM | 16 MB / 8 MB Octal |
-| Pantalla | 3,97" 800×480 en blanco y negro, controlador SSD1677 por SPI; grises por LUT |
-| Entrada | botonera lateral (Arriba / OK / Abajo) y BOOT; la tecla PWR no llega al firmware |
-| Energía | PMIC AXP2101 (serigrafiado TG28): batería y carga |
-| SD | microSD por SDMMC de 4 bits |
-| Otros | reloj PCF85063, IMU QMI8658, Wi-Fi 2,4 GHz + BLE 5; audio ES8311 sin uso |
-
-| Tecla | Acción |
-|---|---|
-| Arriba / Abajo | mover la selección; pasar página |
-| OK | seleccionar |
-| BOOT corto | atrás |
-| BOOT mantenido | dormir |
-| BOOT con la placa dormida | despertar (mantenlo un momento) |
-
-No hay fila de pistas de botones: la placa no tiene botones frontales.
-
-**Instalar:** si quieres conservar el firmware que trae la placa, haz antes
-una copia (en nuestra unidad, leer toda la flash de una vez con esptool
-fallaba; ver el doc enlazado abajo). Después descarga
-`crosspoint-ws397-latest.bin` de la release y grábalo con la placa conectada
-por USB-C:
-
-```bash
-esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws397-latest.bin
-```
-
-Grabarla en `0x0` borra los ajustes del firmware anterior, pero no los libros
-de la SD. Las siguientes versiones llegan por `Verificar actualizaciones`, que
-busca `crosspoint-ws397-<versión>-ota.bin` en la release; también puedes copiar
-ese fichero a la raíz de la SD y usar `Actualizar firmware por tarj. SD`, o
-`make flash ENV=ws397` si compilas. `Transferir archivos → Unidad USB` monta
-la SD en el ordenador. No hay M5Burner ni M5Launcher para esta placa.
-
-Detalles, grabado, copia de seguridad y limitaciones en
-[`docs/paperdiy/15-waveshare-397.md`](docs/paperdiy/15-waveshare-397.md).
-
 ## Estructura
 
 ```
@@ -318,10 +264,10 @@ Detalles, grabado, copia de seguridad y limitaciones en
 │   └── libs/hardware/
 │       ├── BoardConfig/  # M5PAPER_DIY + M5Pm1
 │       └── BoardPaperDiy/# bus ED047TC1, rail PM1, power-off
-├── docs/paperdiy/        # investigación, hardware, roadmap, port, Waveshare 3.97
+├── docs/paperdiy/        # investigación, hardware, roadmap, port
 ├── docs/upstream/        # README/user guide originales de CrossPoint
 ├── hardware/3d/          # carcasa 3D (v21 y remix del kit completo)
-├── platformio.ini        # envs `paperdiy` y `ws397` (+ `-test`)
+├── platformio.ini        # env `paperdiy` (+ `-test`)
 └── Makefile
 ```
 
@@ -347,8 +293,7 @@ disponibles en [English](docs/paperdiy/README.en.md),
 - [Testing por USB](docs/paperdiy/12-serial-testing.md)
 - [M5Launcher](docs/paperdiy/13-m5launcher.md)
 - [Regresión determinista en hardware](docs/paperdiy/14-device-regression.md)
-- [Waveshare ESP32-S3-ePaper-3.97 (experimental)](docs/paperdiy/15-waveshare-397.md)
-- [Revisión de tamaño y rendimiento (2.1.0-7)](docs/paperdiy/16-revision-tamano-rendimiento.md)
+- [Revisión de tamaño y rendimiento (2.1.0-7)](docs/paperdiy/15-revision-tamano-rendimiento.md)
 
 ## Limitaciones conocidas
 

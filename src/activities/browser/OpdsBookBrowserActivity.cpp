@@ -55,8 +55,8 @@ constexpr int16_t PAGE_NEXT = 2;
 constexpr int16_t PAGE_LAST = 3;
 
 // Fork: boards whose only navigation keys are a side pair and that have no
-// touch (e.g. the PaperDIY's A/B, the Waveshare 3.97 rocker). On them the side
-// keys move the list, and crossing its ends turns the feed page.
+// touch (e.g. the PaperDIY's A/B). On them the side keys move the list, and
+// crossing its ends turns the feed page.
 bool sideKeysOnly(const MappedInputManager& input) { return !BoardConfig::hasHorizontalKeys() && !input.hasTouch(); }
 
 // Accept-Language from the reader's UI language, so servers that localize the

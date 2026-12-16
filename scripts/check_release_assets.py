@@ -34,7 +34,7 @@ def main() -> int:
     parser.add_argument("ota", type=Path, help="app-only OTA image")
     parser.add_argument(
         "--board",
-        help="board name in the asset names (paperdiy, ws397); checks that the OTA image looks up "
+        help="board name in the asset names (for example paperdiy); checks that the OTA image looks up "
         "crosspoint-<board>-<version>-ota.bin, the name the release publishes",
     )
     args = parser.parse_args()

@@ -24,8 +24,7 @@ CrossPoint sigue en `docs/` y `docs/upstream/`).
 13. [Testing por USB](12-serial-testing.md)
 14. [M5Launcher](13-m5launcher.md) — [English](13-m5launcher.en.md)
 15. [Regresión determinista en hardware](14-device-regression.md)
-16. [Waveshare ESP32-S3-ePaper-3.97 (experimental)](15-waveshare-397.md)
-17. [Revisión de tamaño y rendimiento (2.1.0-7)](16-revision-tamano-rendimiento.md)
+16. [Revisión de tamaño y rendimiento (2.1.0-7)](15-revision-tamano-rendimiento.md)
 
 ## Estado en una frase
 
@@ -36,5 +35,5 @@ automatizada aguantó 250+ cambios de página sin errores ni fugas (06/11).
 KOReader Sync se validó contra un servidor KOSync local (06/11). Quedan
 pendientes emparejar un mando BLE, consumo en sleep y la revisión visual física
 del ghosting. El `make smoke` completo (25 pasos) pasó en el árbol de la release
-`2.1.0-8` (sync `e204e686`, 13/12) en PaperDIY (run `20261213-202148`) y en
-Waveshare 3.97 (run `20261213-174117`). Empieza por `06-porting.md`.
+`2.1.0-8` (sync `e204e686`, 13/12) en PaperDIY (run `20261213-202148`). Empieza
+por `06-porting.md`.
