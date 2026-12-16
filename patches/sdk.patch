@@ -146,7 +146,7 @@ index 77ec8379..0503f2d5 100644
          bool supported = false;
          bool percentageKnown = false;
 diff --git a/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp b/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp
-index c1b18edf..1f6eeec3 100644
+index ddb438a4..5036394a 100644
 --- a/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp
 +++ b/freeink-sdk/libs/hardware/BatteryMonitor/src/BatteryMonitor.cpp
 @@ -15,6 +15,7 @@
@@ -157,7 +157,7 @@ index c1b18edf..1f6eeec3 100644
  #include <cmath>
  #include <cstring>
  
-@@ -254,8 +255,7 @@ bool bq27220LoadStep(const uint8_t addr, const uint16_t mah, const unsigned long
+@@ -258,8 +259,7 @@ bool bq27220LoadStep(const uint8_t addr, const uint16_t mah, const unsigned long
      return next(s.step + 1, s.step == 5 ? 500 : 1500);
    }
    if (s.step == 6 || s.step == 8) {
@@ -167,7 +167,7 @@ index c1b18edf..1f6eeec3 100644
      if (!reached && now - s.since < 5000) return next(s.step, 500);
      // Learned FCC first, Design Capacity half a second later: the X3's gauge can miss
      // a block select sent right after a block write. If anything fails, Design
-@@ -406,11 +406,11 @@ constexpr uint8_t CW2015_MODE_SLEEP = 0xC0;
+@@ -410,11 +410,11 @@ constexpr uint8_t CW2015_MODE_SLEEP = 0xC0;
  constexpr uint8_t CW2015_MODE_POR = 0x0F;
  
  // The profile stock uploads ("3.7V 2000mAh target profile", DROM 0x3c697280).
@@ -184,7 +184,7 @@ index c1b18edf..1f6eeec3 100644
  
  // Stock reads the profile in 8-byte bursts.
  bool cw2015ReadBatinfo(const uint8_t addr, uint8_t* out) {
-@@ -712,9 +712,7 @@ namespace {
+@@ -726,9 +726,7 @@ namespace {
  // pull-up; an active-high STAT (X4 Pro GPIO21) is push-pull driven with no
  // pull — stock reads it bare, and a pull-up would fake "charging" if the
  // driver ever tri-states.
@@ -195,18 +195,7 @@ index c1b18edf..1f6eeec3 100644
  }  // namespace
  
  BatteryMonitor::BatteryMonitor(int8_t adcPin, float dividerMultiplier, int8_t chargeStatusPin)
-@@ -724,9 +722,7 @@ BatteryMonitor::BatteryMonitor(int8_t adcPin, float dividerMultiplier, int8_t ch
-   }
- }
- 
--bool BatteryMonitor::hasAdcBackend() const {
--  return _adcPin >= 0;
--}
-+bool BatteryMonitor::hasAdcBackend() const { return _adcPin >= 0; }
- 
- bool BatteryMonitor::hasGaugeBackend() const {
- #if FREEINK_BATTERY_I2C_GAUGE
-@@ -737,7 +733,7 @@ bool BatteryMonitor::hasGaugeBackend() const {
+@@ -755,7 +753,7 @@ bool BatteryMonitor::hasGaugeBackend() const {
  }
  
  bool BatteryMonitor::hasM5Pm1Backend() const {
@@ -215,7 +204,7 @@ index c1b18edf..1f6eeec3 100644
  }
  
  uint16_t BatteryMonitor::readPercentage() const {
-@@ -813,14 +809,13 @@ bool BatteryMonitor::configureCharger() {
+@@ -831,14 +829,13 @@ bool BatteryMonitor::configureCharger() {
    if (!readReg8(c.addr, 0x0B, gate) || gate != 0) return false;
    // {register, mask, value}, in stock order (FUN_4200a2d0, build 2912).
    static const uint8_t steps[][3] = {
@@ -237,7 +226,7 @@ index c1b18edf..1f6eeec3 100644
    };
    for (const auto& s : steps) {
      uint8_t old = 0;
-@@ -976,9 +971,7 @@ uint16_t BatteryMonitor::readMillivolts() const {
+@@ -994,9 +991,7 @@ uint16_t BatteryMonitor::readMillivolts() const {
    return static_cast<uint16_t>(mv * _dividerMultiplier);
  }
  
@@ -248,7 +237,7 @@ index c1b18edf..1f6eeec3 100644
  
  bool BatteryMonitor::isCharging() const {
  #if FREEINK_BATTERY_I2C_GAUGE
-@@ -1052,6 +1045,9 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
+@@ -1070,6 +1065,9 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
    status.supported = true;
    if (!hasM5Pm1Backend()) return false;
  
@@ -258,7 +247,7 @@ index c1b18edf..1f6eeec3 100644
    freeink::m5pm1::beginBus();
  
    // VREF/VBAT/VIN/5VOUT are four complete 16-bit little-endian millivolt
-@@ -1085,9 +1081,26 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
+@@ -1103,9 +1101,26 @@ bool BatteryMonitor::readM5Pm1Status(Status& status) const {
      status.externalPower = (sources & (M5PM1_PWR_SRC_5VIN | M5PM1_PWR_SRC_5VINOUT)) != 0;
    }
  
@@ -288,7 +277,7 @@ index c1b18edf..1f6eeec3 100644
    return status.percentageKnown || status.millivoltsKnown || status.externalPowerKnown;
  }
  
-@@ -1115,6 +1128,55 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
+@@ -1133,6 +1148,55 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
      4200,  // 100%
  };
  
@@ -344,7 +333,7 @@ index c1b18edf..1f6eeec3 100644
  // A notch change has to clear the boundary by this much before it is accepted.
  // The 20-40% band is only 50 mV wide, so without a deadband a few millivolts of
  // sampler noise would swap the icon back and forth between page turns. Kept
-@@ -1122,14 +1184,18 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
+@@ -1140,14 +1204,18 @@ constexpr uint16_t LIION_NOTCH_MV[11] = {
  constexpr uint16_t NOTCH_HYSTERESIS_MV = 8;
  
  uint16_t BatteryMonitor::percentageFromMillivolts(uint16_t millivolts) {
@@ -1358,10 +1347,10 @@ index f154f264..85b770a8 100644
    uint64_t sdTotalBytes() const;
    // Returns used space in bytes, cached with a 20-second TTL (freeClusterCount
 diff --git a/freeink-sdk/libs/hardware/SDCardManager/src/SDCardManager.cpp b/freeink-sdk/libs/hardware/SDCardManager/src/SDCardManager.cpp
-index 771dbd61..0672929a 100644
+index 8d4fd32a..818931de 100644
 --- a/freeink-sdk/libs/hardware/SDCardManager/src/SDCardManager.cpp
 +++ b/freeink-sdk/libs/hardware/SDCardManager/src/SDCardManager.cpp
-@@ -28,6 +28,14 @@ bool SDCardManager::begin() {
+@@ -48,6 +48,14 @@ bool SDCardManager::begin() {
      return true;
    }
    startupError_ = StartupError::Unknown;
@@ -1376,7 +1365,7 @@ index 771dbd61..0672929a 100644
  #if FREEINK_DEVICE_METALIO_EINK4
    if (BoardConfig::isMetalioEInk4() && !freeink::metalio::ensureBooted()) return false;
  #endif
-@@ -148,6 +156,14 @@ SDCardManager::SDCardManager() : sd() {}
+@@ -168,6 +176,14 @@ SDCardManager::SDCardManager() : sd() {}
  
  bool SDCardManager::begin() {
    startupError_ = StartupError::Unknown;
@@ -1391,7 +1380,7 @@ index 771dbd61..0672929a 100644
    // Profiles whose SD CS is not yet known leave it unassigned so the card stays
    // dormant — bail out before any pin is touched, or SdFat drives "pin 255" and
    // floods the log. (Native-SDMMC boards like the X4 Pro take the #if branch above.)
-@@ -370,6 +386,38 @@ bool SDCardManager::syncFilesystem() {
+@@ -382,6 +398,38 @@ bool SDCardManager::syncFilesystem() {
  
  bool SDCardManager::ready() const { return initialized; }
  
@@ -1449,17 +1438,17 @@ index 0d421f71..606a138d 100644
  class Print {
   public:
 diff --git a/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/BoardConfig.h b/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/BoardConfig.h
-index af35a31b..a83bb0d7 100644
+index 07237b11..41827280 100644
 --- a/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/BoardConfig.h
 +++ b/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/BoardConfig.h
-@@ -23,6 +23,7 @@ struct Profile {
+@@ -26,6 +26,7 @@ struct Profile {
      int cs = 1, sclk = 2, mosi = 3, miso = 4, powerEnable = -1;
      bool separateSpi = false, powerActiveHigh = true;
      uint32_t spiHz = 0;
 +    int detect = -1;
    } sd;
    struct {
-     int cs = -1, sclk = -1, mosi = -1;
+ #if FREEINK_DEVICE_EEGO_A4
 diff --git a/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/SdFat.h b/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/SdFat.h
 index 8325fbad..8b7d46a9 100644
 --- a/freeink-sdk/libs/hardware/SDCardManager/test/host/stubs/SdFat.h
