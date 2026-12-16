@@ -63,10 +63,17 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 ## Resultado actual
 
-> **Estado:** sync `e204e686` / SDK `ebbd3f59`: PASS 25 pasos en PaperDIY
-> (`20261213-202148`) y en Waveshare 3.97 (`20261213-174117`). El build de
-> producción `paperdiy` del sync queda por flashear y la OTA por probar cuando
-> la release esté publicada.
+> **Estado:** sync `ebccd997` / SDK `f588436f`: PASS 25 pasos en PaperDIY
+> (`20261216-151313`). El build de producción `paperdiy` del sync queda por
+> flashear y la OTA por probar cuando la release esté publicada. No se repitió
+> smoke en la ws397 (compila; su último smoke es el de `2.1.0-8`).
+
+`2026-12-16`, árbol del sync `ebccd997` (SDK `f588436f`). El build de test
+aún decía `2.1.0-8`; la release solo cambia la versión:
+
+- PaperDIY, `paperdiy-test` con `make flash` (app en `0x10000`), run
+  `20261216-151313`: **PASS, 25 pasos**. Terminó en modo USB con el estado
+  restaurado, a la espera del ciclo de power.
 
 `2026-12-13`, árbol del sync `e204e686` (SDK `ebbd3f59`). Los builds de test
 aún decían `2.1.0-7`; la release solo cambia la versión. Las dos placas traían

@@ -13,12 +13,16 @@ From `2.0.0-12` it also runs, experimentally, on the
 **Waveshare ESP32-S3-ePaper-3.97** (see
 [Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397-experimental)).
 
+> **Last release:** `2.1.0-9` is the last release from this fork with images
+> for the Waveshare 3.97; upstream already publishes
+> `crosspoint-2.1.0-ws397.bin` and the next fork release is PaperDIY-only.
+
 > **Status:** the firmware builds, boots and is used for reading on a real
 > PaperDIY. Latest release:
-> [`2.1.0-8`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
-> (2026-12-13), on CrossPoint `2.1.0` (`e204e686`) and FreeInk SDK
-> `ebbd3f59`; it is also in the M5Burner and M5Launcher catalog. Its
-> `make smoke` (25 steps) passed on a PaperDIY and on a Waveshare 3.97.
+> [`2.1.0-9`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
+> (2026-12-16), on CrossPoint `2.1.0` (`ebccd997`) and FreeInk SDK
+> `f588436f`. Its
+> `make smoke` (25 steps) passed on a PaperDIY.
 >
 > Validated on hardware: screen, buttons, battery, SD, Wi-Fi, web UI, EPUB
 > reading, OPDS, Calibre wireless, KOReader Sync, OTA, USB drive, StarDict

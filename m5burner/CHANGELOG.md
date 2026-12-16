@@ -14,6 +14,29 @@ después de publicar.
 
 ## Short description for M5Burner (EN)
 
+## CrossPoint for PaperDIY 2.1.0-9
+
+Based on CrossPoint 2.1.0 (`ebccd997`) and FreeInk SDK `f588436f`. Update from
+2.1.0-8.
+
+### Improvements and fixes
+
+- Windowed e-ink refresh for partial updates: catalog, download/update
+  progress and OTA notices refresh only the changed region on supported panels.
+- The dictionary vocabulary file moves from `/Vocabulary.txt` to
+  `/vocabulary.jsonl`; the old file is not migrated and remains on the SD.
+- EPUBs are not loaded when their reading progress already comes from cache.
+- Updated translations for the OPDS feed limit, Hold Select for keypad, and
+  server file name; sleep setting names clarified.
+- No PaperDIY-specific hardware change: the EEGO A4 VCOM calibration and
+  UC8179 panel work in the SDK does not apply to the PaperDIY.
+
+### License
+
+GPLv3: the combined firmware includes wolfSSL. The source code is MIT. Source
+code, license texts and third-party notices (`LICENSE`):
+https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-9
+
 ## CrossPoint for PaperDIY 2.1.0-8
 
 Based on CrossPoint 2.1.0 (`e204e686`) and FreeInk SDK `ebbd3f59`. Update from

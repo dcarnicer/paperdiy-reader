@@ -11,11 +11,13 @@ OPDS/Calibre 以及日常使用所需一切功能的电子书阅读器。
 从 `2.0.0-12` 起，它也以实验性方式支持 **Waveshare ESP32-S3-ePaper-3.97**
 （见 [Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397实验性)）。
 
+> **最后版本：** `2.1.0-9` 是本 fork 为 Waveshare 3.97 提供镜像的最后一个版本；
+> 上游已发布 `crosspoint-2.1.0-ws397.bin`，fork 的下一个版本将仅为 PaperDIY。
+
 > **状态：** 固件已在真实 PaperDIY 上编译、启动，并用于日常阅读。最新发布：
-> [`2.1.0-8`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-13），基于 CrossPoint
-> `2.1.0`（`e204e686`）和 FreeInk SDK `ebbd3f59`；也已上架 M5Burner 和
-> M5Launcher 目录。它的 `make smoke`（25 步）已在 PaperDIY 和 Waveshare 3.97
-> 上通过。
+> [`2.1.0-9`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-16），基于 CrossPoint
+> `2.1.0`（`ebccd997`）和 FreeInk SDK `f588436f`。它的 `make smoke`（25 步）
+> 已在 PaperDIY 上通过。
 >
 > 已在硬件上验证：屏幕、按键、电池、SD、Wi-Fi、网页界面、EPUB 阅读、OPDS、
 > Calibre 无线传输、KOReader Sync、OTA、USB 存储、StarDict 词典、带封面的

@@ -37,7 +37,10 @@ FreeInk SDK `f588436f` (19 commits desde `ebbd3f59`). Mantiene CrossPoint
 - Builds: `paperdiy` 5.429.295 B (82,8 % de flash, 34,6 % de RAM; +11.144 B);
   `ws397` 5.400.707 B (82,3 %, 34,6 %); `eego_a4` compila. Tests de host:
   1307/1307. Tests de Python: 54, con el fallo conocido de
-  `test_firmware_stats`. Smoke: PENDIENTE.
+  `test_firmware_stats`. Smoke: PASS 25 pasos en PaperDIY (`20261216-151313`); el
+  build de producción queda por flashear y la OTA por probar cuando la release
+  esté publicada. No se repitió smoke en la ws397: compila, pero su último
+  smoke es el de `2.1.0-8` (`20261213-174117`).
 - Waveshare 3.97: esta es la última release del fork con imágenes `ws397`.
   Upstream publica desde `2.1.0` imágenes para la placa; la próxima release del
   fork la retira y sus usuarios deben pasar al firmware de upstream

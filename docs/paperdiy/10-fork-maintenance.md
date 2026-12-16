@@ -314,6 +314,46 @@ cambio aparte, nunca dentro de un sync.
   depuración) dentro de los mismos hooks; mientras está activo, la placa no se
   duerme por inactividad.
 
+## Release `2.1.0-9` (16/12/2026)
+
+Sincronización con CrossPoint `ebccd997` (8 commits desde `e204e686`, incluye
+la release estable `2.1.0`) y FreeInk SDK `f588436f` (19 commits desde
+`ebbd3f59`). Mantiene CrossPoint `2.1.0`. Es la última release del fork con
+imágenes `ws397`.
+
+- Upstream: refresco con ventana para actualizaciones parciales (#4799),
+  calibración VCOM de la EEGO A4 (#4813), comparación SemVer de OTA para que
+  `2.1.0-dev` acepte `2.1.0` (#4827), no cargar el EPUB si el progreso está en
+  caché (#4634), vocabulario en `/vocabulary.jsonl` (sin migrar
+  `/Vocabulary.txt`) y traducciones/ajustes de sueño (#4802, #4810, #4815).
+- SDK: historial de VCOM a prueba de cortes en NVS, espera al `BUSY` ausente,
+  refresco parcial con ventana y LUT rápida en UC8179, menos parpadeo de texto,
+  SPI de la Sticky y pruebas de la EEGO A4. Ningún componente nuevo; sin tocar
+  el perfil PaperDIY.
+- Port: conflictos en `BatteryMonitor` (se conserva la comprobación de la A4 y
+  el backend PM1), `GfxRenderer`/`HalDisplay` (API de ventana de upstream,
+  `displayWindowPortrait` y ruta LGFX), `SettingsActivity` (refresco parcial
+  de popups con la bandera renombrada), `OtaUpdater` (se mantiene
+  `FirmwareVersion`) y traducciones ES/CA/VA (se adoptan las de upstream).
+  `sync-upstream.sh` y la receta de `sdk-baseline` copian el SDK sin cachés ni
+  generados y reañaden solo los directorios `tools/` versionados. `patches/`
+  regenerados contra `ebccd997`/`f588436f`.
+- `device_regression.py` respalda `/vocabulary.jsonl` en vez de
+  `/Vocabulary.txt`.
+- Builds: `paperdiy` 5.429.295 B (82,8 % de flash, 34,6 % de RAM; +11.144 B);
+  `ws397` 5.400.707 B (82,3 %, 34,6 %); `eego_a4` compila. Tests de host
+  1307/1307; Python 54 con el fallo conocido de `test_firmware_stats`.
+- Smoke: PASS 25 pasos en PaperDIY (`20261216-151313`). El build de producción
+  queda por flashear y la OTA por probar cuando la release esté publicada. No
+  se repitió smoke en la ws397; su último smoke es el de `2.1.0-8`
+  (`20261213-174117`).
+- `2.1.0-9` es la última release del fork con imágenes `ws397`: el workflow
+  avisa de que pasen al firmware de upstream (`crosspoint-2.1.0-ws397.bin`),
+  que aún no incluye los arreglos del fork para navegación OPDS y teclado de
+  Ir a % con solo teclas laterales. La retirada va en la rama `retire-ws397`,
+  que se mergea después de publicar esta release.
+- Subida a M5Burner pendiente; el catálogo no se actualiza con el tag.
+
 ## Release `2.1.0-8` (13/12/2026)
 
 Sincronización con CrossPoint `e204e686` (10 commits desde `7286c815`) y el
