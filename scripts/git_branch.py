@@ -79,8 +79,11 @@ def get_base_version(project_dir):
 def inject_version(env):
     # Only applies to development environments; release envs set the
     # version via build_flags in platformio.ini and are unaffected.
+    # Fork: no 'ws397' here. Upstream's [env:ws397] is a development build, but
+    # the fork replaces it with the production env that publishes the ws397
+    # release images, so it must keep the plain [crosspoint] version.
     if env['PIOENV'] not in (
-        'default', 'sticky', 'ws397', 'x4pro', 'x4c', 'metalio_eink4', 'papermono', 'eego_a4',
+        'default', 'sticky', 'x4pro', 'x4c', 'metalio_eink4', 'papermono', 'eego_a4',
         'picco', 'onepage'
     ):
         return

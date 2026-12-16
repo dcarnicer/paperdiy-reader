@@ -67,7 +67,7 @@ void HalDisplay::displayWindow(uint16_t x, uint16_t y, uint16_t w, uint16_t h, b
   const auto controller = getController();
   if ((controller == Controller::UC8279 && !gpio.deviceIsX3()) ||
       (controller == Controller::UC8179 && (BoardConfig::isX4Pro() || BoardConfig::isX4Classic())) ||
-      BoardConfig::isEegoA4()) {
+      controller == Controller::LgfxEpd || BoardConfig::isEegoA4()) {
     einkDisplay.displayWindow(x, y, w, h, turnOffScreen);
     return;
   }

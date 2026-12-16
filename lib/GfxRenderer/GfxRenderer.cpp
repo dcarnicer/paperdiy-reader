@@ -2029,6 +2029,18 @@ void GfxRenderer::displayWindow(int x, int y, int width, int height) const {
   if (mem.valid) display.displayWindow(mem.x, mem.y, mem.w, mem.h, fadingFix);
 }
 
+void GfxRenderer::displayWindowPortrait(int x, int y, int width, int height) const {
+  if (promotedRefreshPending_) {
+    displayBuffer();
+    return;
+  }
+  const AlignedMemRect rect =
+      screenRectToAlignedMemRect(Orientation::Portrait, x, y, width, height, panelWidth, panelHeight);
+  if (!rect.valid) return;
+  LOG_DBG("GFX", "Window refresh (portrait) %u,%u %ux%u", rect.x, rect.y, rect.w, rect.h);
+  display.displayWindow(rect.x, rect.y, rect.w, rect.h, fadingFix);
+}
+
 void GfxRenderer::displayBufferAsync(HalDisplay::RefreshMode refreshMode) const {
   refreshMode = applyPromotedRefresh(refreshMode);
   // The async path has no turn-off-screen hook, which the sunlight fading fix

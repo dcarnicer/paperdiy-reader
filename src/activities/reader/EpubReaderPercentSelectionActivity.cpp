@@ -1,5 +1,6 @@
 #include "EpubReaderPercentSelectionActivity.h"
 
+#include <BoardConfig.h>
 #include <GfxRenderer.h>
 #include <HalGPIO.h>
 #include <I18n.h>
@@ -103,6 +104,15 @@ void EpubReaderPercentSelectionActivity::moveKeypadFocus(const int row, const in
   requestUpdate();
 }
 
+void EpubReaderPercentSelectionActivity::moveKeypadFocusLinear(const int delta) {
+  {
+    RenderLock lock;
+    constexpr int kKeyCount = kRows * kColumns;
+    keypadFocus = keypadFocus == kNoFocus ? 0 : static_cast<int8_t>((keypadFocus + delta + kKeyCount) % kKeyCount);
+  }
+  requestUpdate();
+}
+
 void EpubReaderPercentSelectionActivity::cancel() {
   ActivityResult result;
   result.isCancelled = true;
@@ -136,10 +146,17 @@ void EpubReaderPercentSelectionActivity::loop() {
       }
       return;
     }
-    buttonNavigator.onPressAndContinuous({Button::ScreenLeft}, [this] { moveKeypadFocus(0, -1); });
-    buttonNavigator.onPressAndContinuous({Button::ScreenRight}, [this] { moveKeypadFocus(0, 1); });
-    buttonNavigator.onPressAndContinuous({Button::ScreenUp}, [this] { moveKeypadFocus(-1, 0); });
-    buttonNavigator.onPressAndContinuous({Button::ScreenDown}, [this] { moveKeypadFocus(1, 0); });
+    // Boards without physical Left/Right keys only produce Up/Down, so walk
+    // the whole grid in reading order to keep OK and every digit reachable.
+    if (BoardConfig::hasHorizontalKeys()) {
+      buttonNavigator.onPressAndContinuous({Button::ScreenLeft}, [this] { moveKeypadFocus(0, -1); });
+      buttonNavigator.onPressAndContinuous({Button::ScreenRight}, [this] { moveKeypadFocus(0, 1); });
+      buttonNavigator.onPressAndContinuous({Button::ScreenUp}, [this] { moveKeypadFocus(-1, 0); });
+      buttonNavigator.onPressAndContinuous({Button::ScreenDown}, [this] { moveKeypadFocus(1, 0); });
+    } else {
+      buttonNavigator.onPressAndContinuous({Button::Up}, [this] { moveKeypadFocusLinear(-1); });
+      buttonNavigator.onPressAndContinuous({Button::Down}, [this] { moveKeypadFocusLinear(1); });
+    }
     return;
   }
 
