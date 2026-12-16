@@ -6,14 +6,14 @@ This project is a hardware port and downstream fork of CrossPoint Reader.
 Upstream:
   CrossPoint Reader 2.1.0 (develop branch)
   https://github.com/crosspoint-reader/crosspoint-reader
-  Commit: e204e68605eb474e82049ec7a923ffcfd1b2f378 (2026-12-12)
+  Commit: ebccd997ba873d83fd23da11cb7820085d55e247 (2026-12-15)
   License: MIT
   Copyright (c) 2025 CrossPoint Reader organization
 
 Hardware abstraction:
   FreeInk SDK
   https://github.com/Free-Ink/freeink-sdk
-  Commit: ebbd3f59a2d3488bc64797193b599ef754ec8fe1
+  Commit: f588436f25c226d4d9e9de53ab042d1871a885ac
   License: MIT
   Copyright (c) 2026 FreeInk
 

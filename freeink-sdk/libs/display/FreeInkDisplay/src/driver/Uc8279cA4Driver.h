@@ -19,6 +19,7 @@ class Uc8279cA4Driver : public PanelDriver {
 
   void begin(EpdBus& bus) override;
   void refreshVcom(EpdBus& bus) override;
+  uint8_t calibrateVcom(EpdBus& bus);
   // Measured with the tuned four-gray waveform (see loadGrayLut): dark and
   // light gray at 0.34 and 0.66 of the way from black to white.
   void imageGrayLevels(uint8_t levels[4]) const override {
@@ -30,6 +31,8 @@ class Uc8279cA4Driver : public PanelDriver {
   void deepSleep(EpdBus& bus) override;
   void controllerIdle(EpdBus& bus) override;
   void display(EpdBus& bus, const uint8_t* fb, const uint8_t* prev, RefreshMode mode, bool turnOff) override;
+  void displayWindow(EpdBus& bus, const uint8_t* fb, const uint8_t* prev, uint16_t x, uint16_t y, uint16_t w,
+                     uint16_t h, bool turnOff) override;
   // Overlay (anti-aliased text) uses stock's reader "Gray3" path: the B/W base
   // and its gray masks go out as a transition from the previous Gray3 page, so
   // a page turn drives only the pixels that change, in one refresh. A page has
@@ -62,13 +65,14 @@ class Uc8279cA4Driver : public PanelDriver {
   }
 
  private:
+  void prepareVcom(EpdBus& bus);
   void hardwareReset(EpdBus& bus);
   enum class Session : uint8_t { Bw, Gray3, FourGray };
   void initController(EpdBus& bus, Session session);
   void ensurePowerOn(EpdBus& bus);
   void loadFullLut(EpdBus& bus);
   void loadHalfFullLut(EpdBus& bus);
-  void loadFastLut(EpdBus& bus, bool longToBlack = false);
+  void loadFastLut(EpdBus& bus, bool longToBlack, bool holdBlack);
   void loadGrayLut(EpdBus& bus);
   void writeFrame(EpdBus& bus, uint8_t command, const uint8_t* fb, bool invert = false);
   struct Gray3Use {
@@ -85,7 +89,7 @@ class Uc8279cA4Driver : public PanelDriver {
   void fillControllerRam(EpdBus& bus, uint8_t command, uint8_t fill);
   void refresh(EpdBus& bus, const uint8_t* bwBaseline = nullptr, bool runIdleHook = false);
   // display() without ending the idle hook's lifetime, for use inside displayGray().
-  void displayBw(EpdBus& bus, const uint8_t* fb, RefreshMode mode);
+  void displayBw(EpdBus& bus, const uint8_t* fb, RefreshMode mode, bool holdBlack = false);
   void clearIdleHook() {
     _idleHook = nullptr;
     _idleHookCtx = nullptr;
@@ -140,6 +144,6 @@ class Uc8279cA4Driver : public PanelDriver {
   void* _idleHookCtx = nullptr;
 };
 
-PanelDriver& uc8279cA4Driver();
+Uc8279cA4Driver& uc8279cA4Driver();
 
 }  // namespace freeink

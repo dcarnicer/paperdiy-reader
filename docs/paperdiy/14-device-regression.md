@@ -40,7 +40,7 @@ falla con un mensaje que pide flashear `paperdiy-test`.
 
 1. Entra en **Unidad USB** y hace copia de seguridad de los ficheros que toca:
    `settings.json`, `recent.json`, `state.json`, `koreader.json`,
-   `My Clippings.txt` y `Vocabulary.txt`.
+   `My Clippings.txt` y `vocabulary.jsonl`.
 2. Instala fixtures deterministas:
    - `/SmokeTest/paperdiy-smoke-<run>.epub`: EPUB con dos capítulos, enlace,
      nota al pie y texto suficiente para dos páginas.

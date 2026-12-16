@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `e204e686` / FreeInk SDK `ebbd3f59`
-(13/12/2026).
+Última sincronización: CrossPoint `ebccd997` / FreeInk SDK `f588436f`
+(16/12/2026).
 
 ## Ramas y remotos
 
@@ -124,8 +124,13 @@ git submodule update --init --recursive freeink-sdk
 rm -rf /tmp/sdk-new && cp -R freeink-sdk /tmp/sdk-new
 git rm -f freeink-sdk
 mkdir -p freeink-sdk
-rsync -a --exclude='.git' /tmp/sdk-new/ freeink-sdk/
+# El SDK vendorizado puede traer un .gitignore que ignore tools/ del propio
+# SDK. git add normal respeta los demás ignorados (cachés __pycache__,
+# generados de las herramientas, IDE): copia sin ellos y vuelve a añadir solo
+# los directorios tools/ versionados.
+rsync -a --exclude='.git' --exclude='__pycache__' --exclude='*.pyc' --exclude='.DS_Store' /tmp/sdk-new/ freeink-sdk/
 git add freeink-sdk
+find freeink-sdk -type d -name tools -print0 | xargs -0 -r git add -f --
 
 # aplicar el port
 git apply --3way patches/sdk.patch
@@ -194,8 +199,10 @@ rm -rf freeink-sdk  # el árbol vendorizado tapa el checkout del submódulo
 git submodule update --init --recursive freeink-sdk
 rm -rf /tmp/sdk-pristine && cp -R freeink-sdk /tmp/sdk-pristine
 git rm -rf -q freeink-sdk
-mkdir -p freeink-sdk && rsync -a --exclude='.git' /tmp/sdk-pristine/ freeink-sdk/
-git add freeink-sdk && git commit -m "chore: vendor pristine SDK for patch baseline"
+mkdir -p freeink-sdk && rsync -a --exclude='.git' --exclude='__pycache__' --exclude='*.pyc' --exclude='.DS_Store' /tmp/sdk-pristine/ freeink-sdk/
+git add freeink-sdk
+find freeink-sdk -type d -name tools -print0 | xargs -0 -r git add -f --
+git commit -m "chore: vendor pristine SDK for patch baseline"
 ```
 
 ## Patches

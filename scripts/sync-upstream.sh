@@ -67,8 +67,12 @@ rm -rf /tmp/paperdiy-sdk-new
 cp -R freeink-sdk /tmp/paperdiy-sdk-new
 git rm -f -q freeink-sdk
 mkdir -p freeink-sdk
-rsync -a --exclude='.git' /tmp/paperdiy-sdk-new/ freeink-sdk/
+rsync -a --exclude='.git' --exclude='__pycache__' --exclude='*.pyc' --exclude='.DS_Store' /tmp/paperdiy-sdk-new/ freeink-sdk/
 git add freeink-sdk
+# Upstream's SDK .gitignore now ignores any tools/ directory, including the
+# tracked tool sources the fork vendors. Read them explicitly without
+# overriding the other ignore rules (generated/IDE files and caches stay out).
+find freeink-sdk -type d -name tools -print0 | xargs -0 -r git add -f --
 
 # `patches/` only exists on the paperdiy branch, so checking out main removed
 # it from the working tree. Restore the patches before applying them.

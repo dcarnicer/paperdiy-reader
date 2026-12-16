@@ -19,6 +19,9 @@ struct SdmmcPins {
 };
 struct Profile {
   SdmmcPins sdmmc;
+#if FREEINK_DEVICE_EEGO_A4
+  struct { int i2cSda = 2, i2cScl = 1, i2cHz = 400000, gaugeAddr = 0x62; } batteryGauge;
+#endif
   struct {
     int cs = 1, sclk = 2, mosi = 3, miso = 4, powerEnable = -1;
     bool separateSpi = false, powerActiveHigh = true;
@@ -26,10 +29,17 @@ struct Profile {
     int detect = -1;
   } sd;
   struct {
+#if FREEINK_DEVICE_EEGO_A4
+    int powerEnable = 6;
+#endif
     int cs = -1, sclk = -1, mosi = -1;
   } display;
   const char* name = "Host test";
 };
 inline Profile ACTIVE;
+#if FREEINK_DEVICE_EEGO_A4
+constexpr int PIN_UNASSIGNED = -1;
+inline bool isEegoA4() { return true; }
+#endif
 inline bool isOnePage() { return false; }
 }  // namespace BoardConfig

@@ -266,13 +266,10 @@ class GfxRenderer {
   // When checking stripUploads, pass the grayscale mode used for the planes.
   HalDisplay::GrayscaleCapabilities grayscaleCapabilities(
       HalDisplay::GrayscaleMode mode = HalDisplay::GrayscaleMode::Overlay) const;
-  // EXPERIMENTAL: Windowed update - display only a rectangular region
+  // Only pixels inside this screen rectangle may have changed since the last display.
+  void displayWindow(int x, int y, int width, int height) const;
   // Repaint a B/W rectangle over retained gray pixels; false means the caller must use its normal paint.
   bool displayRetainedGrayscaleOverlay(int x, int y, int width, int height, bool restore = false) const;
-  // Windowed update: display only a rectangular region in logical screen
-  // coordinates. The rectangle is rotated to panel memory and x is aligned to
-  // the panel's 8-pixel bus granularity before reaching the driver.
-  void displayWindow(int x, int y, int width, int height) const;
   // Same, but the rectangle is in Portrait logical coordinates. Button hints
   // are always drawn in Portrait even when the activity runs in landscape.
   void displayWindowPortrait(int x, int y, int width, int height) const;

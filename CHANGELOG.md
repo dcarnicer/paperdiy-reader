@@ -1,5 +1,49 @@
 # Changelog
 
+## 2.1.0-9 — 2026-12-16
+
+Sincronización con CrossPoint `ebccd997` (8 commits desde `e204e686`) y
+FreeInk SDK `f588436f` (19 commits desde `ebbd3f59`). Mantiene CrossPoint
+`2.1.0`.
+
+- CrossPoint: el refresco con ventana de tinta electrónica (#4799) actualiza
+  solo la región que cambia (catálogo, progreso de descargas, avisos de
+  actualización) en los paneles compatibles; la PaperDIY mantiene su refresco
+  parcial de popups y la franja de pistas. La calibración VCOM (#4813) solo
+  afecta a la EEGO A4.
+- OTA: upstream separa la comparación SemVer en `OtaVersion.h` para que un
+  `2.1.0-dev` acepte la `2.1.0` estable (#4827). El fork conserva
+  `FirmwareVersion` para ordenar `2.1.0-N` y las revisiones del port.
+- Lector y diccionario: no se carga el EPUB si el progreso ya está en caché
+  (#4634) y el vocabulario pasa a `/vocabulary.jsonl`; el `/Vocabulary.txt`
+  anterior no se migra y queda huérfano en la SD.
+- Traducciones: se adoptan las de upstream para ES/CA/VA (límite del feed
+  OPDS, pulsación para el teclado de Ir a %, nombre de descarga del servidor);
+  los nombres de los ajustes de suspensión se aclaran en inglés y guía
+  (#4802).
+- SDK: historial de VCOM a prueba de cortes en NVS, espera al `BUSY` ausente,
+  refresco parcial con ventana y LUT rápida para UC8179, menos parpadeo de
+  texto y pruebas de `SDCardManager` para la EEGO A4. Ningún componente nuevo;
+  en la PaperDIY solo entra el código común de refresco y batería.
+- Port: conflictos resueltos en `BatteryMonitor` (se conserva la comprobación
+  de la EEGO A4 y el backend PM1 de la PaperDIY), `GfxRenderer`/`HalDisplay`
+  (API de ventana de upstream, `displayWindowPortrait` y ruta de ventana para
+  la LGFX de la PaperDIY), `SettingsActivity` (refresco parcial adaptado al
+  nuevo nombre de la bandera) y `OtaUpdater` (se mantiene
+  `FirmwareVersion`). Las traducciones propias repetidas se sustituyen por las
+  de upstream. Con la nueva base, `sync-upstream.sh` (y la receta de
+  `sdk-baseline`) copia el SDK sin cachés ni generados y vuelve a añadir
+  aparte los `tools/` versionados que su `.gitignore` ignora.
+- Builds: `paperdiy` 5.429.295 B (82,8 % de flash, 34,6 % de RAM; +11.144 B);
+  `ws397` 5.400.707 B (82,3 %, 34,6 %); `eego_a4` compila. Tests de host:
+  1307/1307. Tests de Python: 54, con el fallo conocido de
+  `test_firmware_stats`. Smoke: PENDIENTE.
+- Waveshare 3.97: esta es la última release del fork con imágenes `ws397`.
+  Upstream publica desde `2.1.0` imágenes para la placa; la próxima release del
+  fork la retira y sus usuarios deben pasar al firmware de upstream
+  (`crosspoint-<versión>-ws397.bin`). Upstream aún no incluye los arreglos del
+  fork de navegación OPDS y teclado de Ir a % con solo teclas laterales.
+
 ## 2.1.0-8 — 2026-12-13
 
 Sincronización con CrossPoint `e204e686` (10 commits desde `7286c815`) y

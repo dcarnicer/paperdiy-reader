@@ -59,7 +59,7 @@ RECENT_PATH = ".crosspoint/recent.json"
 STATE_PATH = ".crosspoint/state.json"
 KOREADER_PATH = ".crosspoint/koreader.json"
 CLIPPINGS_PATH = "My Clippings.txt"
-VOCABULARY_PATH = "Vocabulary.txt"
+VOCABULARY_PATH = "vocabulary.jsonl"
 BACKUP_FILES = (SETTINGS_PATH, RECENT_PATH, STATE_PATH, KOREADER_PATH, CLIPPINGS_PATH, VOCABULARY_PATH)
 
 
