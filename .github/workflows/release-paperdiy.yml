@@ -68,6 +68,10 @@ jobs:
           cat > dist/RELEASE_NOTES.md <<NOTES
           CrossPoint for PaperDIY ${version}: CrossPoint ${base}, port revision ${revision}. Boards: M5Stack PaperDIY and Waveshare ESP32-S3-ePaper-3.97 (experimental).
 
+          **Waveshare ESP32-S3-ePaper-3.97 (experimental): last fork release for this board**
+
+          This is the last release from this fork with \`ws397\` images. Upstream CrossPoint 2.1.0 already publishes \`crosspoint-<version>-ws397.bin\`; from the next fork release the board is retired here. To keep updating a Waveshare 3.97, use upstream's [releases](https://github.com/crosspoint-reader/crosspoint-reader/releases). Upstream does not yet include this fork's OPDS side-key navigation and linear Go-to-% keypad fixes for side-keys-only boards.
+
           **M5Stack PaperDIY**
 
           | File | Use |
