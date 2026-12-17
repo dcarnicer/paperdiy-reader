@@ -6,7 +6,7 @@ This project is a hardware port and downstream fork of CrossPoint Reader.
 Upstream:
   CrossPoint Reader 2.1.0 (develop branch)
   https://github.com/crosspoint-reader/crosspoint-reader
-  Commit: ebccd997ba873d83fd23da11cb7820085d55e247 (2026-12-15)
+  Commit: 665c2ec29fa3a8d5c0d47a34342d317446b8542b (2026-12-17)
   License: MIT
   Copyright (c) 2025 CrossPoint Reader organization
 
