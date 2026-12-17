@@ -315,6 +315,10 @@ primera release solo PaperDIY: retira la ws397 del fork tras la `2.1.0-9`.
   54 con el fallo conocido de `test_firmware_stats`.
 - Smoke: PASS 25 pasos en PaperDIY (`20261217-104631`). El build de producción
   queda por flashear y la OTA por probar cuando la release esté publicada.
+- M5Burner: `2.1.0-10` enviada el 17/12/2026 desde la web (versión, notas,
+  enlace, `crosspoint-paperdiy-latest.bin` de la release y la portada
+  `m5burner/cover.png`). El panel la marca *Pending* hasta la revisión; el
+  catálogo no se actualiza con el tag. La `2.1.0-9` no se subió.
 
 ## Release `2.1.0-9` (16/12/2026)
 
