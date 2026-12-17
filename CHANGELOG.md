@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.1.0-10 — 2026-12-17
+
+Sincronización con CrossPoint `665c2ec2` (5 commits desde `ebccd997`) y
+FreeInk SDK `f588436f` (pin sin cambios). Mantiene CrossPoint `2.1.0`. Primera
+release solo PaperDIY tras retirar la Waveshare 3.97 del fork.
+
+- Progreso: solo se muestra 100 % al final del libro (#4552); `section.bin`
+  sube a la versión 81 y cada capítulo se repagina una vez al abrirlo.
+- Wi-Fi: se reintenta un escaneo rechazado antes de enseñar la lista vacía
+  (#4752) y la primera auto-conexión tiene el timeout completo de 15 s (#4740).
+- Lector: el equipo no se duerme mientras el paso de página automático está
+  activo (#4636) y el árabe AE (U+06D5) se dibuja conectado (#3333).
+- Port: los parches aplican sin conflictos; `patches/` regenerados contra
+  `665c2ec2`/`f588436f`. El estado de batería y el resto del port no cambian.
+- Waveshare 3.97: se retira del fork. `2.1.0-9` fue su última release; los
+  usuarios de la placa deben seguir con el firmware de upstream
+  (`crosspoint-<versión>-ws397.bin`), que aún no incluye los arreglos del fork
+  de navegación OPDS y teclado de Ir a % con solo teclas laterales. Se quitan
+  los envs `ws397`/`ws397-test` del fork, el override de `git_branch.py`, CI,
+  assets de release y documentación.
+- Builds: `paperdiy` 5.430.047 B (82,8 % de flash, 34,6 % de RAM; +752 B);
+  `paperdiy-test` y `eego_a4` compilan. Tests de host: 1312/1312. Tests de
+  Python: 54, con el fallo conocido de `test_firmware_stats`. Smoke: PASS 25
+  pasos en PaperDIY (`20261217-104631`); el build de producción queda por
+  flashear y la OTA por probar cuando la release esté publicada.
+
 ## 2.1.0-9 — 2026-12-16
 
 Sincronización con CrossPoint `ebccd997` (8 commits desde `e204e686`) y

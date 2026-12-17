@@ -35,5 +35,5 @@ automatizada aguantó 250+ cambios de página sin errores ni fugas (06/11).
 KOReader Sync se validó contra un servidor KOSync local (06/11). Quedan
 pendientes emparejar un mando BLE, consumo en sleep y la revisión visual física
 del ghosting. El `make smoke` completo (25 pasos) pasó en el árbol de la release
-`2.1.0-9` (sync `ebccd997`, 16/12) en PaperDIY (run `20261216-151313`). Empieza
+`2.1.0-10` (sync `665c2ec2`, 17/12) en PaperDIY (run `20261217-104631`). Empieza
 por `06-porting.md`.

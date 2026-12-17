@@ -292,6 +292,30 @@ Ir a %), que sus usuarios pierden al cambiar.
   (servidor web de depuración) dentro de los mismos hooks; mientras está
   activo, la placa no se duerme por inactividad.
 
+## Release `2.1.0-10` (17/12/2026)
+
+Sincronización con CrossPoint `665c2ec2` (5 commits desde `ebccd997`) y
+FreeInk SDK `f588436f` (pin sin cambios). Mantiene CrossPoint `2.1.0`. Es la
+primera release solo PaperDIY: retira la ws397 del fork tras la `2.1.0-9`.
+
+- Upstream: el 100 % solo se muestra al final del libro (#4552; `section.bin`
+  sube a v81 y cada capítulo se repagina una vez), reintento del escaneo Wi-Fi
+  rechazado (#4752), timeout completo de 15 s en la primera auto-conexión Wi-Fi
+  (#4740), el equipo no se duerme durante el paso de página automático (#4636)
+  y render conectado del árabe AE U+06D5 (#3333). Ningún componente nuevo.
+- Port: `sdk.patch` y `firmware.patch` aplican sin conflictos; parches
+  regenerados contra `665c2ec2`/`f588436f` sin los envs `ws397`/`ws397-test`.
+- Retirada de la ws397: se restaura el `[env:ws397]` de upstream, se quitan el
+  `ws397-test` propio, el override de `scripts/git_branch.py`, CI, assets de
+  release, documentación y la comprobación de la skill `upstream-sync`; el
+  `docs/paperdiy/15-waveshare-397.md` se borra y la revisión de tamaño pasa a
+  `15-revision-tamano-rendimiento.md`. Upstream sigue publicando la placa.
+- Builds: `paperdiy` 5.430.047 B (82,8 % de flash, 34,6 % de RAM; +752 B);
+  `paperdiy-test` compila; `eego_a4` compila. Tests de host 1312/1312; Python
+  54 con el fallo conocido de `test_firmware_stats`.
+- Smoke: PASS 25 pasos en PaperDIY (`20261217-104631`). El build de producción
+  queda por flashear y la OTA por probar cuando la release esté publicada.
+
 ## Release `2.1.0-9` (16/12/2026)
 
 Sincronización con CrossPoint `ebccd997` (8 commits desde `e204e686`, incluye

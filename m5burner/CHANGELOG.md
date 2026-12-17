@@ -14,6 +14,28 @@ después de publicar.
 
 ## Short description for M5Burner (EN)
 
+## CrossPoint for PaperDIY 2.1.0-10
+
+Based on CrossPoint 2.1.0 (`665c2ec2`) and FreeInk SDK `f588436f`. Update from
+2.1.0-9.
+
+### Improvements and fixes
+
+- Progress shows 100% only at the end of the book; cached chapters are
+  paginated once on first open (`section.bin` v81).
+- Wi-Fi: a refused scan is retried before showing an empty network list and the
+  first automatic connection gets the full 15 s timeout.
+- The reader stays awake while automatic page turn is running.
+- Arabic AE (U+06D5) renders connected.
+- The Waveshare 3.97 is no longer built by this fork: 2.1.0-9 was its last
+  release; use upstream CrossPoint 2.1.0 or later for ws397 images.
+
+### License
+
+GPLv3: the combined firmware includes wolfSSL. The source code is MIT. Source
+code, license texts and third-party notices (`LICENSE`):
+https://github.com/dcarnicer/paperdiy-reader/releases/tag/v2.1.0-10
+
 ## CrossPoint for PaperDIY 2.1.0-9
 
 Based on CrossPoint 2.1.0 (`ebccd997`) and FreeInk SDK `f588436f`. Update from

@@ -11,8 +11,8 @@ cosas que hacen usable el aparato a diario.
 
 > **Estado:** el firmware compila, arranca y se usa para leer en una PaperDIY
 > real. Última release:
-> [`2.1.0-9`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
-> (16/12/2026), sobre CrossPoint `2.1.0` (`ebccd997`) y FreeInk SDK
+> [`2.1.0-10`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)
+> (17/12/2026), sobre CrossPoint `2.1.0` (`665c2ec2`) y FreeInk SDK
 > `f588436f`. Su
 > `make smoke` (25 pasos) pasó en una PaperDIY.
 >

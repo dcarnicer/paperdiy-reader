@@ -9,8 +9,8 @@
 OPDS/Calibre 以及日常使用所需一切功能的电子书阅读器。
 
 > **状态：** 固件已在真实 PaperDIY 上编译、启动，并用于日常阅读。最新发布：
-> [`2.1.0-9`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-16），基于 CrossPoint
-> `2.1.0`（`ebccd997`）和 FreeInk SDK `f588436f`。它的 `make smoke`（25 步）
+> [`2.1.0-10`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-17），基于 CrossPoint
+> `2.1.0`（`665c2ec2`）和 FreeInk SDK `f588436f`。它的 `make smoke`（25 步）
 > 已在 PaperDIY 上通过。
 >
 > 已在硬件上验证：屏幕、按键、电池、SD、Wi-Fi、网页界面、EPUB 阅读、OPDS、

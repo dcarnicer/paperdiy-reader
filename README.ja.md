@@ -10,8 +10,8 @@
 
 > **状態：** ファームウェアは実機の PaperDIY でビルド・起動でき、読書に
 > 使われています。最新リリース：
-> [`2.1.0-9`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-16）。ベースは
-> CrossPoint `2.1.0`（`ebccd997`）と FreeInk SDK `f588436f` で、
+> [`2.1.0-10`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-17）。ベースは
+> CrossPoint `2.1.0`（`665c2ec2`）と FreeInk SDK `f588436f` で、
 > `make smoke`（25 ステップ）は PaperDIY で PASS しました。
 >
 > 実機で検証済み：画面、ボタン、バッテリー、SD、Wi-Fi、Web UI、EPUB 読書、
