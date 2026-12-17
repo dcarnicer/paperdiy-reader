@@ -122,7 +122,7 @@ antes de abrir el menú; es un compromiso de UX pendiente de decidir.
   en Ajustes de texto → Estilo decide si se usan: `Off`, `Ignore Body Font`
   (por defecto: solo las fuentes que no son el cuerpo) o `All Text`. Requiere
   **Estilo integrado** activado y solo aparece en las placas con PSRAM
-  (PaperDIY y Waveshare 3.97).
+  (PaperDIY).
 
 ## Diccionarios
 

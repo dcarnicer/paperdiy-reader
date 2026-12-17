@@ -2,8 +2,8 @@
 """Deterministic PaperDIY device regression over the USB serial console.
 
 Prerequisites:
-  - `paperdiy-test` (or `ws397-test` with `--board ws397`) flashed; the fork's
-    `CMD:KEY:` aliases and long presses are compiled out of production.
+  - `paperdiy-test` flashed; the fork's `CMD:KEY:` aliases and long presses are
+    compiled out of production.
   - The device connected over USB, starting on Home (the script also tries to
     return there).
   - `tesseract` with the English model installed (`brew install tesseract`).
@@ -46,10 +46,7 @@ SCREEN_HEIGHT = 540
 # --board picks the panel size and the SD volume label the test SD carries.
 BOARDS = {
     "paperdiy": {"width": 960, "height": 540, "volume": "DABI", "hint_row": True, "env": "paperdiy-test"},
-    "ws397": {"width": 800, "height": 480, "volume": "NO NAME", "hint_row": False, "env": "ws397-test"},
 }
-# Boards without the button-hint row (ws397) cannot show "Select"/"Look Up"
-# labels, so steps that read them accept the page text instead.
 HINT_ROW = True
 TEST_ENV = "paperdiy-test"
 HOME_LABELS = ("Browse Files", "File Browser", "Explorador de archivos")
@@ -186,7 +183,7 @@ class Device:
         """Copy of `path` with the dithered selection pattern removed.
 
         A 3x3 median erases the light-gray dither behind a highlighted row,
-        which tesseract misreads at the Waveshare's smaller text size. `scale`
+        which tesseract misreads at small text sizes. `scale`
         upscales the result for OCR; callers using line geometry must divide
         it by the same factor.
         """

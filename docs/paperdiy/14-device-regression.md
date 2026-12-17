@@ -30,7 +30,6 @@ python3 scripts/device_regression.py --skip-prepare   # fixtures ya instalados
 python3 scripts/device_regression.py --no-restore     # conservar estado para depurar
 python3 scripts/device_regression.py --eject          # expulsar en vez de pedir power-cycle
 python3 scripts/device_regression.py --restore-only build/device-regression/<run>
-python3 scripts/device_regression.py --board ws397 --port /dev/cu.usbmodemXXXX --eject  # Waveshare 3.97 (requiere ws397-test)
 ```
 
 El script comprueba al arrancar que el firmware responde a `CMD:KEY:A`; si no,

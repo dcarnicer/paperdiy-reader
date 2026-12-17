@@ -210,7 +210,7 @@ git commit -m "chore: vendor pristine SDK for patch baseline"
 | Patch | Base (destino) | Contenido |
 |---|---|---|
 | `patches/sdk.patch` | FreeInk SDK `f588436f` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería |
-| `patches/firmware.patch` | CrossPoint `665c2ec2` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, teclado de Ir a % en dos botones, batería; envs `ws397` y `ws397-test` del fork |
+| `patches/firmware.patch` | CrossPoint `665c2ec2` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, teclado de Ir a % en dos botones, batería |
 | `patches/paperdiy-support.patch` | ambos | concatenación de los dos anteriores |
 
 Orden de aplicación: `sdk.patch` y luego `firmware.patch`. Hasta regenerarlos
@@ -262,57 +262,35 @@ la tabla.
 
 ### Retirada de la ws397
 
-Decisión del 10/12/2026: el código de la ws397 ya es de upstream, así que el
-fork solo sigue publicando sus imágenes hasta que upstream saque una release
-estable con la placa (asset `crosspoint-<versión>-ws397.bin`). Entonces el fork
-publica una última release que avisa a los usuarios de la ws397 de que pasen
-al firmware de upstream, y quita los envs `ws397`/`ws397-test`, el cambio en
-`git_branch.py`, CI, los assets de release y la documentación.
+Decisión del 10/12/2026: el código de la ws397 ya es de upstream y el fork solo
+mantenía sus imágenes hasta que upstream publicara una release estable con la
+placa. Con CrossPoint `2.1.0` (asset `crosspoint-2.1.0-ws397.bin`) se cumplió
+la condición: la release `2.1.0-9` del fork fue la última con imágenes `ws397`
+y avisó a sus usuarios de que pasaran al firmware de upstream; después se
+retiraron los envs propios `ws397`/`ws397-test`, el override de
+`scripts/git_branch.py`, CI, los assets de release y la documentación. Upstream
+sigue manteniendo la placa en sus propias releases; aún no incluye los arreglos
+del fork para placas con solo teclas laterales (navegación OPDS y teclado de
+Ir a %), que sus usuarios pierden al cambiar.
 
-En cada comprobación o sync de upstream, la skill `upstream-sync` revisa si ya
-existe esa release y si upstream tiene los arreglos del fork para placas con
-solo teclas laterales (navegación OPDS y teclado de Ir a %), que los usuarios
-de la ws397 perderían al cambiar. Retirarla lo decide el humano y va en un
-cambio aparte, nunca dentro de un sync.
+### Cambios propios sobre el port PaperDIY
 
-### Cambios propios sobre la ws397 de upstream
-
-- `[env:ws397]`: upstream lo usa como build de desarrollo
-  (`CROSSPOINT_SERIAL_TEST_HOOKS`, espera al puerto serie y versión `-dev`) y
-  publica con `ws397-gh_release` y `ws397-gh_release_rc`. El fork sustituye ese
-  `[env:ws397]` por el suyo de producción. Como el de upstream, lleva PSRAM y
-  unidad USB (`FREEINK_CAP_USB_MSC`); a diferencia de él, usa el core
-  `qio_opi` y flash QIO como `paperdiy`, no lleva hooks ni espera al puerto
-  serie, y publica con la versión del fork y OTA a nuestras releases.
-  `[env:ws397-test]`, con los hooks serie, va junto a `[env:paperdiy-test]`,
-  fuera de la zona de upstream. Los dos `ws397-gh_release*` de upstream se
-  quedan tal cual y el fork no los compila. Al sincronizar, que quede un solo
-  `[env:ws397]`, el nuestro, y compáralo con el `[env:ws397-gh_release]` de
-  upstream: los flags que no sean de desarrollo y que upstream añada ahí pasan
-  también al nuestro.
-- `scripts/git_branch.py`: upstream pone `ws397` en su lista de envs de
-  desarrollo, que reciben la versión `<versión>-dev-<rama>-<sha>`. El fork lo
-  quita de la lista para que el `ws397` de producción publique la versión de
-  `[crosspoint] version`; con `ws397` en la lista, la imagen se anunciaría como
-  pre-release y la OTA le ofrecería su propia versión.
 - `BaseTheme::buttonHintsHidden()` excluye `DigitalTwoButton`, para que la
   PaperDIY conserve la fila de pistas. `OptionPopup` usa ese mismo criterio.
-- CI: `build-paperdiy.yml` compila también `ws397` y comprueba las imágenes de
-  las dos placas; la release publica dos imágenes por placa.
-- OPDS en placas con solo teclas laterales y sin táctil (PaperDIY, ws397):
-  bloque propio al principio de `OpdsBookBrowserActivity::handleCustomInput()`
-  y etiquetas de página en `drawFooter()`; la rama de upstream que reserva
-  las teclas laterales para las páginas del feed queda intacta.
-  `CatalogActivity` abre la búsqueda cuando pulsar y soltar llegan juntos
-  (dos botones).
+- CI: `build-paperdiy.yml` compila `paperdiy` y comprueba sus imágenes; la
+  release publica las dos imágenes de la PaperDIY.
+- OPDS en placas con solo teclas laterales y sin táctil (PaperDIY): bloque
+  propio al principio de `OpdsBookBrowserActivity::handleCustomInput()` y
+  etiquetas de página en `drawFooter()`; la rama de upstream que reserva las
+  teclas laterales para las páginas del feed queda intacta. `CatalogActivity`
+  abre la búsqueda cuando pulsar y soltar llegan juntos (dos botones).
 - Hooks serie: desde CrossPoint #4683 (`CROSSPOINT_SERIAL_TEST_HOOKS`) los
   comandos `CMD:KEY`, `CMD:TAP` y `CMD:LIGHT` solo existen en builds de
-  desarrollo. `paperdiy-test` y `ws397-test` los activan para el banco;
-  `paperdiy` y `ws397` de producción solo llevan `CMD:SCREENSHOT` y
-  `CMD:BATLOG`. Los alias `CMD:KEY:` del fork siguen bajo
-  `PAPERDIY_SERIAL_TEST`. Upstream #2832 añade `CMD:WIFI` (servidor web de
-  depuración) dentro de los mismos hooks; mientras está activo, la placa no se
-  duerme por inactividad.
+  desarrollo. `paperdiy-test` los activa para el banco; `paperdiy` de
+  producción solo lleva `CMD:SCREENSHOT` y `CMD:BATLOG`. Los alias `CMD:KEY:`
+  del fork siguen bajo `PAPERDIY_SERIAL_TEST`. Upstream #2832 añade `CMD:WIFI`
+  (servidor web de depuración) dentro de los mismos hooks; mientras está
+  activo, la placa no se duerme por inactividad.
 
 ## Release `2.1.0-9` (16/12/2026)
 

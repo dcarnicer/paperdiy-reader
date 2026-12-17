@@ -24,8 +24,7 @@
 13. [USB テスト](12-serial-testing.md)（スペイン語）
 14. [M5Launcher](13-m5launcher.en.md)（英語）— [Español](13-m5launcher.md)
 15. [決定的なハードウェア回帰テスト](14-device-regression.md)（スペイン語）
-16. [Waveshare ESP32-S3-ePaper-3.97（実験的）](15-waveshare-397.md)（スペイン語）
-17. [サイズと性能のレビュー（2.1.0-7）](16-revision-tamano-rendimiento.md)（スペイン語）
+16. [サイズと性能のレビュー（2.1.0-7）](15-revision-tamano-rendimiento.md)（スペイン語）
 
 ## 一言ステータス
 
@@ -36,6 +35,5 @@
 KOReader Sync は 2026-11-06 にローカル KOSync サーバーで検証済みです。
 残りは BLE リモコンのペアリング、スリープ電流、残像の実機目視確認です。
 `make smoke`（25 ステップ）は `2.1.0-9` リリースのツリー（sync `ebccd997`、
-2026-12-16）で PaperDIY（run `20261216-151313`）で PASS しました。ws397 は
-再スモークせず、最後の実行は `2.1.0-8` のものです。`06-porting.ja.md` から
-始めてください。
+2026-12-16）で PaperDIY（run `20261216-151313`）で PASS しました。
+`06-porting.ja.md` から始めてください。

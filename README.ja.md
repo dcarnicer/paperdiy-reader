@@ -8,13 +8,6 @@
 2.1（`develop` ブランチ、MIT）をベースにしています。目的は POC ではなく、ライブラリ、設定、フォント、
 辞書、同期、OPDS/Calibre など、毎日使える電子書籍リーダーにすることです。
 
-`2.0.0-12` からは、実験的に **Waveshare ESP32-S3-ePaper-3.97** でも動作します
-（[Waveshare ESP32-S3-ePaper-3.97](#waveshare-esp32-s3-epaper-397実験的) を参照）。
-
-> **最終リリース：** `2.1.0-9` はこのフォークが Waveshare 3.97 向けイメージを
-> 出す最後のリリースです。上流はすでに `crosspoint-2.1.0-ws397.bin` を公開して
-> おり、次のフォークのリリースは PaperDIY 専用になります。
-
 > **状態：** ファームウェアは実機の PaperDIY でビルド・起動でき、読書に
 > 使われています。最新リリース：
 > [`2.1.0-9`](https://github.com/dcarnicer/paperdiy-reader/releases/latest)（2026-12-16）。ベースは
@@ -61,9 +54,6 @@ PaperDIY の場合：
 リリースの `crosspoint-paperdiy-<version>-ota.bin` を SD のルートにコピーして
 `SD Card Firmware Update` を使います。M5Launcher 環境ではリーダーは通知する
 だけなので、Launcher から更新してください。
-
-Waveshare 3.97 には専用のイメージがあります。
-[該当セクション](#waveshare-esp32-s3-epaper-397実験的) を参照。
 
 ## このリポジトリについて
 
@@ -269,51 +259,6 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX \
 [`docs/paperdiy/13-m5launcher.en.md`](docs/paperdiy/13-m5launcher.en.md)
 （英語）を参照。
 
-## Waveshare ESP32-S3-ePaper-3.97（実験的）
-
-[Waveshare ESP32-S3-ePaper-3.97](https://www.waveshare.com/esp32-s3-epaper-3.97.htm)
-はこのフォークの 2 台目のボードです。同じファームウェアを専用の env
-（`ws397`）で動かします。サポートは上流（マージ済みの CrossPoint #3386 と FreeInk SDK #218）に基づいています。
-
-| | Waveshare 3.97 |
-|---|---|
-| SoC | ESP32-S3-WROOM-1-N16R8、240 MHz |
-| フラッシュ / PSRAM | 16 MB / 8 MB Octal |
-| 画面 | 3.97 インチ 800×480 白黒、SPI 接続の SSD1677 コントローラー、LUT による階調表示 |
-| 入力 | 側面のロッカー（上 / OK / 下）と BOOT。PWR キーはファームウェアに届きません |
-| 電源 | AXP2101 PMIC（刻印は TG28）：バッテリーと充電 |
-| SD | 4 ビット SDMMC の microSD |
-| その他 | PCF85063 時計、QMI8658 IMU、2.4 GHz Wi-Fi + BLE 5。ES8311 オーディオは未使用 |
-
-| キー | 動作 |
-|---|---|
-| 上 / 下 | 選択の移動、ページ送り |
-| OK | 決定 |
-| BOOT 短押し | 戻る |
-| BOOT 長押し | スリープ |
-| スリープ中に BOOT | 復帰（少し押し続けてください） |
-
-前面ボタンがないため、ボタンヒントの行は表示されません。
-
-**インストール：** 出荷時のファームウェアを残したい場合は、先にバックアップしてください
-（私たちの個体では、esptool でフラッシュ全体を一度に読み出すと失敗しました。下のリンク先を参照）。
-そのうえでリリースから `crosspoint-ws397-latest.bin` をダウンロードし、
-USB-C で接続した状態で書き込みます。
-
-```bash
-esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws397-latest.bin
-```
-
-`0x0` に書き込むと以前のファームウェアの設定は消えますが、SD の本は残ります。
-以降のバージョンは `Check for Updates`（UI は英語表示）で入手できます（リリース内の
-`crosspoint-ws397-<バージョン>-ota.bin` を探します）。このファイルを SD のルートにコピーして
-`SD Card Firmware Update` を使うこともできます。自分でビルドする場合は
-`make flash ENV=ws397` を使います。`File Transfer → USB Drive` で SD をパソコンにマウントできます。
-このボードには M5Burner と M5Launcher はありません。
-
-詳細、書き込み、バックアップ、制限事項は
-[`docs/paperdiy/15-waveshare-397.md`](docs/paperdiy/15-waveshare-397.md)（スペイン語）を参照してください。
-
 ## 構成
 
 ```
@@ -324,10 +269,10 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 │   └── libs/hardware/
 │       ├── BoardConfig/  # M5PAPER_DIY + M5Pm1
 │       └── BoardPaperDiy/# ED047TC1 バス、PM1 レール、電源オフ
-├── docs/paperdiy/        # 調査、ハードウェア、ロードマップ、移植、Waveshare 3.97
+├── docs/paperdiy/        # 調査、ハードウェア、ロードマップ、移植
 ├── docs/upstream/        # CrossPoint の元 README/ユーザーガイド
 ├── hardware/3d/          # 3D ケース（v21 と Complete Kit 改造版）
-├── platformio.ini        # `paperdiy` と `ws397` 環境（+ `-test`）
+├── platformio.ini        # `paperdiy` 環境（+ `-test`）
 └── Makefile
 ```
 
@@ -353,8 +298,7 @@ esptool --chip esp32s3 --port /dev/cu.usbmodemXXXX write-flash 0x0 crosspoint-ws
 - [USB テスト（スペイン語）](docs/paperdiy/12-serial-testing.md)
 - [M5Launcher（英語）](docs/paperdiy/13-m5launcher.en.md)
 - [決定的なハードウェア回帰テスト（スペイン語）](docs/paperdiy/14-device-regression.md)
-- [Waveshare ESP32-S3-ePaper-3.97、実験的（スペイン語）](docs/paperdiy/15-waveshare-397.md)
-- [サイズと性能のレビュー、2.1.0-7（スペイン語）](docs/paperdiy/16-revision-tamano-rendimiento.md)
+- [サイズと性能のレビュー、2.1.0-7（スペイン語）](docs/paperdiy/15-revision-tamano-rendimiento.md)
 
 ## 既知の制限
 

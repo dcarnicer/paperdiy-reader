@@ -24,8 +24,7 @@ remains in `docs/` and `docs/upstream/`).
 13. [USB testing](12-serial-testing.md) (Spanish)
 14. [M5Launcher](13-m5launcher.en.md) — [Español](13-m5launcher.md)
 15. [Deterministic hardware regression](14-device-regression.md) (Spanish)
-16. [Waveshare ESP32-S3-ePaper-3.97 (experimental)](15-waveshare-397.md) (Spanish)
-17. [Size and performance review (2.1.0-7)](16-revision-tamano-rendimiento.md) (Spanish)
+16. [Size and performance review (2.1.0-7)](15-revision-tamano-rendimiento.md) (Spanish)
 
 ## One-line status
 
@@ -36,6 +35,5 @@ Auto-sleep and the cover sleep screen were also validated. Long reading ran
 validated against a local KOSync server (2026-11-06). Still pending: pairing a
 BLE remote, sleep current and a physical visual review of ghosting. Full
 `make smoke` (25 steps) passed on the `2.1.0-9` release tree (sync
-`ebccd997`, 2026-12-16) on the PaperDIY (run `20261216-151313`); the ws397 was
-not re-smoked and its last run is the `2.1.0-8` one. Start with
+`ebccd997`, 2026-12-16) on the PaperDIY (run `20261216-151313`). Start with
 `06-porting.en.md`.
