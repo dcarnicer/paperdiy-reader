@@ -270,6 +270,9 @@ class GfxRenderer {
   void displayWindow(int x, int y, int width, int height) const;
   // Repaint a B/W rectangle over retained gray pixels; false means the caller must use its normal paint.
   bool displayRetainedGrayscaleOverlay(int x, int y, int width, int height, bool restore = false) const;
+  // Same, but the rectangle is in Portrait logical coordinates. Button hints
+  // are always drawn in Portrait even when the activity runs in landscape.
+  void displayWindowPortrait(int x, int y, int width, int height) const;
   void invertScreen() const;
   void clearScreen(uint8_t color = 0xFF) const;
   void getOrientedViewableTRBL(int* outTop, int* outRight, int* outBottom, int* outLeft) const;
