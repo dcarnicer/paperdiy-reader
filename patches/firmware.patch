@@ -697,7 +697,7 @@ index 57c4ed98..7339df8c 100644
    // the bus pads (no-op on SPI boards). Call only after all file users have
    // stopped; open HalFiles become invalid. A deep-sleep wake resets the MCU and
 diff --git a/platformio.ini b/platformio.ini
-index 45cbfdfe..a2111ecc 100644
+index 45cbfdfe..2ad45382 100644
 --- a/platformio.ini
 +++ b/platformio.ini
 @@ -4,7 +4,7 @@ build_cache_dir = .cache
@@ -705,7 +705,7 @@ index 45cbfdfe..a2111ecc 100644
  
  [crosspoint]
 -version = 2.1.0
-+version = 2.1.0-8
++version = 2.1.0-9
  
  [base]
  platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.311/platform-espressif32.zip

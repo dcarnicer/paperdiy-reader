@@ -3,8 +3,8 @@
 Este repo es un fork downstream de CrossPoint. La regla es simple: **el motor
 se sigue de upstream; el hardware y la UX PaperDIY viven en nuestro fork**.
 
-Última sincronización: CrossPoint `ebccd997` / FreeInk SDK `f588436f`
-(16/12/2026).
+Última sincronización: CrossPoint `665c2ec2` / FreeInk SDK `f588436f`
+(17/12/2026).
 
 ## Ramas y remotos
 
@@ -210,7 +210,7 @@ git commit -m "chore: vendor pristine SDK for patch baseline"
 | Patch | Base (destino) | Contenido |
 |---|---|---|
 | `patches/sdk.patch` | FreeInk SDK `f588436f` | perfil, BoardPaperDiy, PM1/I2C lock, InputManager, PowerManager, driver LGFX, batería |
-| `patches/firmware.patch` | CrossPoint `ebccd997` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, teclado de Ir a % en dos botones, batería; envs `ws397` y `ws397-test` del fork |
+| `patches/firmware.patch` | CrossPoint `665c2ec2` | env, settings, UI, board tag, OTA, GfxRenderer, HalGPIO, HalPowerManager, main, teclado de Ir a % en dos botones, batería; envs `ws397` y `ws397-test` del fork |
 | `patches/paperdiy-support.patch` | ambos | concatenación de los dos anteriores |
 
 Orden de aplicación: `sdk.patch` y luego `firmware.patch`. Hasta regenerarlos
@@ -737,7 +737,7 @@ campo de versión de M5Burner no admite cadenas largas y tiene que coincidir con
 la de la release.
 
 - `X.Y.Z` es `[crosspoint] version` de upstream `main` en el commit
-  sincronizado (hoy `2.1.0`, `ebccd997`). No se inventa ni se sube por libre.
+  sincronizado (hoy `2.1.0`, `665c2ec2`). No se inventa ni se sube por libre.
 - `N` empieza en 1 y sube en cada release pública (fixes, features, docs).
   Un sync a otra versión de CrossPoint lo reinicia: `2.1.0-1`.
 - Tag `v2.0.0-1`; `[crosspoint] version` / `CROSSPOINT_VERSION` es
